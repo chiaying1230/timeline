@@ -187,25 +187,6 @@ main { padding: 0 0 3rem; }
   .filter-result .form-actions { margin: 0; }
   .filter-result .primary { min-width: 7rem; padding-block: .4rem; }
 }
-/* Keep the desktop picker compact. Reading content follows the page height. */
-@media screen and (min-width: 56em) and (min-height: 36em) {
-  html:not(.large-text) body[data-mode=select] {
-    display: flex;
-    flex-direction: column;
-    height: 100dvh;
-  }
-  html:not(.large-text) body[data-mode=select] main {
-    flex: 1;
-    min-height: 0;
-    margin-block: 0;
-    padding-block: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  body[data-mode=select] #selection { overflow-y: auto; }
-
-}
-
 /* Use the space above the cards for navigation, leaving room for the text below. */
 @media screen and (min-width: 56em) {
   .reader-heading > div:first-child { display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem 1rem; }
@@ -463,6 +444,64 @@ dialog { box-shadow: 0 12px 48px #0002; }
 .transcript-time{display:inline-block;font-size:.8rem;color:var(--muted);margin-bottom:4px;font-variant-numeric:tabular-nums}
 html.sheet-loading main{visibility:hidden}
 html.sheet-loading body::after{content:"讀取資料中…";position:fixed;inset:40% 0 auto;text-align:center;color:var(--muted)}
+
+
+/* Start page: one clear way in, an overview by decade, and filters on request. */
+#selection { display: block; max-width: 62rem; padding-block: clamp(1.5rem, 5vw, 3.5rem) 2rem; }
+.selection-intro { border: 0; padding: 0; }
+.selection-intro h2 { font: 600 clamp(1.9rem, 4.6vw, 3rem)/1.35 var(--serif); margin: 0 0 .8rem; }
+.selection-intro > p:not(.help) { max-width: 34em; font-size: 1.1rem; line-height: 1.9; color: var(--ink); }
+.start-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+.start-actions button { min-height: 52px; padding-inline: 1.75rem; font-size: 1rem; }
+.overview { margin-top: clamp(2rem, 5vw, 3rem); }
+.overview h2 { font: 600 1.2rem/1.6 var(--sans); }
+.overview-legend { display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; margin: .4rem 0 .9rem; font-size: .85rem; color: var(--muted); }
+.overview-legend span { display: inline-flex; align-items: center; gap: .4rem; }
+.overview i { flex: none; width: .7rem; height: .7rem; border-radius: 50%; background: var(--category); }
+.overview-decades { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--control-edge); }
+.overview-decades li { border-bottom: 1px solid var(--line); }
+.overview-decades button {
+  display: grid;
+  grid-template-columns: 7.5rem 14rem minmax(0, 1fr);
+  align-items: center;
+  gap: .25rem 1rem;
+  width: 100%;
+  min-height: 56px;
+  padding: .55rem .35rem;
+  border: 0;
+  text-align: left;
+}
+.overview-year { font: 500 1.3rem/1.4 var(--serif); font-variant-numeric: lining-nums; }
+.overview-dots { display: flex; flex-wrap: wrap; gap: .32rem; }
+.overview-pick { font-size: .95rem; }
+.overview-decades button:hover .overview-pick { text-decoration: underline; text-underline-offset: .25em; }
+.range-details { margin-top: 1.75rem; }
+.range-details > summary { display: inline-block; min-height: 44px; padding: .55rem .1rem; cursor: pointer; }
+.range-details .selection-form { padding: .5rem 0 0; }
+legend small { margin-left: 12px; }
+
+/* Closed cards say what happened and whether there is something to hear or see. */
+.event-lead { margin-top: .3rem; font-size: .95rem; line-height: 1.75; color: var(--muted); }
+.event-details[open] .event-lead { display: none; }
+.event-media { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
+.event-media > span:not(.sr-only) { padding: .05rem .55rem; border: 1px solid var(--category); font-size: .8rem; color: var(--category); }
+
+@media (max-width: 700px) {
+  .overview-decades button { grid-template-columns: 6.6rem minmax(0, 1fr); padding-block: .7rem; }
+  .overview-pick { grid-column: 1 / -1; }
+  .start-actions button { flex: 1 1 100%; }
+  legend small { display: inline; }
+}
+@media screen {
+  /* The decade strip stays in reach while reading downwards. */
+  .list-view .reader-controls { display: contents; }
+  .list-view .decade-nav { position: sticky; top: 0; z-index: 4; background: var(--paper); }
+  .list-view .timeline > li { scroll-margin-top: 5.5rem; }
+}
+.range-details > summary { list-style: none; text-decoration: underline; text-underline-offset: .3em; }
+.range-details > summary::-webkit-details-marker { display: none; }
+.range-details > summary::after { content: "＋"; display: inline-block; margin-left: .4rem; }
+.range-details[open] > summary::after { content: "－"; }
 </style></head><body>
 <noscript><style>html.sheet-loading main{visibility:visible}html.sheet-loading body::after{content:none}</style><p>請開啟 JavaScript 以使用篩選與年表。原始資料與整理方式也可在本網站的 README 閱讀。</p></noscript>
 <a class="skip" href="#content">跳到主要內容</a>
@@ -477,11 +516,17 @@ html.sheet-loading body::after{content:"讀取資料中…";position:fixed;inset
 <section id="selection" aria-labelledby="selectionTitle">
 <div class="selection-intro">
   <h2>從 1962 年讀起</h2>
-  <p>沿著 <span data-event-count>50</span> 件事件，閱讀臺灣智能障礙相關的新聞、研究與法規。</p>
-  <button type="button" class="primary" id="readAll">閱讀全部事件</button>
-  <button type="button" id="resumeReading" hidden>繼續上次閱讀</button>
+  <p><span data-event-count>50</span> 件事件，帶你認識臺灣智能障礙的歷史：報紙怎麼寫、法律怎麼改、學校怎麼判斷。</p>
+  <div class="start-actions"><button type="button" class="primary" id="readAll">從頭開始讀</button>
+  <button type="button" id="resumeReading" hidden>繼續上次閱讀</button></div>
   <p id="resumeLabel" class="help" hidden></p>
 </div>
+<section class="overview" aria-labelledby="overviewTitle">
+  <h2 id="overviewTitle">或者，從一個年代開始</h2>
+  <p id="overviewLegend" class="overview-legend"></p>
+  <ol id="overviewDecades" class="overview-decades"></ol>
+</section>
+<details id="rangeDetails" class="range-details"><summary>只想看特定年代或類型</summary>
 <div class="selection-form"><div class="section-title"><h2 id="selectionTitle" tabindex="-1">選擇閱讀範圍</h2><button type="button" class="text-button" id="resetFilters">重設條件</button></div>
 <form id="filterForm"><fieldset><legend>年代 <small>可複選；不選就是全部年代</small></legend><div id="decadeOptions" class="choices decades"></div></fieldset>
 <fieldset><legend>事件類型 <small>可複選</small></legend><div id="typeOptions" class="choices types"></div><div class="choice-actions"><button type="button" class="text-button" id="selectAllTypes">選取全部類型</button><button type="button" class="text-button" id="onlyNews">只看剪報</button></div></fieldset>
@@ -489,13 +534,13 @@ html.sheet-loading body::after{content:"讀取資料中…";position:fixed;inset
 <div class="filter-result">
   <div class="filter-preview"><p id="filterCount" role="status" aria-live="polite"></p><p id="filterPreview" class="help"></p></div>
   <div class="form-actions"><button class="primary" type="submit" id="applyButton">開始閱讀 →</button><button type="button" id="cancelFilters" hidden>取消調整</button></div>
-</div></form></div></section>
+</div></form></div></details></section>
 <section id="reader" hidden aria-label="精選年表">
 <div class="reader-controls">
   <div class="reader-heading">
     <div><h2 id="readerTitle" tabindex="-1">精選事件</h2><p id="appliedSummary"></p></div>
     <div class="reader-actions">
-      <button type="button" id="openDirectory">事件目錄</button>
+      <button type="button" id="openDirectory">搜尋事件</button>
     <details id="quickFilters">
       <summary>年代與類別</summary>
       <div class="quick-filter-fields">
@@ -512,7 +557,7 @@ html.sheet-loading body::after{content:"讀取資料中…";position:fixed;inset
 </div>
 <div class="reading-position"><p id="positionLabel" aria-live="off"></p><div class="move-controls"><button type="button" id="earlier" aria-label="上一組事件">← 上一組</button><button type="button" id="later" aria-label="下一組事件">下一組 →</button></div></div>
 <div id="timelineViewport" class="timeline-viewport" role="region" aria-label="可左右捲動的精選年表" tabindex="0"><ol id="timeline" class="timeline"></ol></div>
-<div id="readerEmpty" class="empty" hidden><p class="section-index">沒有符合的事件</p><h2>換個範圍，繼續找。</h2><p>可以減少年代或用語限制。完整剪報中仍可能有符合的資料。</p><button type="button" data-action="edit">調整篩選</button><button type="button" id="emptyReset">看全部 50 件</button></div>
+<div id="readerEmpty" class="empty" hidden><p class="section-index">沒有符合的事件</p><h2>換個範圍，繼續找。</h2><p>可以減少年代或用語限制。完整剪報中仍可能有符合的資料。</p><button type="button" data-action="edit">調整篩選</button><button type="button" id="emptyReset">看全部事件</button></div>
 </section>
 <section id="newsLibrary" hidden aria-labelledby="newsTitle"><button type="button" id="backToTimeline">← 返回精選年表</button><header class="library-heading"><p class="section-index">資料查閱</p><h2 id="newsTitle" tabindex="-1">剪報資料庫</h2><p>738 篇剪報的日期、報別、整理標題與編碼。尚未提供原件全文。</p></header><div class="archive-controls"><div><p id="newsConditions" class="help"></p><button type="button" class="text-button" id="clearNewsScope">查閱全部年代與用語</button></div><label class="search-field">搜尋剪報<input type="search" id="newsQuery" placeholder="例如：家長陳情、報別或歷史用語" autocomplete="off"></label></div><p id="newsCount" role="status" aria-live="polite"></p><ol id="newsRows" class="news-rows"></ol><div id="newsEmpty" class="empty" hidden>沒有符合的剪報。請更換搜尋字詞，或調整年代與用語。</div><button type="button" id="moreNews">再看 40 篇</button></section>
 <p class="sr-only" id="readerStatus" role="status" aria-live="polite"></p></main>
@@ -539,7 +584,7 @@ html.sheet-loading body::after{content:"讀取資料中…";position:fixed;inset
     <div class="form-actions"><button type="submit" class="primary" value="apply">套用設定</button><button type="submit" value="cancel">取消</button></div>
   </form>
 </dialog>
-<dialog id="directoryDialog" class="directory-dialog" aria-labelledby="directoryTitle"><form method="dialog"><button aria-label="關閉事件目錄">關閉 ×</button></form><p class="section-index">在目前範圍中查找</p><h2 id="directoryTitle">找一件事</h2><label class="search-field">年份、事件名稱或內文<input type="search" id="eventQuery" placeholder="例如：1990、家長、測驗" autocomplete="off"></label><p id="directoryCount" class="help" role="status"></p><ol id="directoryResults" class="directory-results"></ol><p id="directoryEmpty" hidden>目前範圍沒有符合的事件。可以換個字詞，或關閉目錄後調整範圍。</p></dialog>
+<dialog id="directoryDialog" class="directory-dialog" aria-labelledby="directoryTitle"><form method="dialog"><button aria-label="關閉搜尋">關閉 ×</button></form><p class="section-index">在目前範圍中查找</p><h2 id="directoryTitle">找一件事</h2><label class="search-field">年份、事件名稱或內文<input type="search" id="eventQuery" placeholder="例如：1990、家長、測驗" autocomplete="off"></label><p id="directoryCount" class="help" role="status"></p><ol id="directoryResults" class="directory-results"></ol><p id="directoryEmpty" hidden>目前範圍沒有符合的事件。可以換個字詞，或關閉搜尋後調整範圍。</p></dialog>
 <dialog id="shareDialog" class="share-dialog" aria-labelledby="shareTitle"><form method="dialog"><button>關閉 ×</button></form><h2 id="shareTitle">保留這段閱讀位置</h2><p>連結會保留篩選條件、閱讀位置與已展開事件。</p><label class="search-field">閱讀連結<input type="url" id="shareUrl" readonly></label><button type="button" class="primary" id="copyShare">複製連結</button><p id="shareFeedback" role="status" class="help"></p><p id="localLinkNotice" class="help" hidden>目前是本機預覽網址，只能在這台電腦使用。網站發布後，才可把公開網址分享給別人。</p></dialog>
 <dialog id="imageDialog" class="image-dialog" aria-labelledby="imageTitle"><form method="dialog"><button aria-label="關閉圖片">關閉 ×</button></form><h2 id="imageTitle"></h2><div class="image-tools"><button type="button" id="imageZoom" aria-pressed="false">放大圖片</button></div><div class="image-canvas" id="imageCanvas"><img id="fullImage" alt=""></div><p id="imageCaption"></p></dialog>
 <dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle"><form method="dialog"><button>關閉 ×</button></form><p class="section-index">資料與閱讀方式</p><h2 id="aboutTitle">關於這份年表</h2><p>這裡整理臺灣智能障礙相關歷史，提供一般讀者、學生、特教相關人員與智能障礙者本人查閱。</p><p id="aboutCounts"></p><p>「最早」「首篇」等敘述以本站收錄資料為範圍。同年僅知年份的事件排在該年最後；時間相近不代表因果關係。</p><p>剪報共 738 篇，統計至 2022 年。新聞保留當年的用詞，包含歧視用語及社會案件；閱讀時請留意歷史語境。</p><p>易讀介紹仍為草稿，未經專業人員與自我倡議者審閱。照片、剪報圖與英文合成錄音明確標為示例，不能作為歷史事件的佐證。</p><p>閱讀進度與字級偏好儲存在此瀏覽器。此版本不會把閱讀紀錄傳送到伺服器。</p><p>事件與附件內容由團隊維護的 Google 試算表載入；圖片、錄音與影片可能存放在 Google 雲端硬碟或 YouTube，開啟時會連線到這些服務。</p><p>計畫單位、引用格式與原件授權範圍仍待團隊補齊。</p><details class="about-examples"><summary>查看照片、剪報與錄音的介面示例</summary><div id="aboutSamples"></div></details></dialog>
@@ -966,10 +1011,17 @@ const ReaderData = (() => {
   const names={n0:'本站最早收錄的剪報',n2:'教育局設班告家長書的報導',n60:'家長陳情的相關報導',n87:'使用「智障」用語的剪報',n737:'本站最後收錄的剪報（2022）'};
   function title(e) {if(names[e.id])return names[e.id];if(e.type==='lit'&&e.title.startsWith('第一篇'))return '本站收錄的'+e.title.replace('第一篇','首篇');return e.title;}
   function easy(e) {
-    if(!e.easy&&e.news!=null){const n=NEWS[e.news];return [`${n.d.replace(/-/g,'．')}，${n.o}刊出一篇報導。`,`整理標題是「${n.t}」。`,`這篇剪報編到的用語：${n.wg.join('、')||'未編碼'}。`];}
+    if(!e.easy&&e.news!=null){const n=NEWS[e.news];return [`${date(e)}，${n.o}刊出一篇報導。`,`整理的標題是「${n.t}」。`,...(n.wg.length?[`報紙當時的用詞：${n.wg.join('、')}。`]:[])];}
     const lines=(e.easy||e.summary).split('\n').filter(Boolean);
     if(e.type==='lit') return ['以下描述以本站收錄的研究資料為範圍。',...lines];
     return lines;
+  }
+  // One plain sentence for the closed card, so readers can tell what an event is before opening it.
+  function lead(e,plain=true) {
+    if(!e.easy&&e.news!=null){const n=NEWS[e.news];return `${n.o}的報導。`+(n.wg.length?`當時的用詞：${n.wg.join('、')}。`:'');}
+    const lines=((plain&&e.easy)||e.summary).split('\n').filter(Boolean);let text='';
+    for(const line of lines){text+=line;if(/[。！？]$/.test(line))break;}
+    return text;
   }
   function date(e) {if(e.precision==='decade')return '約 '+(e.when||e.y+' 年代');if(e.precision==='year')return e.y+' 年（月日未詳）';if(e.precision==='month')return e.y+' 年 '+e.mo+' 月（日未詳）';return `${e.y} 年 ${e.mo} 月 ${e.dd} 日`;}
   function summary(f) {
@@ -1002,7 +1054,7 @@ const ReaderData = (() => {
     try{terms=JSON.parse(p.get('w')||'[]');}catch{}
     return readingState({filters:{decades:(p.get('d')||'').split(',').filter(Boolean),types:p.has('t')?p.get('t').split(','):types,terms},anchor:p.get('at'),open:(p.get('open')||'').split(','),view:p.get('view')});
   }
-  return {types,decades,terms,defaults,clone,onlyNews,normalize,order,ordered,acceptsNews,filterEvents,filterNews,nearest,title,easy,date,summary,searchEvents,readingState,encodeReading,decodeReading};
+  return {types,decades,terms,defaults,clone,onlyNews,normalize,order,ordered,acceptsNews,filterEvents,filterNews,nearest,title,easy,lead,date,summary,searchEvents,readingState,encodeReading,decodeReading};
 })();
 /* Production reader: batch filters, stable horizontal event positions, inline media. */
 (() => {
@@ -1010,6 +1062,8 @@ const ReaderData = (() => {
   const prefs=(()=>{try{return JSON.parse(localStorage.getItem('history-timeline.preferences.v1')||'{}');}catch{return {};}})();
   const state={applied:D.defaults(),draft:D.defaults(),hasRead:false,mode:'select',open:new Set(),anchor:null,scroll:0,pageScroll:0,query:'',limit:40,easy:prefs.easy!==false,large:!!prefs.large};
   let lastList=[], scrollFrame=0, saveTimer=0, restoring=false, followedDecade=null;
+  // Phones read downwards by default; the side-scrolling layout stays available in the settings.
+  const defaultView=()=>window.matchMedia('(max-width: 700px)').matches?'list':'timeline';
   state.view='timeline';state.newsAll=false;
   const progressKey='history-timeline.progress.v1';
   if('scrollRestoration' in history)history.scrollRestoration='manual';
@@ -1017,7 +1071,7 @@ const ReaderData = (() => {
   const say=text=>{el('readerStatus').textContent=text;};
   function pauseAudio(root=document){all('audio,video',root).forEach(a=>a.pause());all('.media-frame iframe',root).forEach(f=>{f.src=f.src;});}
   function savePrefs(){try{localStorage.setItem('history-timeline.preferences.v1',JSON.stringify({easy:state.easy,large:state.large}));}catch{}}
-  function applyPrefs(){document.documentElement.classList.toggle('large-text',state.large);all('.easy-section').forEach(n=>n.hidden=!state.easy);all('.full-description').forEach(n=>n.open=!state.easy);el('easyToggle').checked=state.easy;el('largeToggle').checked=state.large;}
+  function applyPrefs(){document.documentElement.classList.toggle('large-text',state.large);all('.easy-section').forEach(n=>n.hidden=!state.easy);all('.event-lead').forEach(n=>n.textContent=state.easy?n.dataset.plain:n.dataset.full);all('.full-description').forEach(n=>n.open=!state.easy);el('easyToggle').checked=state.easy;el('largeToggle').checked=state.large;}
   function capturePosition(){
     if(state.mode !== 'read') return;
     const viewport = el('timelineViewport');
@@ -1025,8 +1079,10 @@ const ReaderData = (() => {
     state.pageScroll = window.scrollY;
     const items = all('#timeline>li');
     if(state.view === 'list'){
-      if(el('timeline').getBoundingClientRect().top > 100) return;
-      const first = items.find(item => item.getBoundingClientRect().bottom > 100);
+      // Read from just below the decade strip, which stays at the top of the window in this view.
+      const line = Math.max(0, el('decadeNav').getBoundingClientRect().bottom) + 48;
+      if(el('timeline').getBoundingClientRect().top > line) return;
+      const first = items.find(item => item.getBoundingClientRect().bottom > line);
       if(first) state.anchor = first.dataset.event;
       return;
     }
@@ -1045,7 +1101,7 @@ const ReaderData = (() => {
     if(next==='read'){
       requestAnimationFrame(()=>{el('timelineViewport').scrollLeft=state.scroll;window.scrollTo(0,state.pageScroll);syncNav();});
       if(focus)el('readerTitle').focus({preventScroll:true});queueSave();
-    } else if(next==='select'){syncPicker();window.scrollTo(0,0);if(focus)el('selectionTitle').focus({preventScroll:true});}
+    } else if(next==='select'){syncPicker();window.scrollTo(0,0);if(focus)(state.hasRead?el('selectionTitle'):el('readAll')).focus({preventScroll:true});}
     else {window.scrollTo(0,0);if(focus)el('newsTitle').focus({preventScroll:true});}
   }
   function addChoice(container,id,label,key,kind,scope='filter'){
@@ -1064,6 +1120,7 @@ const ReaderData = (() => {
     el('applyButton').disabled=!f.types.length;
     el('applyButton').textContent=state.hasRead?'套用並繼續閱讀':'開始閱讀';
     el('cancelFilters').hidden=!state.hasRead;
+    if(state.hasRead)el('rangeDetails').open=true;
     el('selectionTitle').textContent=state.hasRead?'調整閱讀範圍':'選擇閱讀範圍';
   }
   function edit(){el('quickFilters').open=true;el('quickFilters').querySelector('summary').focus();}
@@ -1076,7 +1133,7 @@ const ReaderData = (() => {
   function commit(f,{focus=true}={}){
     capturePosition();
     const oldAnchor=state.anchor, changed=JSON.stringify(f)!==JSON.stringify(state.applied), first=!state.hasRead;
-    state.applied=D.clone(f);state.hasRead=true;
+    state.applied=D.clone(f);state.hasRead=true;if(first)setView(defaultView());
     if(first||changed){pauseAudio();lastList=D.filterEvents(state.applied);renderTimeline(lastList);const target=first?lastList[0]:D.nearest(lastList,oldAnchor);state.anchor=target?.id||null;state.scroll=target?offsetFor(target.id):0;state.pageScroll=focus?0:window.scrollY;}
     const targetId=state.anchor;
     mode('read',{focus,capture:false});if(first||changed)requestAnimationFrame(()=>jump(targetId,{smooth:false}));say('');
@@ -1121,10 +1178,16 @@ const ReaderData = (() => {
       return `<figure class="media-item" ${open}<button class="image-button" type="button" data-image="${esc(m.id)}" aria-label="放大${esc(m.title)}"><img src="${esc(srcOf(m))}"${m.link?.backup?` data-backup="${esc(m.link.backup)}"`:''} alt="${esc(m.alt||m.title)}" loading="lazy" ${size}></button><figcaption>${caption}</figcaption>${clipText}</figure>`;
     }).join('')}</section>`;
   }
+  // "錄音 1 · 照片 2": tells readers which events have something to listen to or look at.
+  function mediaMarks(e){
+    const counts={};mediaFor(e).forEach(m=>counts[m.kind]=(counts[m.kind]||0)+1);
+    const kinds=Object.keys(KIND_LABEL).filter(k=>counts[k]);
+    return kinds.length?`<p class="event-media"><span class="sr-only">附件：</span>${kinds.map(k=>`<span>${KIND_LABEL[k]} ${counts[k]}</span>`).join('')}</p>`:'';
+  }
   function eventHtml(e){
     const easy=D.easy(e);
     const n=e.news!=null?NEWS[e.news]:null;
-    return `<details class="event-details" data-ev="${esc(e.id)}"${state.open.has(e.id)?' open':''}><summary><div class="event-meta"><span>${esc(e.precision==='decade'?'約 '+e.y+' 年代':e.y+' 年')}</span><span class="category">${esc(TRACKS[e.track].name)}</span></div><div class="event-title">${esc(D.title(e))}</div></summary><div class="event-body"><p class="event-date">${esc(D.date(e))}</p><section class="easy-section"${state.easy?'':' hidden'}><p class="draft-label">易讀介紹（草稿，待審閱）</p><div class="easy-text">${easy.map(t=>`<p>${esc(t)}</p>`).join('')}</div></section><details class="more full-description"${state.easy?'':' open'}><summary>完整說明與資料來源</summary><div class="full-text">${e.summary.split('\n').map(t=>`<p>${esc(t)}</p>`).join('')}${e.memo?e.memo.split('\n').map(t=>`<p>${esc(t)}</p>`).join(''):''}</div><dl class="source"><dt>原始標題</dt><dd>${esc(e.title)}</dd><dt>資料來源</dt><dd>${esc(e.source)}</dd>${e.why?`<dt>精選理由（以本站資料為範圍）</dt><dd>${esc(e.why)}</dd>`:''}<dt>日期精確度</dt><dd>${esc(PREC[e.precision])}${e.certainty==='approx'?'（約略）':''}</dd></dl>${n?`<p class="clip-codes">用詞：${esc(n.w.join('、')||'未編')}<br>觀點：${esc(n.v||'未編')}<br>主題：${esc(n.p.join('、')||'未編')}</p>`:''}</details>${mediaHtml(e)}<div class="event-actions"><button type="button" class="text-button" data-share-event="${esc(e.id)}">分享此事件</button><button type="button" class="text-button" data-close-event="${esc(e.id)}">收起介紹 ↑</button></div></div></details>`;
+    return `<details class="event-details" data-ev="${esc(e.id)}"${state.open.has(e.id)?' open':''}><summary><div class="event-meta"><span>${esc(e.precision==='decade'?'約 '+e.y+' 年代':e.y+' 年')}</span><span class="category">${esc(TRACKS[e.track].name)}</span></div><div class="event-title">${esc(D.title(e))}</div><p class="event-lead" data-plain="${esc(D.lead(e))}" data-full="${esc(D.lead(e,false))}">${esc(D.lead(e,state.easy))}</p>${mediaMarks(e)}</summary><div class="event-body"><p class="event-date">${esc(D.date(e))}</p><section class="easy-section"${state.easy?'':' hidden'}><p class="draft-label">易讀介紹（草稿，待審閱）</p><div class="easy-text">${easy.map(t=>`<p>${esc(t)}</p>`).join('')}</div></section><details class="more full-description"${state.easy?'':' open'}><summary>完整說明與資料來源</summary><div class="full-text">${e.summary.split('\n').map(t=>`<p>${esc(t)}</p>`).join('')}${e.memo?e.memo.split('\n').map(t=>`<p>${esc(t)}</p>`).join(''):''}</div><dl class="source"><dt>原始標題</dt><dd>${esc(e.title)}</dd><dt>資料來源</dt><dd>${esc(e.source)}</dd>${e.why?`<dt>精選理由（以本站資料為範圍）</dt><dd>${esc(e.why)}</dd>`:''}<dt>日期精確度</dt><dd>${esc(PREC[e.precision])}${e.certainty==='approx'?'（約略）':''}</dd></dl>${n?`<p class="clip-codes">用詞：${esc(n.w.join('、')||'未編')}<br>觀點：${esc(n.v||'未編')}<br>主題：${esc(n.p.join('、')||'未編')}</p>`:''}</details>${mediaHtml(e)}<div class="event-actions"><button type="button" class="text-button" data-share-event="${esc(e.id)}">分享此事件</button><button type="button" class="text-button" data-close-event="${esc(e.id)}">收起介紹 ↑</button></div></div></details>`;
   }
   function renderTimeline(list){
     pauseAudio(el('timeline'));let decade=null;
@@ -1337,7 +1400,7 @@ const ReaderData = (() => {
   function restoreRoute(){
     const [route,query='']=location.hash.slice(1).split('?');
     if(query&&(route==='read'||route==='clippings'||route==='filters')){restore(D.decodeReading(query),route==='clippings'?'news':route==='filters'?'select':'read');return;}
-    if(route==='read'){restore({filters:D.defaults()});return;}
+    if(route==='read'){restore({filters:D.defaults(),view:defaultView()});return;}
     if(route==='clippings'){renderNews();mode('news',{history:false,focus:false});return;}
     state.draft=D.clone(state.applied);mode('select',{history:false,focus:false});
   }
@@ -1469,9 +1532,9 @@ const ReaderData = (() => {
       ];
     }else{
       tourSteps=[
-        {target:el('readAll'),title:'直接開始閱讀',text:`按「閱讀全部事件」可開啟全部 ${EV.length} 件精選事件。進入年表後，仍可隨時搜尋或篩選。`},
-        {target:el('decadeOptions'),title:'選擇年代',text:'可複選想讀的年代；不勾選代表全部年代。'},
-        {target:el('typeOptions'),title:'選擇事件類型',text:'可依類型挑選事件，顏色和文字會一起標示類別。選好後按「開始閱讀」。'}
+        {target:el('readAll'),title:'直接開始閱讀',text:`按「從頭開始讀」會從最早的事件開始，一共 ${EV.length} 件。進入年表後，仍可隨時搜尋或篩選。`},
+        {target:el('overviewDecades'),title:'從一個年代開始',text:'每個圓點是一件事件，顏色代表類型。點一個年代，就從那個年代讀起。'},
+        {target:el('rangeDetails').querySelector('summary'),title:'只看一部分',text:'展開後可以勾選想看的年代和類型，選好後按「開始閱讀」。'}
       ];
     }
     tourSteps=tourSteps.filter(step=>step.target?.getClientRects().length);
@@ -1502,6 +1565,16 @@ const ReaderData = (() => {
   window.addEventListener('scroll',()=>{if(!tour.open&&state.mode==='read'&&state.view==='list'){capturePosition();syncPosition();queueSave();}},{passive:true});
   window.addEventListener('pagehide',()=>{if(state.hasRead){capturePosition();try{localStorage.setItem(progressKey,JSON.stringify(snapshot()));}catch{}}});
   window.addEventListener('popstate',restoreRoute);
+  // Start page: one row per decade, one dot per event, coloured by type.
+  el('overviewLegend').innerHTML=D.types.filter(t=>EV.some(e=>e.track===t)).map(t=>`<span style="--category:var(--${t})"><i></i>${esc(TRACKS[t].name)}</span>`).join('');
+  el('overviewDecades').innerHTML=D.decades.map(dec=>{
+    const list=D.ordered.filter(e=>e.dec===dec),pick=list.find(e=>e.type==='event')||list[0];
+    return `<li><button type="button" data-start-decade="${dec}"><span class="overview-year">${dec} 年代</span><span class="overview-dots" aria-hidden="true">${list.map(e=>`<i style="--category:var(--${e.track})"></i>`).join('')}</span><span class="overview-pick">${esc(D.title(pick))}${list.length>1?` 等 ${list.length} 件`:''}</span></button></li>`;}).join('');
+  el('overviewDecades').addEventListener('click',event=>{
+    const button=event.target.closest('[data-start-decade]');if(!button)return;
+    const target=D.ordered.find(e=>e.dec===Number(button.dataset.startDecade));
+    commit(D.defaults());requestAnimationFrame(()=>requestAnimationFrame(()=>jump(target.id,{focus:true})));
+  });
   all('[data-event-count]').forEach(n=>n.textContent=EV.length);
   el('aboutCounts').textContent=`精選 ${EV.length} 件事件：`+[['重大事件',EV.filter(e=>e.type==='event').length],...['news','lit','people'].map(t=>[TRACKS[t].name,EV.filter(e=>e.track===t).length])].filter(x=>x[1]).map(x=>`${x[1]} 件${x[0]}`).join('、')+'。事件不會因篩選而增加。';
   el('aboutSamples').innerHTML=mediaHtml({id:'about'},{samples:true});

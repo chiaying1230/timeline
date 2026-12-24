@@ -4,6 +4,8 @@
   const prefs=(()=>{try{return JSON.parse(localStorage.getItem('history-timeline.preferences.v1')||'{}');}catch{return {};}})();
   const state={applied:D.defaults(),draft:D.defaults(),hasRead:false,mode:'select',open:new Set(),anchor:null,scroll:0,pageScroll:0,query:'',limit:40,easy:prefs.easy!==false,large:!!prefs.large};
   let lastList=[], scrollFrame=0, saveTimer=0, restoring=false, followedDecade=null;
+  // Phones read downwards by default; the side-scrolling layout stays available in the settings.
+  const defaultView=()=>window.matchMedia('(max-width: 700px)').matches?'list':'timeline';
   state.view='timeline';state.newsAll=false;
   const progressKey='history-timeline.progress.v1';
   if('scrollRestoration' in history)history.scrollRestoration='manual';
@@ -11,7 +13,7 @@
   const say=text=>{el('readerStatus').textContent=text;};
   function pauseAudio(root=document){all('audio,video',root).forEach(a=>a.pause());all('.media-frame iframe',root).forEach(f=>{f.src=f.src;});}
   function savePrefs(){try{localStorage.setItem('history-timeline.preferences.v1',JSON.stringify({easy:state.easy,large:state.large}));}catch{}}
-  function applyPrefs(){document.documentElement.classList.toggle('large-text',state.large);all('.easy-section').forEach(n=>n.hidden=!state.easy);all('.full-description').forEach(n=>n.open=!state.easy);el('easyToggle').checked=state.easy;el('largeToggle').checked=state.large;}
+  function applyPrefs(){document.documentElement.classList.toggle('large-text',state.large);all('.easy-section').forEach(n=>n.hidden=!state.easy);all('.event-lead').forEach(n=>n.textContent=state.easy?n.dataset.plain:n.dataset.full);all('.full-description').forEach(n=>n.open=!state.easy);el('easyToggle').checked=state.easy;el('largeToggle').checked=state.large;}
   function capturePosition(){
     if(state.mode !== 'read') return;
     const viewport = el('timelineViewport');
@@ -19,8 +21,10 @@
     state.pageScroll = window.scrollY;
     const items = all('#timeline>li');
     if(state.view === 'list'){
-      if(el('timeline').getBoundingClientRect().top > 100) return;
-      const first = items.find(item => item.getBoundingClientRect().bottom > 100);
+      // Read from just below the decade strip, which stays at the top of the window in this view.
+      const line = Math.max(0, el('decadeNav').getBoundingClientRect().bottom) + 48;
+      if(el('timeline').getBoundingClientRect().top > line) return;
+      const first = items.find(item => item.getBoundingClientRect().bottom > line);
       if(first) state.anchor = first.dataset.event;
       return;
     }
@@ -39,7 +43,7 @@
     if(next==='read'){
       requestAnimationFrame(()=>{el('timelineViewport').scrollLeft=state.scroll;window.scrollTo(0,state.pageScroll);syncNav();});
       if(focus)el('readerTitle').focus({preventScroll:true});queueSave();
-    } else if(next==='select'){syncPicker();window.scrollTo(0,0);if(focus)el('selectionTitle').focus({preventScroll:true});}
+    } else if(next==='select'){syncPicker();window.scrollTo(0,0);if(focus)(state.hasRead?el('selectionTitle'):el('readAll')).focus({preventScroll:true});}
     else {window.scrollTo(0,0);if(focus)el('newsTitle').focus({preventScroll:true});}
   }
   function addChoice(container,id,label,key,kind,scope='filter'){
@@ -58,6 +62,7 @@
     el('applyButton').disabled=!f.types.length;
     el('applyButton').textContent=state.hasRead?'套用並繼續閱讀':'開始閱讀';
     el('cancelFilters').hidden=!state.hasRead;
+    if(state.hasRead)el('rangeDetails').open=true;
     el('selectionTitle').textContent=state.hasRead?'調整閱讀範圍':'選擇閱讀範圍';
   }
   function edit(){el('quickFilters').open=true;el('quickFilters').querySelector('summary').focus();}
@@ -70,7 +75,7 @@
   function commit(f,{focus=true}={}){
     capturePosition();
     const oldAnchor=state.anchor, changed=JSON.stringify(f)!==JSON.stringify(state.applied), first=!state.hasRead;
-    state.applied=D.clone(f);state.hasRead=true;
+    state.applied=D.clone(f);state.hasRead=true;if(first)setView(defaultView());
     if(first||changed){pauseAudio();lastList=D.filterEvents(state.applied);renderTimeline(lastList);const target=first?lastList[0]:D.nearest(lastList,oldAnchor);state.anchor=target?.id||null;state.scroll=target?offsetFor(target.id):0;state.pageScroll=focus?0:window.scrollY;}
     const targetId=state.anchor;
     mode('read',{focus,capture:false});if(first||changed)requestAnimationFrame(()=>jump(targetId,{smooth:false}));say('');
@@ -115,10 +120,16 @@
       return `<figure class="media-item" ${open}<button class="image-button" type="button" data-image="${esc(m.id)}" aria-label="放大${esc(m.title)}"><img src="${esc(srcOf(m))}"${m.link?.backup?` data-backup="${esc(m.link.backup)}"`:''} alt="${esc(m.alt||m.title)}" loading="lazy" ${size}></button><figcaption>${caption}</figcaption>${clipText}</figure>`;
     }).join('')}</section>`;
   }
+  // "錄音 1 · 照片 2": tells readers which events have something to listen to or look at.
+  function mediaMarks(e){
+    const counts={};mediaFor(e).forEach(m=>counts[m.kind]=(counts[m.kind]||0)+1);
+    const kinds=Object.keys(KIND_LABEL).filter(k=>counts[k]);
+    return kinds.length?`<p class="event-media"><span class="sr-only">附件：</span>${kinds.map(k=>`<span>${KIND_LABEL[k]} ${counts[k]}</span>`).join('')}</p>`:'';
+  }
   function eventHtml(e){
     const easy=D.easy(e);
     const n=e.news!=null?NEWS[e.news]:null;
-    return `<details class="event-details" data-ev="${esc(e.id)}"${state.open.has(e.id)?' open':''}><summary><div class="event-meta"><span>${esc(e.precision==='decade'?'約 '+e.y+' 年代':e.y+' 年')}</span><span class="category">${esc(TRACKS[e.track].name)}</span></div><div class="event-title">${esc(D.title(e))}</div></summary><div class="event-body"><p class="event-date">${esc(D.date(e))}</p><section class="easy-section"${state.easy?'':' hidden'}><p class="draft-label">易讀介紹（草稿，待審閱）</p><div class="easy-text">${easy.map(t=>`<p>${esc(t)}</p>`).join('')}</div></section><details class="more full-description"${state.easy?'':' open'}><summary>完整說明與資料來源</summary><div class="full-text">${e.summary.split('\n').map(t=>`<p>${esc(t)}</p>`).join('')}${e.memo?e.memo.split('\n').map(t=>`<p>${esc(t)}</p>`).join(''):''}</div><dl class="source"><dt>原始標題</dt><dd>${esc(e.title)}</dd><dt>資料來源</dt><dd>${esc(e.source)}</dd>${e.why?`<dt>精選理由（以本站資料為範圍）</dt><dd>${esc(e.why)}</dd>`:''}<dt>日期精確度</dt><dd>${esc(PREC[e.precision])}${e.certainty==='approx'?'（約略）':''}</dd></dl>${n?`<p class="clip-codes">用詞：${esc(n.w.join('、')||'未編')}<br>觀點：${esc(n.v||'未編')}<br>主題：${esc(n.p.join('、')||'未編')}</p>`:''}</details>${mediaHtml(e)}<div class="event-actions"><button type="button" class="text-button" data-share-event="${esc(e.id)}">分享此事件</button><button type="button" class="text-button" data-close-event="${esc(e.id)}">收起介紹 ↑</button></div></div></details>`;
+    return `<details class="event-details" data-ev="${esc(e.id)}"${state.open.has(e.id)?' open':''}><summary><div class="event-meta"><span>${esc(e.precision==='decade'?'約 '+e.y+' 年代':e.y+' 年')}</span><span class="category">${esc(TRACKS[e.track].name)}</span></div><div class="event-title">${esc(D.title(e))}</div><p class="event-lead" data-plain="${esc(D.lead(e))}" data-full="${esc(D.lead(e,false))}">${esc(D.lead(e,state.easy))}</p>${mediaMarks(e)}</summary><div class="event-body"><p class="event-date">${esc(D.date(e))}</p><section class="easy-section"${state.easy?'':' hidden'}><p class="draft-label">易讀介紹（草稿，待審閱）</p><div class="easy-text">${easy.map(t=>`<p>${esc(t)}</p>`).join('')}</div></section><details class="more full-description"${state.easy?'':' open'}><summary>完整說明與資料來源</summary><div class="full-text">${e.summary.split('\n').map(t=>`<p>${esc(t)}</p>`).join('')}${e.memo?e.memo.split('\n').map(t=>`<p>${esc(t)}</p>`).join(''):''}</div><dl class="source"><dt>原始標題</dt><dd>${esc(e.title)}</dd><dt>資料來源</dt><dd>${esc(e.source)}</dd>${e.why?`<dt>精選理由（以本站資料為範圍）</dt><dd>${esc(e.why)}</dd>`:''}<dt>日期精確度</dt><dd>${esc(PREC[e.precision])}${e.certainty==='approx'?'（約略）':''}</dd></dl>${n?`<p class="clip-codes">用詞：${esc(n.w.join('、')||'未編')}<br>觀點：${esc(n.v||'未編')}<br>主題：${esc(n.p.join('、')||'未編')}</p>`:''}</details>${mediaHtml(e)}<div class="event-actions"><button type="button" class="text-button" data-share-event="${esc(e.id)}">分享此事件</button><button type="button" class="text-button" data-close-event="${esc(e.id)}">收起介紹 ↑</button></div></div></details>`;
   }
   function renderTimeline(list){
     pauseAudio(el('timeline'));let decade=null;
@@ -331,7 +342,7 @@
   function restoreRoute(){
     const [route,query='']=location.hash.slice(1).split('?');
     if(query&&(route==='read'||route==='clippings'||route==='filters')){restore(D.decodeReading(query),route==='clippings'?'news':route==='filters'?'select':'read');return;}
-    if(route==='read'){restore({filters:D.defaults()});return;}
+    if(route==='read'){restore({filters:D.defaults(),view:defaultView()});return;}
     if(route==='clippings'){renderNews();mode('news',{history:false,focus:false});return;}
     state.draft=D.clone(state.applied);mode('select',{history:false,focus:false});
   }
@@ -463,9 +474,9 @@
       ];
     }else{
       tourSteps=[
-        {target:el('readAll'),title:'直接開始閱讀',text:`按「閱讀全部事件」可開啟全部 ${EV.length} 件精選事件。進入年表後，仍可隨時搜尋或篩選。`},
-        {target:el('decadeOptions'),title:'選擇年代',text:'可複選想讀的年代；不勾選代表全部年代。'},
-        {target:el('typeOptions'),title:'選擇事件類型',text:'可依類型挑選事件，顏色和文字會一起標示類別。選好後按「開始閱讀」。'}
+        {target:el('readAll'),title:'直接開始閱讀',text:`按「從頭開始讀」會從最早的事件開始，一共 ${EV.length} 件。進入年表後，仍可隨時搜尋或篩選。`},
+        {target:el('overviewDecades'),title:'從一個年代開始',text:'每個圓點是一件事件，顏色代表類型。點一個年代，就從那個年代讀起。'},
+        {target:el('rangeDetails').querySelector('summary'),title:'只看一部分',text:'展開後可以勾選想看的年代和類型，選好後按「開始閱讀」。'}
       ];
     }
     tourSteps=tourSteps.filter(step=>step.target?.getClientRects().length);
@@ -496,6 +507,16 @@
   window.addEventListener('scroll',()=>{if(!tour.open&&state.mode==='read'&&state.view==='list'){capturePosition();syncPosition();queueSave();}},{passive:true});
   window.addEventListener('pagehide',()=>{if(state.hasRead){capturePosition();try{localStorage.setItem(progressKey,JSON.stringify(snapshot()));}catch{}}});
   window.addEventListener('popstate',restoreRoute);
+  // Start page: one row per decade, one dot per event, coloured by type.
+  el('overviewLegend').innerHTML=D.types.filter(t=>EV.some(e=>e.track===t)).map(t=>`<span style="--category:var(--${t})"><i></i>${esc(TRACKS[t].name)}</span>`).join('');
+  el('overviewDecades').innerHTML=D.decades.map(dec=>{
+    const list=D.ordered.filter(e=>e.dec===dec),pick=list.find(e=>e.type==='event')||list[0];
+    return `<li><button type="button" data-start-decade="${dec}"><span class="overview-year">${dec} 年代</span><span class="overview-dots" aria-hidden="true">${list.map(e=>`<i style="--category:var(--${e.track})"></i>`).join('')}</span><span class="overview-pick">${esc(D.title(pick))}${list.length>1?` 等 ${list.length} 件`:''}</span></button></li>`;}).join('');
+  el('overviewDecades').addEventListener('click',event=>{
+    const button=event.target.closest('[data-start-decade]');if(!button)return;
+    const target=D.ordered.find(e=>e.dec===Number(button.dataset.startDecade));
+    commit(D.defaults());requestAnimationFrame(()=>requestAnimationFrame(()=>jump(target.id,{focus:true})));
+  });
   all('[data-event-count]').forEach(n=>n.textContent=EV.length);
   el('aboutCounts').textContent=`精選 ${EV.length} 件事件：`+[['重大事件',EV.filter(e=>e.type==='event').length],...['news','lit','people'].map(t=>[TRACKS[t].name,EV.filter(e=>e.track===t).length])].filter(x=>x[1]).map(x=>`${x[1]} 件${x[0]}`).join('、')+'。事件不會因篩選而增加。';
   el('aboutSamples').innerHTML=mediaHtml({id:'about'},{samples:true});

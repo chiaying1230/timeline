@@ -25,10 +25,17 @@ const ReaderData = (() => {
   const names={n0:'本站最早收錄的剪報',n2:'教育局設班告家長書的報導',n60:'家長陳情的相關報導',n87:'使用「智障」用語的剪報',n737:'本站最後收錄的剪報（2022）'};
   function title(e) {if(names[e.id])return names[e.id];if(e.type==='lit'&&e.title.startsWith('第一篇'))return '本站收錄的'+e.title.replace('第一篇','首篇');return e.title;}
   function easy(e) {
-    if(!e.easy&&e.news!=null){const n=NEWS[e.news];return [`${n.d.replace(/-/g,'．')}，${n.o}刊出一篇報導。`,`整理標題是「${n.t}」。`,`這篇剪報編到的用語：${n.wg.join('、')||'未編碼'}。`];}
+    if(!e.easy&&e.news!=null){const n=NEWS[e.news];return [`${date(e)}，${n.o}刊出一篇報導。`,`整理的標題是「${n.t}」。`,...(n.wg.length?[`報紙當時的用詞：${n.wg.join('、')}。`]:[])];}
     const lines=(e.easy||e.summary).split('\n').filter(Boolean);
     if(e.type==='lit') return ['以下描述以本站收錄的研究資料為範圍。',...lines];
     return lines;
+  }
+  // One plain sentence for the closed card, so readers can tell what an event is before opening it.
+  function lead(e,plain=true) {
+    if(!e.easy&&e.news!=null){const n=NEWS[e.news];return `${n.o}的報導。`+(n.wg.length?`當時的用詞：${n.wg.join('、')}。`:'');}
+    const lines=((plain&&e.easy)||e.summary).split('\n').filter(Boolean);let text='';
+    for(const line of lines){text+=line;if(/[。！？]$/.test(line))break;}
+    return text;
   }
   function date(e) {if(e.precision==='decade')return '約 '+(e.when||e.y+' 年代');if(e.precision==='year')return e.y+' 年（月日未詳）';if(e.precision==='month')return e.y+' 年 '+e.mo+' 月（日未詳）';return `${e.y} 年 ${e.mo} 月 ${e.dd} 日`;}
   function summary(f) {
@@ -61,5 +68,5 @@ const ReaderData = (() => {
     try{terms=JSON.parse(p.get('w')||'[]');}catch{}
     return readingState({filters:{decades:(p.get('d')||'').split(',').filter(Boolean),types:p.has('t')?p.get('t').split(','):types,terms},anchor:p.get('at'),open:(p.get('open')||'').split(','),view:p.get('view')});
   }
-  return {types,decades,terms,defaults,clone,onlyNews,normalize,order,ordered,acceptsNews,filterEvents,filterNews,nearest,title,easy,date,summary,searchEvents,readingState,encodeReading,decodeReading};
+  return {types,decades,terms,defaults,clone,onlyNews,normalize,order,ordered,acceptsNews,filterEvents,filterNews,nearest,title,easy,lead,date,summary,searchEvents,readingState,encodeReading,decodeReading};
 })();

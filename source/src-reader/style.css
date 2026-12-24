@@ -177,25 +177,6 @@ main { padding: 0 0 3rem; }
   .filter-result .form-actions { margin: 0; }
   .filter-result .primary { min-width: 7rem; padding-block: .4rem; }
 }
-/* Keep the desktop picker compact. Reading content follows the page height. */
-@media screen and (min-width: 56em) and (min-height: 36em) {
-  html:not(.large-text) body[data-mode=select] {
-    display: flex;
-    flex-direction: column;
-    height: 100dvh;
-  }
-  html:not(.large-text) body[data-mode=select] main {
-    flex: 1;
-    min-height: 0;
-    margin-block: 0;
-    padding-block: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  body[data-mode=select] #selection { overflow-y: auto; }
-
-}
-
 /* Use the space above the cards for navigation, leaving room for the text below. */
 @media screen and (min-width: 56em) {
   .reader-heading > div:first-child { display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem 1rem; }
@@ -453,3 +434,61 @@ dialog { box-shadow: 0 12px 48px #0002; }
 .transcript-time{display:inline-block;font-size:.8rem;color:var(--muted);margin-bottom:4px;font-variant-numeric:tabular-nums}
 html.sheet-loading main{visibility:hidden}
 html.sheet-loading body::after{content:"讀取資料中…";position:fixed;inset:40% 0 auto;text-align:center;color:var(--muted)}
+
+
+/* Start page: one clear way in, an overview by decade, and filters on request. */
+#selection { display: block; max-width: 62rem; padding-block: clamp(1.5rem, 5vw, 3.5rem) 2rem; }
+.selection-intro { border: 0; padding: 0; }
+.selection-intro h2 { font: 600 clamp(1.9rem, 4.6vw, 3rem)/1.35 var(--serif); margin: 0 0 .8rem; }
+.selection-intro > p:not(.help) { max-width: 34em; font-size: 1.1rem; line-height: 1.9; color: var(--ink); }
+.start-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+.start-actions button { min-height: 52px; padding-inline: 1.75rem; font-size: 1rem; }
+.overview { margin-top: clamp(2rem, 5vw, 3rem); }
+.overview h2 { font: 600 1.2rem/1.6 var(--sans); }
+.overview-legend { display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; margin: .4rem 0 .9rem; font-size: .85rem; color: var(--muted); }
+.overview-legend span { display: inline-flex; align-items: center; gap: .4rem; }
+.overview i { flex: none; width: .7rem; height: .7rem; border-radius: 50%; background: var(--category); }
+.overview-decades { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--control-edge); }
+.overview-decades li { border-bottom: 1px solid var(--line); }
+.overview-decades button {
+  display: grid;
+  grid-template-columns: 7.5rem 14rem minmax(0, 1fr);
+  align-items: center;
+  gap: .25rem 1rem;
+  width: 100%;
+  min-height: 56px;
+  padding: .55rem .35rem;
+  border: 0;
+  text-align: left;
+}
+.overview-year { font: 500 1.3rem/1.4 var(--serif); font-variant-numeric: lining-nums; }
+.overview-dots { display: flex; flex-wrap: wrap; gap: .32rem; }
+.overview-pick { font-size: .95rem; }
+.overview-decades button:hover .overview-pick { text-decoration: underline; text-underline-offset: .25em; }
+.range-details { margin-top: 1.75rem; }
+.range-details > summary { display: inline-block; min-height: 44px; padding: .55rem .1rem; cursor: pointer; }
+.range-details .selection-form { padding: .5rem 0 0; }
+legend small { margin-left: 12px; }
+
+/* Closed cards say what happened and whether there is something to hear or see. */
+.event-lead { margin-top: .3rem; font-size: .95rem; line-height: 1.75; color: var(--muted); }
+.event-details[open] .event-lead { display: none; }
+.event-media { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
+.event-media > span:not(.sr-only) { padding: .05rem .55rem; border: 1px solid var(--category); font-size: .8rem; color: var(--category); }
+
+@media (max-width: 700px) {
+  .overview-decades button { grid-template-columns: 6.6rem minmax(0, 1fr); padding-block: .7rem; }
+  .overview-pick { grid-column: 1 / -1; }
+  .start-actions button { flex: 1 1 100%; }
+  legend small { display: inline; }
+}
+@media screen {
+  /* The decade strip stays in reach while reading downwards. */
+  .list-view .reader-controls { display: contents; }
+  .list-view .decade-nav { position: sticky; top: 0; z-index: 4; background: var(--paper); }
+  .list-view .timeline > li { scroll-margin-top: 5.5rem; }
+}
+.range-details > summary { list-style: none; text-decoration: underline; text-underline-offset: .3em; }
+.range-details > summary::-webkit-details-marker { display: none; }
+.range-details > summary::after { content: "＋"; display: inline-block; margin-left: .4rem; }
+.range-details[open] > summary::after { content: "－"; }

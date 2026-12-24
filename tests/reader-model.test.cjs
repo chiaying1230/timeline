@@ -160,3 +160,8 @@ test('questionnaire responses become attachment rows the site accepts',()=>{
  assert.deepEqual(problems,[]);assert.deepEqual(media.map(m=>m.kind),['audio','audio','video','text']);assert.equal(media[0].link.embed,'https://drive.google.com/file/d/'+a+'/preview');assert.equal(media[2].link.provider,'youtube');
  const lost=plain(G.recordsFromResponse({'事件':['亂填'],'種類':['照片'],'標題':['x']}));assert.equal(lost.length,1);assert.equal(lost[0]['事件編號'],'');
 });
+test('every event has a one-line lead for the closed card',()=>{
+  context.events.forEach(e=>[true,false].forEach(plain=>{const lead=D.lead(e,plain);assert(lead&&!lead.includes('\n'),e.id);}));
+  assert.equal(D.lead({easy:'第一行，\n接著說完。\n第二句。',summary:'原文。'}),'第一行，接著說完。');
+  assert.equal(D.lead({easy:'易讀。',summary:'原文。'},false),'原文。');
+});
