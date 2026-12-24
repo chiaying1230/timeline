@@ -165,3 +165,15 @@ test('every event has a one-line lead for the closed card',()=>{
   assert.equal(D.lead({easy:'第一行，\n接著說完。\n第二句。',summary:'原文。'}),'第一行，接著說完。');
   assert.equal(D.lead({easy:'易讀。',summary:'原文。'},false),'原文。');
 });
+test('five periods cover every event and clipping, with the words of the time',()=>{
+  const C=D.chapters;assert.equal(C.length,5);
+  assert.equal(C.reduce((n,c)=>n+c.events,0),50);assert.equal(C.reduce((n,c)=>n+c.clips,0),738);
+  assert.equal(D.chapterOf({y:1950}).index,0);assert.equal(D.chapterOf({y:1989}).index,1);assert.equal(D.chapterOf({y:1990}).index,2);assert.equal(D.chapterOf({y:2030}).index,4);
+  assert.equal(C[2].words[0].word,'智能不足');assert.equal(C[4].words[0].word,'智能障礙');
+  assert.equal(C[0].views[0].word,'希望他們變得「正常」');assert.equal(C[4].views[0].word,'可憐、是負擔');assert.equal(C[4].views[0].share,44);
+});
+test('first-person stories are a valid sheet type but stay out of the filters until one exists',()=>{
+  assert(!D.types.includes('voice'));
+  const problems=[],events=context.S.toEvents([{_row:2,'編號':'v1','類型':'當事人故事','日期':'2020','日期精確度':'年','標題':'我的工作','完整說明':'說明'}],0,problems);
+  assert.equal(problems.length,0);assert.equal(events[0].track,'voice');
+});

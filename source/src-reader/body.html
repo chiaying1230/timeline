@@ -9,16 +9,22 @@
 <main id="content" tabindex="-1">
 <section id="selection" aria-labelledby="selectionTitle">
 <div class="selection-intro">
-  <h2>從 1962 年讀起</h2>
-  <p><span data-event-count>50</span> 件事件，帶你認識臺灣智能障礙的歷史：報紙怎麼寫、法律怎麼改、學校怎麼判斷。</p>
+  <h2>智能障礙者在臺灣的歷史</h2>
+  <p>六十多年來，社會怎麼稱呼他們？怎麼對待他們？他們和家人怎麼爭取權利？這裡用 <span data-event-count>50</span> 件事件，一年一年說給你聽。</p>
   <div class="start-actions"><button type="button" class="primary" id="readAll">從頭開始讀</button>
   <button type="button" id="resumeReading" hidden>繼續上次閱讀</button></div>
   <p id="resumeLabel" class="help" hidden></p>
 </div>
 <section class="overview" aria-labelledby="overviewTitle">
-  <h2 id="overviewTitle">或者，從一個年代開始</h2>
-  <p id="overviewLegend" class="overview-legend"></p>
-  <ol id="overviewDecades" class="overview-decades"></ol>
+  <h2 id="overviewTitle">五個時代</h2>
+  <p class="help">每個時代，報紙怎麼稱呼他們、怎麼看待他們，都不一樣。有些舊的稱呼帶有歧視，保留下來是為了記住歷史，不代表我們認同。點一章，就從那裡讀起。</p>
+  <ol id="overviewChapters" class="overview-chapters"></ol>
+  <p class="help">數字怎麼來：從本站收錄的 738 篇剪報算出，收錄到 2022 年。稱呼是用過這個詞的剪報比例，一篇可能用了好幾個詞；看法是每篇剪報的主要觀點，不計沒有明顯觀點的剪報。</p>
+</section>
+<section class="voices" aria-labelledby="voicesTitle">
+  <h2 id="voicesTitle">他們自己怎麼說</h2>
+  <p id="voicesText"></p>
+  <button type="button" id="readVoices" hidden>聽他們說</button>
 </section>
 <details id="rangeDetails" class="range-details"><summary>只想看特定年代或類型</summary>
 <div class="selection-form"><div class="section-title"><h2 id="selectionTitle" tabindex="-1">選擇閱讀範圍</h2><button type="button" class="text-button" id="resetFilters">重設條件</button></div>
@@ -48,6 +54,7 @@
   </div>
   <div id="activeFilters" class="active-filters" aria-label="目前篩選條件"></div>
   <nav id="decadeNav" class="decade-nav" aria-label="跳到年代"></nav>
+  <p id="chapterBand" class="chapter-band"></p>
 </div>
 <div class="reading-position"><p id="positionLabel" aria-live="off"></p><div class="move-controls"><button type="button" id="earlier" aria-label="上一組事件">← 上一組</button><button type="button" id="later" aria-label="下一組事件">下一組 →</button></div></div>
 <div id="timelineViewport" class="timeline-viewport" role="region" aria-label="可左右捲動的精選年表" tabindex="0"><ol id="timeline" class="timeline"></ol></div>

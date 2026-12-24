@@ -1,8 +1,8 @@
 /* Google Sheet content: CSV parsing, row validation, link handling and loading with fallbacks.
    The pure functions are shared with the dependency-free tests. */
 const SheetData = (() => {
-  const TRACK_NAMES = {'智力測驗':'iq','適應行為量表':'ab','法規與鑑定':'law','剪報':'news','研究':'lit','學生人數':'people'};
-  const TRACK_TYPES = {iq:'event',ab:'event',law:'event',news:'news',lit:'lit',people:'people'};
+  const TRACK_NAMES = {'當事人故事':'voice','智力測驗':'iq','適應行為量表':'ab','法規與鑑定':'law','剪報':'news','研究':'lit','學生人數':'people'};
+  const TRACK_TYPES = {voice:'voice',iq:'event',ab:'event',law:'event',news:'news',lit:'lit',people:'people'};
   const PRECISIONS = {'日':'day','月':'month','年':'year','年代':'decade'};
   const KINDS = {'照片':'photo','圖片':'photo','剪報':'clip','錄音':'audio','影片':'video','文字':'text'};
   const text = v => String(v ?? '').replace(/\r\n?/g, '\n').trim();

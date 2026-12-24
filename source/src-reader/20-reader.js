@@ -131,9 +131,10 @@
     const n=e.news!=null?NEWS[e.news]:null;
     return `<details class="event-details" data-ev="${esc(e.id)}"${state.open.has(e.id)?' open':''}><summary><div class="event-meta"><span>${esc(e.precision==='decade'?'約 '+e.y+' 年代':e.y+' 年')}</span><span class="category">${esc(TRACKS[e.track].name)}</span></div><div class="event-title">${esc(D.title(e))}</div><p class="event-lead" data-plain="${esc(D.lead(e))}" data-full="${esc(D.lead(e,false))}">${esc(D.lead(e,state.easy))}</p>${mediaMarks(e)}</summary><div class="event-body"><p class="event-date">${esc(D.date(e))}</p><section class="easy-section"${state.easy?'':' hidden'}><p class="draft-label">易讀介紹（草稿，待審閱）</p><div class="easy-text">${easy.map(t=>`<p>${esc(t)}</p>`).join('')}</div></section><details class="more full-description"${state.easy?'':' open'}><summary>完整說明與資料來源</summary><div class="full-text">${e.summary.split('\n').map(t=>`<p>${esc(t)}</p>`).join('')}${e.memo?e.memo.split('\n').map(t=>`<p>${esc(t)}</p>`).join(''):''}</div><dl class="source"><dt>原始標題</dt><dd>${esc(e.title)}</dd><dt>資料來源</dt><dd>${esc(e.source)}</dd>${e.why?`<dt>精選理由（以本站資料為範圍）</dt><dd>${esc(e.why)}</dd>`:''}<dt>日期精確度</dt><dd>${esc(PREC[e.precision])}${e.certainty==='approx'?'（約略）':''}</dd></dl>${n?`<p class="clip-codes">用詞：${esc(n.w.join('、')||'未編')}<br>觀點：${esc(n.v||'未編')}<br>主題：${esc(n.p.join('、')||'未編')}</p>`:''}</details>${mediaHtml(e)}<div class="event-actions"><button type="button" class="text-button" data-share-event="${esc(e.id)}">分享此事件</button><button type="button" class="text-button" data-close-event="${esc(e.id)}">收起介紹 ↑</button></div></div></details>`;
   }
+  const chapterHtml=c=>`<strong>${c.label}　${esc(c.name)}<span>${c.years}</span></strong> ${esc(c.intro)}<span class="chapter-press">${[['報紙常用的稱呼',c.words],['報紙常見的看法',c.views]].filter(x=>x[1].length).map(([k,l])=>`<span><b>${k}</b>${l.slice(0,2).map(w=>esc(w.word)+' '+w.share+'%').join('、')}</span>`).join('')}</span>`;
   function renderTimeline(list){
-    pauseAudio(el('timeline'));let decade=null;
-    el('timeline').innerHTML=list.map(e=>{const name=decade!==e.dec?e.dec+' 年代':'';decade=e.dec;return `<li data-event="${esc(e.id)}" style="--category:var(--${e.track})"><div class="decade-label">${name}</div>${eventHtml(e)}</li>`;}).join('');
+    pauseAudio(el('timeline'));let decade=null,chapter=null;
+    el('timeline').innerHTML=list.map(e=>{const name=decade!==e.dec?e.dec+' 年代':'';decade=e.dec;const c=D.chapterOf(e),head=chapter!==c?`<div class="chapter-head">${chapterHtml(c)}</div>`:'';chapter=c;return `<li data-event="${esc(e.id)}" style="--category:var(--${e.track})">${head}<div class="decade-label">${name}</div>${eventHtml(e)}</li>`;}).join('');
     el('timelineViewport').hidden=!list.length;el('readerEmpty').hidden=!!list.length;
     const label=D.summary(state.applied);el('appliedSummary').textContent=label;
     el('positionLabel').parentElement.hidden=!list.length;
@@ -295,6 +296,8 @@
     const end = last ? lastList.findIndex(item=>item.id===last.dataset.event)+1 : start;
     const range = start === end ? String(start) : `${start}–${end}`;
     el('positionLabel').textContent=event?`目前顯示第 ${range} 件，共 ${lastList.length} 件`:'目前沒有精選事件';
+    const band=el('chapterBand'),current=event?D.chapterOf(event):null;band.hidden=!current;
+    if(current&&band.dataset.chapter!==String(current.index)){band.dataset.chapter=current.index;band.innerHTML=chapterHtml(current);}
     all('#decadeNav button').forEach(b=>b.setAttribute('aria-current',String(Number(b.dataset.decade)===event?.dec)));
     const nav=el('decadeNav'),active=nav.querySelector('[aria-current="true"]');
     if(!active||!nav.clientWidth)return;
@@ -475,7 +478,7 @@
     }else{
       tourSteps=[
         {target:el('readAll'),title:'直接開始閱讀',text:`按「從頭開始讀」會從最早的事件開始，一共 ${EV.length} 件。進入年表後，仍可隨時搜尋或篩選。`},
-        {target:el('overviewDecades'),title:'從一個年代開始',text:'每個圓點是一件事件，顏色代表類型。點一個年代，就從那個年代讀起。'},
+        {target:el('overviewChapters').querySelector('button'),title:'從一個時代開始',text:'歷史分成五章。點一章，就從那個時代讀起。'},
         {target:el('rangeDetails').querySelector('summary'),title:'只看一部分',text:'展開後可以勾選想看的年代和類型，選好後按「開始閱讀」。'}
       ];
     }
@@ -507,18 +510,20 @@
   window.addEventListener('scroll',()=>{if(!tour.open&&state.mode==='read'&&state.view==='list'){capturePosition();syncPosition();queueSave();}},{passive:true});
   window.addEventListener('pagehide',()=>{if(state.hasRead){capturePosition();try{localStorage.setItem(progressKey,JSON.stringify(snapshot()));}catch{}}});
   window.addEventListener('popstate',restoreRoute);
-  // Start page: one row per decade, one dot per event, coloured by type.
-  el('overviewLegend').innerHTML=D.types.filter(t=>EV.some(e=>e.track===t)).map(t=>`<span style="--category:var(--${t})"><i></i>${esc(TRACKS[t].name)}</span>`).join('');
-  el('overviewDecades').innerHTML=D.decades.map(dec=>{
-    const list=D.ordered.filter(e=>e.dec===dec),pick=list.find(e=>e.type==='event')||list[0];
-    return `<li><button type="button" data-start-decade="${dec}"><span class="overview-year">${dec} 年代</span><span class="overview-dots" aria-hidden="true">${list.map(e=>`<i style="--category:var(--${e.track})"></i>`).join('')}</span><span class="overview-pick">${esc(D.title(pick))}${list.length>1?` 等 ${list.length} 件`:''}</span></button></li>`;}).join('');
-  el('overviewDecades').addEventListener('click',event=>{
-    const button=event.target.closest('[data-start-decade]');if(!button)return;
-    const target=D.ordered.find(e=>e.dec===Number(button.dataset.startDecade));
+  // Start page: one row per period, with the words newspapers used for the group.
+  const bars=(title,kind,list)=>`<span class="chapter-words ${kind}"><em>${title}</em>${list.map(w=>`<span class="word"><span>${esc(w.word)}</span><b>${w.share}%</b><i style="width:${w.share}%"></i></span>`).join('')}</span>`;
+  el('overviewChapters').innerHTML=D.chapters.map(c=>`<li><button type="button" data-chapter="${c.index}"${c.events?'':' disabled'}><span class="chapter-years">${c.years}</span><span class="chapter-text"><strong>${c.label}　${esc(c.name)}</strong><span>${esc(c.intro)}</span><small>${c.events} 件事件</small></span>${bars('怎麼稱呼他們','words',c.words)}${bars('怎麼看待他們','views',c.views)}</button></li>`).join('');
+  el('overviewChapters').addEventListener('click',event=>{
+    const button=event.target.closest('[data-chapter]');if(!button)return;
+    const target=D.ordered.find(e=>D.chapterOf(e).index===Number(button.dataset.chapter));
     commit(D.defaults());requestAnimationFrame(()=>requestAnimationFrame(()=>jump(target.id,{focus:true})));
   });
+  const voices=EV.filter(e=>e.track==='voice').length;
+  el('voicesText').textContent=voices?`這裡有 ${voices} 則智能障礙者自己的故事。`:'目前的資料，大多是報紙、法律和研究怎麼說他們。智能障礙者自己的錄音、照片和故事，還在收集中。';
+  el('readVoices').hidden=!voices;
+  el('readVoices').addEventListener('click',()=>commit(D.normalize({types:['voice']})));
   all('[data-event-count]').forEach(n=>n.textContent=EV.length);
-  el('aboutCounts').textContent=`精選 ${EV.length} 件事件：`+[['重大事件',EV.filter(e=>e.type==='event').length],...['news','lit','people'].map(t=>[TRACKS[t].name,EV.filter(e=>e.track===t).length])].filter(x=>x[1]).map(x=>`${x[1]} 件${x[0]}`).join('、')+'。事件不會因篩選而增加。';
+  el('aboutCounts').textContent=`精選 ${EV.length} 件事件：`+[['重大事件',EV.filter(e=>e.type==='event').length],...['voice','news','lit','people'].map(t=>[TRACKS[t].name,EV.filter(e=>e.track===t).length])].filter(x=>x[1]).map(x=>`${x[1]} 件${x[0]}`).join('、')+'。事件不會因篩選而增加。';
   el('aboutSamples').innerHTML=mediaHtml({id:'about'},{samples:true});
   bindAudio(el('aboutSamples'));
   all('dialog').forEach(dialog=>dialog.addEventListener('close',()=>pauseAudio(dialog)));

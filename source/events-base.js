@@ -12,6 +12,7 @@ const calm = () => !window.matchMedia('(prefers-reduced-motion: no-preference)')
 
 /* ---------- 軌道：除了顏色，每一條的記號形狀也不同 ---------- */
 const TRACKS = {
+  voice:{name:'當事人故事', shape:'circle', type:'voice'},
   iq:{name:'智力測驗', shape:'circle', type:'event'},
   ab:{name:'適應行為量表', shape:'square', type:'event'},
   law:{name:'法規與鑑定', shape:'diamond', type:'event'},
@@ -20,7 +21,7 @@ const TRACKS = {
   people:{name:'學生人數', shape:'cross', type:'people'}
 };
 const TK = Object.keys(TRACKS);
-const TYPES = {event:'重大事件', news:'剪報', lit:'研究', people:'人數'};
+const TYPES = {voice:'當事人故事', event:'重大事件', news:'剪報', lit:'研究', people:'人數'};
 const PREC = {day:'日', month:'月', year:'年', decade:'年代'};
 const colorOf = k => 'var(--c-'+k+')';
 function mark(shape,x,y,r,attrs){
