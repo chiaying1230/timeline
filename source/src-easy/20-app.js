@@ -15,7 +15,7 @@ $('sample').hidden = !SITE_CONFIG.sample;
 
 /* ---- the timeline ---- */
 const rows = [];
-$('decades').append(...DECADES.map(d => { const b = make('button', {type: 'button', textContent: d}); b.dataset.decade = d; return b; }));
+$('decades').append(...DECADES.map(d => { const b = make('button', {type: 'button', textContent: d}); b.dataset.decade = d; b.setAttribute('aria-label', d + ' 年代'); return b; }));
 $('list').append(...DECADES.map(d => {
   const list = make('ol');
   E.forEach((e, k) => {
@@ -73,7 +73,7 @@ function player(m) {
   return p;
 }
 function card(m) {
-  const box = make('div', {className: 'clip'}, make('h4', {textContent: m.title})), p = player(m);
+  const box = make('div', {className: 'clip'}, make('h3', {textContent: m.title})), p = player(m);
   if (p) box.append(p);
   const said = m.kind === 'text' ? m.text.split('\n').filter(s => s.trim()) : m.segments.flatMap(s => [s.text, s.translation].filter(Boolean));
   box.append(...said.map(s => make('p', {textContent: s})));
@@ -84,7 +84,7 @@ function showPhotos(photos) {
   const box = $('photos'); box.hidden = !photos.length; box.replaceChildren();
   box.parentNode.classList.toggle('with-photo', !!photos.length);
   if (!photos.length) return;
-  let n = 0; const holder = make('div');
+  let n = 0; const holder = make('div'); holder.setAttribute('aria-live', 'polite');
   const draw = () => {
     const m = photos[n], fig = make('figure', {}, picture(m, m.alt, false));
     if (m.caption || m.credit) fig.append(make('figcaption', {textContent: [m.caption, m.credit].filter(Boolean).join('　')}));
@@ -160,7 +160,7 @@ function showEvent(k) {
   [...$('bar').children].forEach((x, n) => x.classList.toggle('on', n <= k));
   $('prev').disabled = k === 0; $('next').disabled = k === E.length - 1;
   markDecade(M.decade(e)); document.title = `${M.when(e)} ${e.title}｜${HOME_TITLE}`;
-  scrollTo(0, 0); $('year').focus({preventScroll: true});
+  scrollTo(0, 0); $('head').focus({preventScroll: true});
 }
 function showHome() {
   const from = current; stopReading(); current = -1;
