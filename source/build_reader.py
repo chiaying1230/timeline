@@ -27,10 +27,6 @@ def build_reader(out):
     snapshot = json.loads(read("sheet-snapshot.json"))
     assert snapshot["events"], "The built-in snapshot must contain events."
     config = json.loads(read("site-config.json"))
-    media = json.loads(read("reader-media.json"))
-    for item in media["items"]:
-        source = here / item["src"]
-        assert source.is_file(), f"Missing media: {source}"
     seed_apps_script(here, snapshot)
     # Data and the sheet loader run first; everything that depends on events runs in boot(SHEET).
     scripts = (
@@ -40,7 +36,7 @@ def build_reader(out):
         + "\nconst SITE_CONFIG = " + encode(config) + ";\nconst SHEET_SNAPSHOT = " + encode(snapshot) + ";\n"
         + "function boot(SHEET){\n"
         + read("events-base.js")
-        + "\nconst READER_MEDIA = " + encode(media) + ";\n"
+        + "\n"
         + read("src-reader/05-model.js")
         + read("src-reader/20-reader.js")
         + "\n}\n"
@@ -69,13 +65,10 @@ def build_reader(out):
     html += '<noscript><style>html.sheet-loading main{visibility:visible}html.sheet-loading body::after{content:none}</style><p>請開啟 JavaScript 以使用篩選與年表。原始資料與整理方式也可在本網站的 README 閱讀。</p></noscript>\n'
     html += read("src-reader/body.html") + "\n<script>\n" + scripts + "\n</script></body></html>\n"
     (out / "index.html").write_text(html, encoding="utf-8", newline="\n")
-    (out / "assets").mkdir(exist_ok=True)
     icon = here.parent / 'icon.svg'
     if icon.resolve() != (out / 'icon.svg').resolve():
         shutil.copyfile(icon, out / 'icon.svg')
-    for item in media["items"]:
-        shutil.copyfile(here / item["src"], out / item["src"])
-    print(f"Reader: {len(snapshot['events'])} built-in events, {len(raw['news'])} clippings; media copied.")
+    print(f"Reader: {len(snapshot['events'])} built-in events, {len(raw['news'])} clippings.")
 
 
 if __name__ == "__main__":

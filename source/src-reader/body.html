@@ -10,27 +10,27 @@
 <section id="selection" aria-labelledby="selectionTitle">
 <div class="selection-intro">
   <h2>智能障礙者在臺灣的歷史</h2>
-  <p>六十多年來，社會怎麼稱呼他們？怎麼對待他們？他們和家人怎麼爭取權利？這裡用 <span data-event-count>50</span> 件事件，一年一年說給你聽。</p>
+  <p>1962 到 2024 年的 <span data-event-count>50</span> 件事件，以及 738 篇剪報裡的稱呼和看法。</p>
   <div class="start-actions"><button type="button" class="primary" id="readAll">從頭開始讀</button>
   <button type="button" id="resumeReading" hidden>繼續上次閱讀</button></div>
   <p id="resumeLabel" class="help" hidden></p>
 </div>
 <section class="overview" aria-labelledby="overviewTitle">
   <h2 id="overviewTitle">五個時代</h2>
-  <p class="help">每個時代，報紙怎麼稱呼他們、怎麼看待他們，都不一樣。點一章，就從那裡讀起。</p>
+  <p class="help">點一個時代，就從那裡讀起。</p>
   <ol id="overviewChapters" class="overview-chapters"></ol>
-  <p class="help">數字怎麼來：從本站收錄的 738 篇剪報算出，收錄到 2022 年。稱呼是用過這個詞的剪報比例，一篇可能用了好幾個詞；看法是每篇剪報的主要觀點，不計沒有明顯觀點的剪報。</p>
+  <p class="help">比例由本站 738 篇剪報算出，收錄到 2022 年。一篇剪報可能用了好幾個稱呼；看法是每篇的主要觀點，不計標為「無」的剪報。</p>
 </section>
-<section class="voices" aria-labelledby="voicesTitle">
+<section class="voices" id="voices" hidden aria-labelledby="voicesTitle">
   <h2 id="voicesTitle">他們自己怎麼說</h2>
   <p id="voicesText"></p>
-  <button type="button" id="readVoices" hidden>聽他們說</button>
+  <button type="button" id="readVoices">聽他們說</button>
 </section>
 <details id="rangeDetails" class="range-details"><summary>只想看特定年代或類型</summary>
 <div class="selection-form"><div class="section-title"><h2 id="selectionTitle" tabindex="-1">選擇閱讀範圍</h2><button type="button" class="text-button" id="resetFilters">重設條件</button></div>
 <form id="filterForm"><fieldset><legend>年代 <small>可複選；不選就是全部年代</small></legend><div id="decadeOptions" class="choices decades"></div></fieldset>
 <fieldset><legend>事件類型 <small>可複選</small></legend><div id="typeOptions" class="choices types"></div><div class="choice-actions"><button type="button" class="text-button" id="selectAllTypes">選取全部類型</button><button type="button" class="text-button" id="onlyNews">只看剪報</button></div></fieldset>
-<fieldset id="wordField" hidden><legend>新聞用語 <small>符合任一所選用語即可</small></legend><p class="help">這些是報紙當年的用詞，可能帶有歧視。保留原詞，方便查找歷史資料。</p><div id="wordOptions" class="choices words"></div></fieldset>
+<fieldset id="wordField" hidden><legend>新聞用語 <small>符合任一所選用語即可</small></legend><div id="wordOptions" class="choices words"></div></fieldset>
 <div class="filter-result">
   <div class="filter-preview"><p id="filterCount" role="status" aria-live="polite"></p><p id="filterPreview" class="help"></p></div>
   <div class="form-actions"><button class="primary" type="submit" id="applyButton">開始閱讀 →</button><button type="button" id="cancelFilters" hidden>取消調整</button></div>
@@ -45,7 +45,7 @@
       <summary>年代與類別</summary>
       <div class="quick-filter-fields">
         <fieldset><legend>年代 <small>可複選；不選就是全部</small></legend><div id="quickDecades" class="choices decades"></div></fieldset>
-        <fieldset><legend>事件類型 <small>可複選</small></legend><div id="quickTypes" class="choices types"></div></fieldset><fieldset id="quickWordField" hidden><legend>新聞用語 <small>可複選</small></legend><p class="help">保留報紙當年的用詞，可能帶有歧視。</p><div id="quickWords" class="choices words"></div></fieldset>
+        <fieldset><legend>事件類型 <small>可複選</small></legend><div id="quickTypes" class="choices types"></div></fieldset><fieldset id="quickWordField" hidden><legend>新聞用語 <small>可複選</small></legend><div id="quickWords" class="choices words"></div></fieldset>
         <button type="button" class="text-button" id="resetQuickFilters">恢復全部事件</button>
       </div>
     </details>
@@ -88,4 +88,4 @@
 <dialog id="directoryDialog" class="directory-dialog" aria-labelledby="directoryTitle"><form method="dialog"><button aria-label="關閉搜尋">關閉 ×</button></form><p class="section-index">在目前範圍中查找</p><h2 id="directoryTitle">找一件事</h2><label class="search-field">年份、事件名稱或內文<input type="search" id="eventQuery" placeholder="例如：1990、家長、測驗" autocomplete="off"></label><p id="directoryCount" class="help" role="status"></p><ol id="directoryResults" class="directory-results"></ol><p id="directoryEmpty" hidden>目前範圍沒有符合的事件。可以換個字詞，或關閉搜尋後調整範圍。</p></dialog>
 <dialog id="shareDialog" class="share-dialog" aria-labelledby="shareTitle"><form method="dialog"><button>關閉 ×</button></form><h2 id="shareTitle">保留這段閱讀位置</h2><p>連結會保留篩選條件、閱讀位置與已展開事件。</p><label class="search-field">閱讀連結<input type="url" id="shareUrl" readonly></label><button type="button" class="primary" id="copyShare">複製連結</button><p id="shareFeedback" role="status" class="help"></p><p id="localLinkNotice" class="help" hidden>目前是本機預覽網址，只能在這台電腦使用。網站發布後，才可把公開網址分享給別人。</p></dialog>
 <dialog id="imageDialog" class="image-dialog" aria-labelledby="imageTitle"><form method="dialog"><button aria-label="關閉圖片">關閉 ×</button></form><h2 id="imageTitle"></h2><div class="image-tools"><button type="button" id="imageZoom" aria-pressed="false">放大圖片</button></div><div class="image-canvas" id="imageCanvas"><img id="fullImage" alt=""></div><p id="imageCaption"></p></dialog>
-<dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle"><form method="dialog"><button>關閉 ×</button></form><p class="section-index">資料與閱讀方式</p><h2 id="aboutTitle">關於這份年表</h2><p>這裡整理臺灣智能障礙相關歷史，提供一般讀者、學生、特教相關人員與智能障礙者本人查閱。</p><p id="aboutCounts"></p><p>「最早」「首篇」等敘述以本站收錄資料為範圍。同年僅知年份的事件排在該年最後；時間相近不代表因果關係。</p><p>剪報共 738 篇，統計至 2022 年。新聞保留當年的用詞，包含歧視用語及社會案件；閱讀時請留意歷史語境。</p><p>易讀介紹仍為草稿，未經專業人員與自我倡議者審閱。照片、剪報圖與英文合成錄音明確標為示例，不能作為歷史事件的佐證。</p><p>閱讀進度與字級偏好儲存在此瀏覽器。此版本不會把閱讀紀錄傳送到伺服器。</p><p>事件與附件內容由團隊維護的 Google 試算表載入；圖片、錄音與影片可能存放在 Google 雲端硬碟或 YouTube，開啟時會連線到這些服務。</p><p>計畫單位、引用格式與原件授權範圍仍待團隊補齊。</p><details class="about-examples"><summary>查看照片、剪報與錄音的介面示例</summary><div id="aboutSamples"></div></details></dialog>
+<dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle"><form method="dialog"><button>關閉 ×</button></form><p class="section-index">資料與閱讀方式</p><h2 id="aboutTitle">關於這份年表</h2><p>這裡整理臺灣智能障礙相關歷史，提供一般讀者、學生、特教相關人員與智能障礙者本人查閱。</p><p id="aboutCounts"></p><p>「最早」「首篇」等敘述以本站收錄資料為範圍。同年僅知年份的事件排在該年最後；時間相近不代表因果關係。</p><p>剪報共 738 篇，統計至 2022 年。新聞保留當年的用詞。</p><p>易讀介紹仍為草稿，未經專業人員與自我倡議者審閱。</p><p>閱讀進度與字級偏好儲存在此瀏覽器。此版本不會把閱讀紀錄傳送到伺服器。</p><p>事件與附件內容由團隊維護的 Google 試算表載入；圖片、錄音與影片可能存放在 Google 雲端硬碟或 YouTube，開啟時會連線到這些服務。</p></dialog>

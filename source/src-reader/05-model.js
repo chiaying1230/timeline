@@ -4,18 +4,15 @@ const ReaderData = (() => {
   const types = Object.keys(TRACKS).filter(t => t !== 'voice' || EV.some(e => e.track === t));
   const decades = [...new Set(EV.map(e => e.dec))].sort((a,b) => a-b);
   const terms = [...new Set(NEWS.flatMap(n => n.wg))].sort((a,b) => a.localeCompare(b,'zh-Hant'));
-  // The history of the group, told in five periods. Edit titles and introductions here.
+  // Five periods. Each line restates dated events or figures already in the timeline.
   const chapterList = [
-    {from:1962, name:'開始設班', intro:'政府開始為智能障礙的孩子設立班級，也有人呼籲讓更多孩子上學。'},
-    {from:1981, name:'寫進法律', intro:'法律開始規定怎麼判斷智能障礙，後來又分成輕度、中度、重度。家長也站出來陳情。'},
-    {from:1990, name:'換了名字', intro:'法律把「智能不足」改成「智能障礙」。可是報紙改得比較慢，這段時間還是常用舊的名字。'},
-    {from:2002, name:'開始談自己作主', intro:'有研究開始談「自我倡議」：智能障礙者自己說出想要什麼，自己做決定。'},
-    {from:2011, name:'學生變少，人沒有變少', intro:'學校裡的智能障礙學生越來越少，但全臺灣還是有十萬人左右。'}
+    {from:1962, intro:'1967 年，報紙報導特殊教育法草案。'},
+    {from:1981, intro:'1981 年，法規寫明用智力測驗或適應行為量表來鑑定。1987 年，特殊教育法施行細則把智能障礙分成三類。'},
+    {from:1990, intro:'1990 年，殘障福利法把「智能不足」改稱「智能障礙者」。1997 年，特殊教育法改稱「智能障礙」。'},
+    {from:2002, intro:'2002 年，訂立學生的鑑定標準。2010 年，智能障礙學生有 26,059 人，是最多的一年。'},
+    {from:2011, intro:'2014 年底，全臺灣的智能障礙者有 100,588 人。2024 年，智能障礙學生有 16,800 人。'}
   ];
   const chapterAt = year => Math.max(0, chapterList.findLastIndex(c => c.from <= year));
-  // Plain wording for the viewpoint codes in the clipping data.
-  const viewNames = {'沈重負擔/同情憐憫':'可憐、是負擔','肯定障礙者(學習能力、成就)':'肯定他們的能力','倡議':'爭取權利','家人/專業人員犧牲奉獻':'讚揚照顧者的付出',
-    '期待正常化/健全主義':'希望他們變得「正常」','排斥障礙者':'排斥他們','慈善':'慈善、做善事','優生保健':'優生保健','家長拒絕標籤':'家長拒絕標籤','勵志激勵':'勵志故事','從抗拒到接受':'從抗拒到接受'};
   // How newspapers named and saw the group in each period: top three by share of clippings.
   const topShares = (keys,count,total) => keys.map(key => ({key, share: total ? Math.round(100*count(key)/total) : 0}))
     .sort((a,b) => b.share-a.share).slice(0,3).filter(x => x.share >= 5);
@@ -23,8 +20,8 @@ const ReaderData = (() => {
     const clips = NEWS.filter(n => chapterAt(n.y) === i), next = chapterList[i+1];
     const words = topShares(terms.filter(w => w !== '其他用詞'), w => clips.filter(n => n.wg.includes(w)).length, clips.length).map(x => ({word:x.key, share:x.share}));
     const judged = clips.filter(n => n.v && n.v !== '無');
-    const views = topShares([...new Set(judged.map(n => n.v))], v => judged.filter(n => n.v === v).length, judged.length).map(x => ({word:viewNames[x.key]||x.key, share:x.share}));
-    return {...c, index:i, label:`第${'一二三四五六七八九'[i]}章`, years:`${c.from}–${next ? next.from-1 : '今天'}`, clips:clips.length, words, views, events:EV.filter(e => chapterAt(e.y) === i).length};
+    const views = topShares([...new Set(judged.map(n => n.v))], v => judged.filter(n => n.v === v).length, judged.length).map(x => ({word:x.key, share:x.share}));
+    return {...c, index:i, years:`${c.from}–${next ? next.from-1 : '今天'}`, clips:clips.length, words, views, events:EV.filter(e => chapterAt(e.y) === i).length};
   });
   const chapterOf = e => chapters[chapterAt(e.y)];
   const defaults = () => ({decades:[], types:[...types], terms:[]});

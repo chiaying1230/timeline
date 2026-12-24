@@ -37,10 +37,6 @@ test('nearest reader anchor keeps exact event or nearest remaining date',()=>{
  const old=context.events.find(e=>e.id==='l3');assert.equal(D.nearest(D.ordered,'l3').id,'l3');const filtered=D.filterEvents(D.normalize({types:['news']}));const got=D.nearest(filtered,'l3');assert(got);assert.equal(Math.abs(D.order(got)-D.order(old)),Math.min(...filtered.map(e=>Math.abs(D.order(e)-D.order(old)))));assert.equal(D.nearest([],'l3'),null);
 });
 test('archive search is independent from the 50 selected events',()=>{assert.equal(D.filterNews(D.defaults()).length,738);const row=context.news[30];assert(D.filterNews(D.defaults(),row.t).some(n=>n.i===row.i));assert.equal(D.filterNews(D.defaults(),'NO_MATCH_123_XYZ').length,0);});
-test('media attachments resolve to local files and real event IDs',()=>{
- const manifest=JSON.parse(read('reader-media.json'));for(const item of manifest.items){assert(fs.existsSync(path.join(root,'source',item.src)));assert(item.sample);for(const id of item.events)assert(context.events.some(e=>e.id===id));if(item.kind==='audio')assert(item.segments.length>0);}
-});
-
 test('shared reading link round-trips Chinese terms, selected event, open panels and reading view',()=>{
  const filters=D.normalize({decades:[1980],types:['news'],terms:['智能不足']});
  const selected=D.filterEvents(filters)[0];assert(selected);
@@ -170,7 +166,7 @@ test('five periods cover every event and clipping, with the words of the time',(
   assert.equal(C.reduce((n,c)=>n+c.events,0),50);assert.equal(C.reduce((n,c)=>n+c.clips,0),738);
   assert.equal(D.chapterOf({y:1950}).index,0);assert.equal(D.chapterOf({y:1989}).index,1);assert.equal(D.chapterOf({y:1990}).index,2);assert.equal(D.chapterOf({y:2030}).index,4);
   assert.equal(C[2].words[0].word,'智能不足');assert.equal(C[4].words[0].word,'智能障礙');
-  assert.equal(C[0].views[0].word,'希望他們變得「正常」');assert.equal(C[4].views[0].word,'可憐、是負擔');assert.equal(C[4].views[0].share,44);
+  assert.equal(C[0].views[0].word,'期待正常化/健全主義');assert.equal(C[4].views[0].word,'沈重負擔/同情憐憫');assert.equal(C[4].views[0].share,44);
 });
 test('first-person stories are a valid sheet type but stay out of the filters until one exists',()=>{
   assert(!D.types.includes('voice'));

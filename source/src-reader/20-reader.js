@@ -84,7 +84,7 @@
   el('readAll').addEventListener('click',()=>commit(D.defaults()));el('cancelFilters').addEventListener('click',()=>{state.draft=D.clone(state.applied);mode('read');});
   const KIND_LABEL={photo:'照片',clip:'剪報',audio:'錄音',video:'影片',text:'文字'};
   function mediaFor(event){return SHEET.media.filter(m=>m.events.includes(event.id));}
-  const findMedia=id=>SHEET.media.find(m=>m.id===id)||READER_MEDIA.items.find(m=>m.id===id);
+  const findMedia=id=>SHEET.media.find(m=>m.id===id);
   const srcOf=m=>m.link?m.link.src:m.src;
   const paragraphs=t=>String(t||'').split('\n').filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('');
   const clock=t=>(t>=3600?Math.floor(t/3600)+':'+String(Math.floor(t%3600/60)).padStart(2,'0'):Math.floor(t/60))+':'+String(Math.floor(t%60)).padStart(2,'0');
@@ -98,25 +98,24 @@
       const head=timed?(player?`<button type="button" data-seek="${s.time}" data-player="${player}">${clock(s.time)} 跳至此段</button>`:`<span class="transcript-time">${clock(s.time)}</span>`):'';
       return `<li${timed&&player?` data-audio="${player}" data-segment="${i}" data-start="${s.time}"`:''}>${head}${s.text?`<p>${esc(s.text)}</p>`:''}${s.translation?`<p class="translation">${esc(s.translation)}</p>`:''}</li>`;}).join('')}</ol></details>`;
   }
-  function mediaHtml(event,{samples=false}={}){
-    const items=samples?READER_MEDIA.items.filter(item=>item.sample):mediaFor(event);if(!items.length)return '';
+  function mediaHtml(event){
+    const items=mediaFor(event);if(!items.length)return '';
     const title = '<h3>事件附件</h3>';
-    const notice = items.some(item=>item.sample) ? '<p class="sample-notice">以下示例僅呈現附件樣式，與歷史事件沒有史料關聯。</p>' : '';
     const totals={},seen={};items.forEach(item=>totals[item.kind]=(totals[item.kind]||0)+1);
     const labels=items.map(item=>{seen[item.kind]=(seen[item.kind]||0)+1;return KIND_LABEL[item.kind]+(totals[item.kind]>1?' '+seen[item.kind]:'');});
     const selector = items.length > 1 ? `<div class="media-switch" role="group" aria-label="選擇附件">${items.map((item,index)=>`<button type="button" data-media-select="${esc(item.id)}" aria-pressed="${index===0}">${labels[index]}</button>`).join('')}</div>` : '';
-    return `<section class="media-section" aria-label="事件附件">${title}${notice}${selector}${items.map((m,i)=>{
-      const key=esc(event.id+'-'+m.id),badge=m.sample?'<span class="sample-badge">示意</span>':'';
-      const open=`data-kind="${esc(m.kind)}" data-media-panel="${esc(m.id)}"${i?' hidden':''}><h4>${esc(m.title)}${badge}</h4>`;
+    return `<section class="media-section" aria-label="事件附件">${title}${selector}${items.map((m,i)=>{
+      const key=esc(event.id+'-'+m.id);
+      const open=`data-kind="${esc(m.kind)}" data-media-panel="${esc(m.id)}"${i?' hidden':''}><h4>${esc(m.title)}</h4>`;
       const caption=`${m.caption?`<p class="media-caption">${esc(m.caption)}</p>`:''}${m.credit?`<p class="media-caption media-credit">來源與授權：${esc(m.credit)}</p>`:''}`;
-      if(m.kind==='audio')return `<section class="media-item" ${open}<audio id="audio-${key}" class="audio-player" controls preload="none" src="${esc(srcOf(m))}"${m.link?.embed?` data-embed="${esc(m.link.embed)}"`:''} aria-label="${esc(m.title+(m.sample?'，合成語音示例':''))}"></audio><p class="audio-error" hidden>音檔目前無法載入；仍可閱讀下方逐字稿。</p><label class="audio-speed">播放速度<select data-audio-speed="audio-${key}"><option value="0.75">0.75 倍</option><option value="1" selected>1 倍</option><option value="1.25">1.25 倍</option><option value="1.5">1.5 倍</option></select></label>${caption}${transcriptHtml(m,'audio-'+key)}</section>`;
+      if(m.kind==='audio')return `<section class="media-item" ${open}<audio id="audio-${key}" class="audio-player" controls preload="none" src="${esc(srcOf(m))}"${m.link?.embed?` data-embed="${esc(m.link.embed)}"`:''} aria-label="${esc(m.title)}"></audio><p class="audio-error" hidden>音檔目前無法載入；仍可閱讀下方逐字稿。</p><label class="audio-speed">播放速度<select data-audio-speed="audio-${key}"><option value="0.75">0.75 倍</option><option value="1" selected>1 倍</option><option value="1.25">1.25 倍</option><option value="1.5">1.5 倍</option></select></label>${caption}${transcriptHtml(m,'audio-'+key)}</section>`;
       if(m.kind==='video'){
         const player=m.link.embed?frame(m.link.embed,m.title,'video'):`<video id="video-${key}" class="video-player" controls preload="metadata" playsinline src="${esc(m.link.src)}" aria-label="${esc(m.title)}"></video>`;
         return `<section class="media-item" ${open}${player}${caption}${transcriptHtml(m,m.link.embed?'':'video-'+key)}</section>`;
       }
       if(m.kind==='text')return `<article class="media-item media-text" ${open}<div class="media-text-body">${paragraphs(m.text)}</div>${caption}</article>`;
       const size=m.link?'class="natural"':`width="${m.kind==='photo'?600:640}" height="${m.kind==='photo'?400:480}"`;
-      const clipText=m.kind==='clip'&&(m.text||m.sample)?`<details class="more"><summary>閱讀剪報文字說明</summary>${paragraphs(m.text||'原件文字待補。')}</details>`:'';
+      const clipText=m.kind==='clip'&&m.text?`<details class="more"><summary>閱讀剪報文字說明</summary>${paragraphs(m.text)}</details>`:'';
       return `<figure class="media-item" ${open}<button class="image-button" type="button" data-image="${esc(m.id)}" aria-label="放大${esc(m.title)}"><img src="${esc(srcOf(m))}"${m.link?.backup?` data-backup="${esc(m.link.backup)}"`:''} alt="${esc(m.alt||m.title)}" loading="lazy" ${size}></button><figcaption>${caption}</figcaption>${clipText}</figure>`;
     }).join('')}</section>`;
   }
@@ -131,7 +130,7 @@
     const n=e.news!=null?NEWS[e.news]:null;
     return `<details class="event-details" data-ev="${esc(e.id)}"${state.open.has(e.id)?' open':''}><summary><div class="event-meta"><span>${esc(e.precision==='decade'?'約 '+e.y+' 年代':e.y+' 年')}</span><span class="category">${esc(TRACKS[e.track].name)}</span></div><div class="event-title">${esc(D.title(e))}</div><p class="event-lead" data-plain="${esc(D.lead(e))}" data-full="${esc(D.lead(e,false))}">${esc(D.lead(e,state.easy))}</p>${mediaMarks(e)}</summary><div class="event-body"><p class="event-date">${esc(D.date(e))}</p><section class="easy-section"${state.easy?'':' hidden'}><p class="draft-label">易讀介紹（草稿，待審閱）</p><div class="easy-text">${easy.map(t=>`<p>${esc(t)}</p>`).join('')}</div></section><details class="more full-description"${state.easy?'':' open'}><summary>完整說明與資料來源</summary><div class="full-text">${e.summary.split('\n').map(t=>`<p>${esc(t)}</p>`).join('')}${e.memo?e.memo.split('\n').map(t=>`<p>${esc(t)}</p>`).join(''):''}</div><dl class="source"><dt>原始標題</dt><dd>${esc(e.title)}</dd><dt>資料來源</dt><dd>${esc(e.source)}</dd>${e.why?`<dt>精選理由（以本站資料為範圍）</dt><dd>${esc(e.why)}</dd>`:''}<dt>日期精確度</dt><dd>${esc(PREC[e.precision])}${e.certainty==='approx'?'（約略）':''}</dd></dl>${n?`<p class="clip-codes">用詞：${esc(n.w.join('、')||'未編')}<br>觀點：${esc(n.v||'未編')}<br>主題：${esc(n.p.join('、')||'未編')}</p>`:''}</details>${mediaHtml(e)}<div class="event-actions"><button type="button" class="text-button" data-share-event="${esc(e.id)}">分享此事件</button><button type="button" class="text-button" data-close-event="${esc(e.id)}">收起介紹 ↑</button></div></div></details>`;
   }
-  const chapterHtml=c=>`<strong>${c.label}　${esc(c.name)}<span>${c.years}</span></strong> ${esc(c.intro)}<span class="chapter-press">${[['報紙常用的稱呼',c.words],['報紙常見的看法',c.views]].filter(x=>x[1].length).map(([k,l])=>`<span><b>${k}</b>${l.slice(0,2).map(w=>esc(w.word)+' '+w.share+'%').join('、')}</span>`).join('')}</span>`;
+  const chapterHtml=c=>`<strong>${c.years}</strong> ${esc(c.intro)}<span class="chapter-press">${[['報紙常用的稱呼',c.words],['報紙常見的看法',c.views]].filter(x=>x[1].length).map(([k,l])=>`<span><b>${k}</b>${l.slice(0,2).map(w=>esc(w.word)+' '+w.share+'%').join('、')}</span>`).join('')}</span>`;
   function renderTimeline(list){
     pauseAudio(el('timeline'));let decade=null,chapter=null;
     el('timeline').innerHTML=list.map(e=>{const name=decade!==e.dec?e.dec+' 年代':'';decade=e.dec;const c=D.chapterOf(e),head=chapter!==c?`<div class="chapter-head">${chapterHtml(c)}</div>`:'';chapter=c;return `<li data-event="${esc(e.id)}" style="--category:var(--${e.track})">${head}<div class="decade-label">${name}</div>${eventHtml(e)}</li>`;}).join('');
@@ -257,7 +256,7 @@
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.action==='edit')return edit();
     if(b.dataset.action==='about'||b.id==='aboutButton'){el('aboutDialog').showModal();return;}
-    if(b.dataset.image){el('imageCanvas').classList.remove('zoomed');el('imageZoom').textContent='放大圖片';el('imageZoom').setAttribute('aria-pressed','false');const m=findMedia(b.dataset.image);if(!m)return;el('imageTitle').textContent=m.title+(m.sample?'（示意）':'');el('fullImage').src=b.querySelector('img')?.currentSrc||srcOf(m);el('fullImage').alt=m.alt||m.title;el('imageCaption').textContent=m.caption||'';el('imageDialog').showModal();return;}
+    if(b.dataset.image){el('imageCanvas').classList.remove('zoomed');el('imageZoom').textContent='放大圖片';el('imageZoom').setAttribute('aria-pressed','false');const m=findMedia(b.dataset.image);if(!m)return;el('imageTitle').textContent=m.title;el('fullImage').src=b.querySelector('img')?.currentSrc||srcOf(m);el('fullImage').alt=m.alt||m.title;el('imageCaption').textContent=m.caption||'';el('imageDialog').showModal();return;}
     if(b.dataset.player){const a=el(b.dataset.player);if(!a)return;const seek=()=>{a.currentTime=Math.min(Number(b.dataset.seek),Number.isFinite(a.duration)?Math.max(0,a.duration-.1):Number(b.dataset.seek));a.play().catch(()=>say('請使用播放器的播放按鈕。'));};if(a.readyState>=1)seek();else{a.addEventListener('loadedmetadata',seek,{once:true});a.load();}}
   });
   document.addEventListener('change',e=>{if(e.target.dataset.audioSpeed){const a=el(e.target.dataset.audioSpeed);if(a)a.playbackRate=Number(e.target.value);}});
@@ -478,7 +477,7 @@
     }else{
       tourSteps=[
         {target:el('readAll'),title:'直接開始閱讀',text:`按「從頭開始讀」會從最早的事件開始，一共 ${EV.length} 件。進入年表後，仍可隨時搜尋或篩選。`},
-        {target:el('overviewChapters').querySelector('button'),title:'從一個時代開始',text:'歷史分成五章。點一章，就從那個時代讀起。'},
+        {target:el('overviewChapters').querySelector('button'),title:'從一個時代開始',text:'點一個時代，就從那裡讀起。'},
         {target:el('rangeDetails').querySelector('summary'),title:'只看一部分',text:'展開後可以勾選想看的年代和類型，選好後按「開始閱讀」。'}
       ];
     }
@@ -501,31 +500,29 @@
   window.addEventListener('scroll',placeTour,{passive:true});
   el('clearNewsScope').addEventListener('click',()=>{state.newsAll=true;state.limit=40;renderNews();});
   el('imageZoom').addEventListener('click',()=>{const zoom=el('imageCanvas').classList.toggle('zoomed');el('imageZoom').textContent=zoom?'縮回完整圖片':'放大圖片';el('imageZoom').setAttribute('aria-pressed',String(zoom));});
-  all('#timeline,#aboutSamples').forEach(root=>root.addEventListener('click',e=>{
+  el('timeline').addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.mediaSelect){const section=b.closest('.media-section');pauseAudio(section);all('[data-media-panel]',section).forEach(p=>p.hidden=p.dataset.mediaPanel!==b.dataset.mediaSelect);all('[data-media-select]',section).forEach(t=>t.setAttribute('aria-pressed',String(t===b)));}
     if(b.dataset.shareEvent)share(b.dataset.shareEvent);
     if(b.dataset.closeEvent){const details=b.closest('.event-details');details.open=false;details.querySelector('summary').focus({preventScroll:true});}
-  }));
+  });
   window.addEventListener('scroll',()=>{if(!tour.open&&state.mode==='read'&&state.view==='list'){capturePosition();syncPosition();queueSave();}},{passive:true});
   window.addEventListener('pagehide',()=>{if(state.hasRead){capturePosition();try{localStorage.setItem(progressKey,JSON.stringify(snapshot()));}catch{}}});
   window.addEventListener('popstate',restoreRoute);
   // Start page: one row per period, with the words newspapers used for the group.
   const bars=(title,kind,list)=>`<span class="chapter-words ${kind}"><em>${title}</em>${list.map(w=>`<span class="word"><span>${esc(w.word)}</span><b>${w.share}%</b><i style="width:${w.share}%"></i></span>`).join('')}</span>`;
-  el('overviewChapters').innerHTML=D.chapters.map(c=>`<li><button type="button" data-chapter="${c.index}"${c.events?'':' disabled'}><span class="chapter-years">${c.years}</span><span class="chapter-text"><strong>${c.label}　${esc(c.name)}</strong><span>${esc(c.intro)}</span><small>${c.events} 件事件</small></span>${bars('怎麼稱呼他們','words',c.words)}${bars('怎麼看待他們','views',c.views)}</button></li>`).join('');
+  el('overviewChapters').innerHTML=D.chapters.map(c=>`<li><button type="button" data-chapter="${c.index}"${c.events?'':' disabled'}><span class="chapter-years">${c.years}</span><span class="chapter-text"><span>${esc(c.intro)}</span><small>${c.events} 件事件</small></span>${bars('怎麼稱呼他們','words',c.words)}${bars('怎麼看待他們','views',c.views)}</button></li>`).join('');
   el('overviewChapters').addEventListener('click',event=>{
     const button=event.target.closest('[data-chapter]');if(!button)return;
     const target=D.ordered.find(e=>D.chapterOf(e).index===Number(button.dataset.chapter));
     commit(D.defaults());requestAnimationFrame(()=>requestAnimationFrame(()=>jump(target.id,{focus:true})));
   });
   const voices=EV.filter(e=>e.track==='voice').length;
-  el('voicesText').textContent=voices?`這裡有 ${voices} 則智能障礙者自己的故事。`:'目前的資料，大多是報紙、法律和研究怎麼說他們。智能障礙者自己的錄音、照片和故事，還在收集中。';
-  el('readVoices').hidden=!voices;
+  el('voicesText').textContent=voices?`${voices} 則智能障礙者自己的故事。`:'';
+  el('voices').hidden=!voices;
   el('readVoices').addEventListener('click',()=>commit(D.normalize({types:['voice']})));
   all('[data-event-count]').forEach(n=>n.textContent=EV.length);
   el('aboutCounts').textContent=`精選 ${EV.length} 件事件：`+[['重大事件',EV.filter(e=>e.type==='event').length],...['voice','news','lit','people'].map(t=>[TRACKS[t].name,EV.filter(e=>e.track===t).length])].filter(x=>x[1]).map(x=>`${x[1]} 件${x[0]}`).join('、')+'。事件不會因篩選而增加。';
-  el('aboutSamples').innerHTML=mediaHtml({id:'about'},{samples:true});
-  bindAudio(el('aboutSamples'));
   all('dialog').forEach(dialog=>dialog.addEventListener('close',()=>pauseAudio(dialog)));
   syncPicker();applyPrefs();updateResume();restoreRoute();
 
