@@ -5,6 +5,7 @@ const SheetData = (() => {
   const TRACK_TYPES = {voice:'voice',iq:'event',ab:'event',law:'event',news:'news',lit:'lit',people:'people'};
   const PRECISIONS = {'日':'day','月':'month','年':'year','年代':'decade'};
   const KINDS = {'照片':'photo','圖片':'photo','剪報':'clip','錄音':'audio','影片':'video','文字':'text'};
+  const SPEAKERS = {'智能障礙者':'self','教育工作者':'teacher'};
   const text = v => String(v ?? '').replace(/\r\n?/g, '\n').trim();
   const hidden = v => /^(否|不|no|n|false|0|隱藏)$/i.test(text(v));
 
@@ -138,9 +139,12 @@ const SheetData = (() => {
         problems.push(kind === 'text' ? `${where}：文字附件沒有內文，已略過。` : `${where}：連結空白或無法使用，已略過。`);
         continue;
       }
+      // Who is speaking. Unknown values are reported and the item is shown without a speaker group.
+      const said = text(r['說的人']), speaker = ['audio', 'video', 'text'].includes(kind) && SPEAKERS[said] || '';
+      if (said && !SPEAKERS[said]) problems.push(`${where}：說的人「${said}」不在清單內，已忽略這一欄。`);
       seen.add(id);
       const title = text(r['標題']) || text(r['種類']);
-      out.push({id, kind, events, title, caption: text(r['圖說']), alt: text(r['替代文字']) || title, text: body,
+      out.push({id, kind, events, title, speaker, caption: text(r['圖說']), alt: text(r['替代文字']) || title, text: body,
         credit: text(r['來源與授權']), segments: kind === 'audio' || kind === 'video' ? parseTranscript(r['逐字稿']) : [], link});
     }
     return out;
@@ -195,5 +199,5 @@ const SheetData = (() => {
   function distrust() {
     try { localStorage.removeItem(CACHE_KEY); if (sessionStorage.getItem(SKIP_KEY) === '1') return false; sessionStorage.setItem(SKIP_KEY, '1'); return true; } catch { return false; }
   }
-  return {TRACK_NAMES, PRECISIONS, KINDS, parseCSV, toObjects, parseDateText, toEvents, toMedia, parseTranscript, resolveLink, build, csvUrl, load, distrust};
+  return {TRACK_NAMES, PRECISIONS, KINDS, SPEAKERS, parseCSV, toObjects, parseDateText, toEvents, toMedia, parseTranscript, resolveLink, build, csvUrl, load, distrust};
 })();

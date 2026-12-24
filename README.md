@@ -14,7 +14,15 @@ python serve.py --port 8895
 
 接著開啟 `http://127.0.0.1:8895/`。此網址僅供這台電腦使用；對外分享須先將網站放到可存取的網頁空間。
 
-## 新版功能
+## 兩個頁面
+
+- **首頁 `index.html`：易讀年表。** 先看到整條年代，點一件事再進去看：年份、標題、短句、照片、「唸給我聽」、「聽他們說」。以智能障礙者能看懂為準。內容來自試算表，件數不限 50。
+  - 「聽他們說」分成智能障礙者、教育工作者，由「附件」分頁的「說的人」欄決定；沒有資料的按鈕不會出現。
+  - 沒有「易讀介紹」的事件會改顯示「完整說明」，所以正式事件請都填易讀介紹。
+  - `source/site-config.json` 的 `"sample": true` 會在頁首顯示「現在放的是示範資料」；換成正式內容後改為 `false` 並重新建置。
+- **更多資料 `more.html`：** 給老師和研究者，可篩選事件、搜尋剪報。以下「功能」指這一頁。
+
+## 更多資料頁的功能
 
 - 先選年代與類型，再開始閱讀；設定時即顯示件數、年代範圍與第一件事件。
 - 橫向、等距、按時間排列；事件只先顯示年份、類型與標題。介紹原地展開，可以同時開多件。
@@ -55,14 +63,15 @@ python serve.py --port 8895
 
 ```text
 python source/build.py
-node --test tests/reader-model.test.cjs
+node --test tests/*.cjs
 ```
 
-建置只輸出獨立年表。發布時需要 `index.html`、`icon.svg` 與 `.nojekyll`。
+建置只輸出獨立年表。發布時需要 `index.html`、`more.html`、`icon.svg` 與 `.nojekyll`。
 
 - `source/sheet-snapshot.json`：內建備份（試算表格式的事件與附件）。展前可執行 `python source/sync_sheet.py` 把試算表現況寫入備份，再重新建置。
 - `source/site-config.json`：試算表 ID 與分頁名稱。
 - `source/src-reader/02-sheet.js`：讀取試算表、檢查資料、判讀連結。
+- `source/src-easy/`：首頁（易讀年表）；`source/src-reader/`：更多資料頁。
 - `source/data.json`、`source/data.js`：738 篇剪報、研究與人數資料。
 - `sheet/Code.gs`、`sheet/Form.html`：貼進試算表的 Apps Script；`Code.gs` 內的起始事件由建置自動與內建備份同步。
 

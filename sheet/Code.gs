@@ -9,9 +9,10 @@
 var EVENT_SHEET = '事件';
 var MEDIA_SHEET = '附件';
 var EVENT_HEADERS = ['編號', '顯示', '類型', '日期', '日期精確度', '標題', '完整說明', '備註', '易讀介紹', '資料來源', '精選理由', '剪報序號', '填寫人'];
-var MEDIA_HEADERS = ['編號', '顯示', '事件編號', '種類', '標題', '連結', '圖說', '替代文字', '內文', '逐字稿', '來源與授權', '填寫人', '新增時間'];
+var MEDIA_HEADERS = ['編號', '顯示', '事件編號', '種類', '標題', '連結', '圖說', '替代文字', '內文', '逐字稿', '來源與授權', '填寫人', '新增時間', '說的人'];
 var TRACKS = ['當事人故事', '智力測驗', '適應行為量表', '法規與鑑定', '剪報', '研究', '學生人數'];
 var PRECISIONS = ['日', '月', '年', '年代'];
+var SPEAKERS = ['智能障礙者', '教育工作者'];
 var KINDS = ['照片', '剪報', '錄音', '影片', '文字'];
 var FOLDER_NAME = '年表附件';
 var SUBFOLDERS = {'照片': '圖片', '剪報': '圖片', '錄音': '錄音', '影片': '影片'};
@@ -180,6 +181,7 @@ function validateAttachment(form) {
   if (!form || !form.eventId) return '請選擇事件。';
   if (KINDS.indexOf(form.kind) < 0) return '請選擇種類。';
   if (!String(form.title || '').trim()) return '請填寫標題。';
+  if (form.speaker && SPEAKERS.indexOf(form.speaker) < 0) return '「說的人」請從選項裡選。';
   if (form.kind === '文字') return String(form.text || '').trim() ? '' : '請填寫文字內容。';
   var hasFile = form.file && form.file.data, link = String(form.link || '').trim();
   if (form.kind === '影片') {
@@ -206,6 +208,7 @@ function findProblems(events, media) {
     var wanted = String(m['事件編號'] || '').split(/[,，、;；\s]+/).filter(String);
     if (!wanted.length) problems.push(where + '沒有填事件編號。');
     wanted.forEach(function (id) { if (!ids[id]) problems.push(where + '找不到事件 ' + id + '。'); });
+    if (m['說的人'] && SPEAKERS.indexOf(m['說的人']) < 0) problems.push(where + '說的人「' + m['說的人'] + '」不在清單內。');
     if (m['種類'] === '文字') { if (!m['內文']) problems.push(where + '文字附件沒有內文。'); }
     else if (!m['連結']) problems.push(where + '沒有連結。');
   });
@@ -244,6 +247,7 @@ function getFormData() {
   return {
     events: events.map(function (e) { return {id: e['編號'], label: eventLabel(e), hidden: e['顯示'] === '否'}; }),
     kinds: KINDS,
+    speakers: SPEAKERS,
     tracks: TRACKS,
     ready: !!PropertiesService.getScriptProperties().getProperty('passcode'),
     maxBytes: MAX_UPLOAD_BYTES
@@ -312,7 +316,7 @@ function addAttachment(form) {
     var row = buildRow(headers, {
       '編號': id, '顯示': '是', '事件編號': form.eventId, '種類': form.kind, '標題': String(form.title).trim(),
       '連結': form.kind === '文字' ? '' : link, '圖說': form.caption || '', '替代文字': form.alt || '',
-      '內文': form.text || '', '逐字稿': form.transcript || '', '來源與授權': form.credit || '', '填寫人': form.author || '',
+      '內文': form.text || '', '逐字稿': form.transcript || '', '來源與授權': form.credit || '', '填寫人': form.author || '', '說的人': form.speaker || '',
       '新增時間': Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm')
     });
     var at = sheet.getLastRow() + 1;
@@ -326,7 +330,7 @@ function addAttachment(form) {
 /* ---------- Google 問卷 ---------- */
 
 var Q = {event: '事件', kind: '種類', title: '標題', file: '檔案', link: '連結', text: '文字內容', caption: '圖說',
-  alt: '替代文字', transcript: '逐字稿', credit: '來源與授權', author: '填寫人'};
+  alt: '替代文字', transcript: '逐字稿', credit: '來源與授權', author: '填寫人', speaker: '說的人'};
 
 // 問卷的事件選項，結尾帶編號，例如「1990｜福利法改稱智能障礙者（法規與鑑定）〔l3〕」。
 function questionnaireChoice(row) { return eventLabel(row) + '〔' + row['編號'] + '〕'; }
@@ -355,7 +359,8 @@ function recordsFromResponse(namedValues) {
   var kind = get(Q.kind), title = get(Q.title), link = get(Q.link), files = driveIdsFromAnswer(get(Q.file));
   var base = {
     '顯示': '是', '事件編號': eventIdFromChoice(get(Q.event)), '種類': kind, '圖說': get(Q.caption), '替代文字': get(Q.alt),
-    '內文': get(Q.text), '逐字稿': get(Q.transcript), '來源與授權': get(Q.credit), '填寫人': get(Q.author)
+    '內文': get(Q.text), '逐字稿': get(Q.transcript), '來源與授權': get(Q.credit), '填寫人': get(Q.author),
+    '說的人': SPEAKERS.indexOf(get(Q.speaker)) < 0 ? '' : get(Q.speaker)
   };
   function record(extra) { var o = {}; Object.keys(base).forEach(function (k) { o[k] = base[k]; }); Object.keys(extra).forEach(function (k) { o[k] = extra[k]; }); return o; }
   if (kind === '文字') return [record({'標題': title || '文字', '連結': ''})];
@@ -398,6 +403,7 @@ function createQuestionnaire() {
     '照片、剪報、錄音：請用「檔案」上傳。影片：請先上傳到 YouTube，再把連結貼在「連結」。文字：請填在「文字內容」。');
   form.addListItem().setTitle(Q.event).setHelpText('這份內容屬於哪一件事件？').setChoiceValues(eventChoices_().length ? eventChoices_() : ['（尚無事件）']).setRequired(true);
   form.addMultipleChoiceItem().setTitle(Q.kind).setChoiceValues(KINDS).setRequired(true);
+  form.addMultipleChoiceItem().setTitle(Q.speaker).setHelpText('訪談的錄音、影片或文字才要選。其他內容請留空。').setChoiceValues(SPEAKERS);
   form.addTextItem().setTitle(Q.title).setHelpText('例：家長會理事長口述訪談').setRequired(true);
   form.addTextItem().setTitle(Q.link).setHelpText('影片請貼 YouTube 連結。照片、剪報、錄音請改用「檔案」上傳，這一題留空。');
   form.addParagraphTextItem().setTitle(Q.text).setHelpText('種類選「文字」時填寫；剪報也可以在這裡貼上內文。');
@@ -500,9 +506,10 @@ function setup() {
   dropdown_(events, EVENT_HEADERS, '類型', TRACKS);
   dropdown_(events, EVENT_HEADERS, '日期精確度', PRECISIONS);
 
-  var media = prepareSheet_(ss, MEDIA_SHEET, MEDIA_HEADERS, [70, 50, 90, 70, 200, 260, 240, 200, 320, 320, 180, 90, 130]);
+  var media = prepareSheet_(ss, MEDIA_SHEET, MEDIA_HEADERS, [70, 50, 90, 70, 200, 260, 240, 200, 320, 320, 180, 90, 130, 110]);
   dropdown_(media, MEDIA_HEADERS, '顯示', ['是', '否']);
   dropdown_(media, MEDIA_HEADERS, '種類', KINDS);
+  dropdown_(media, MEDIA_HEADERS, '說的人', SPEAKERS);
 
   var blank = ss.getSheetByName('工作表1') || ss.getSheetByName('Sheet1');
   if (blank && blank.getLastRow() === 0 && ss.getSheets().length > 2) ss.deleteSheet(blank);
