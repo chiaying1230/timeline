@@ -26,10 +26,10 @@ html.sheet-loading main,html.sheet-loading nav{visibility:hidden}
 html.sheet-loading body::after{content:"年表正在打開，請等一下";position:fixed;inset:40% var(--s2) auto;text-align:center}
 
 /* 圖示：只幫忙認，旁邊都有字 */
-.icon::before,.voice::before,#list button::after{content:"";display:inline-block;flex:none;width:1.2em;height:1.2em;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
-#say,.voice{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l6-5v16l-6-5H3z'/%3E%3Cpath d='M16 8q4 4 0 8M18.5 5q7 7 0 14' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3C/svg%3E")}
-#say.on{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5h14v14H5z'/%3E%3C/svg%3E")}
-#next,#list button{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12h17M13 5l7 7-7 7' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E")}
+.icon::before,.voice::before,#list li button::after{content:"";display:inline-block;flex:none;width:1.2em;height:1.2em;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.say,.voice{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l6-5v16l-6-5H3z'/%3E%3Cpath d='M16 8q4 4 0 8M18.5 5q7 7 0 14' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3C/svg%3E")}
+.say.on{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5h14v14H5z'/%3E%3C/svg%3E")}
+#next,#list li button{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12h17M13 5l7 7-7 7' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E")}
 #prev{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 12H4M11 5l-7 7 7 7' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E")}
 #back{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3v18M5 6h15M5 12h15M5 18h15' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E")}
 #speakers button{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 8l8 8 8-8' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E")}
@@ -40,28 +40,29 @@ html.sheet-loading body::after{content:"年表正在打開，請等一下";posit
 nav{position:sticky;top:0;z-index:2;display:flex;background:var(--page);border-bottom:2px solid var(--ink);overflow-x:auto;padding:0 4vw}
 nav button{flex:1 0 auto;min-width:44px;min-height:var(--touch);font:800 var(--body)/1 var(--font-year);color:var(--press);border-bottom:var(--line) solid transparent;padding:var(--s1) 2px 0}
 nav button[aria-current]{background:var(--here);color:var(--ink);border-color:var(--ink)}
-nav button:focus-visible,#list button:focus-visible{outline-offset:-6px}
+nav button:focus-visible,#list li button:focus-visible{outline-offset:-6px}
 
 /* 年表 */
 #home{max-width:1200px;margin:0 auto;padding:var(--s6) 4vw var(--s8)}
 #home h1{font:900 var(--name)/1.2 var(--font-title);letter-spacing:.02em}
 #home section{display:grid;grid-template-columns:4fr 8fr;gap:var(--s4);margin-top:var(--s8)}
-#home h2{position:sticky;top:96px;align-self:start;font-size:var(--body);line-height:1.2}
+#home .side{position:sticky;top:96px;align-self:start}#home .say{margin-top:var(--s2)}
+#home h2{font-size:var(--body);line-height:1.2}
 #home h2 b,#year b{font-family:var(--font-year);font-weight:800;letter-spacing:-.03em;line-height:.9;white-space:nowrap}
 #home h2 b{display:block;font-size:var(--decade);margin-left:-.04em}
 #home ol{list-style:none;border-left:var(--line) solid var(--ink)}
 #home li{position:relative;border-bottom:1px solid var(--rule)}
 #home li:first-child{border-top:1px solid var(--rule)}
 #home li::before{content:"";position:absolute;z-index:1;left:-16px;top:50%;width:24px;height:24px;margin-top:-12px;border:4px solid var(--ink);border-radius:50%;background:var(--page);pointer-events:none}
-#list button{display:flex;align-items:center;gap:var(--s2);width:100%;min-height:80px;padding:var(--s2) var(--s2) var(--s2) var(--s4);text-align:left;line-height:1.4}
-#list button::after{color:var(--press)}
+#list li button{display:flex;align-items:center;gap:var(--s2);width:100%;min-height:80px;padding:var(--s2) var(--s2) var(--s2) var(--s4);text-align:left;line-height:1.4}
+#list li button::after{color:var(--press)}
 #list .when{flex:none;min-width:104px;font-weight:700}
 #list .when b{font:800 2rem/1.2 var(--font-year)}
 #list .when small{display:block;font-size:var(--small)}
 #list .what{flex:1;min-width:0}
 #list img{flex:none;width:112px;height:80px;object-fit:cover}
 .voice{display:flex;align-items:center;gap:var(--s1);font-style:normal;font-size:var(--small)}
-#home li.last::before{background:var(--here)}#home li.last button{background:var(--here)}#home li.last button::after{color:var(--ink)}
+#home li.last::before,#home li.reading::before{background:var(--here)}#home li.last button,#home li.reading button{background:var(--here)}#home li.last button::after{color:var(--ink)}
 #home li.last .what::after{content:"剛才看這件";display:block;font-size:var(--small)}
 .more{margin-top:var(--s8);font-size:var(--small)}.more a{display:inline-block;padding:12px 0}
 
@@ -93,9 +94,9 @@ audio,video,iframe{display:block;width:100%;border:0;margin:0 0 var(--s2)}audio{
 .moves{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--s2);padding:var(--s2) 0;position:sticky;bottom:0;background:var(--page);border-top:2px solid var(--ink)}
 .moves button:disabled{visibility:hidden}
 
-@media(hover:hover){.line:hover,#list button:hover,nav button:hover{background:var(--press-hover)}.go:hover{background:var(--press-down)}
+@media(hover:hover){.line:hover,#list li button:hover,nav button:hover{background:var(--press-hover)}.go:hover{background:var(--press-down)}
 nav button[aria-current]:hover,#home li.last button:hover,.row button[aria-expanded=true]:hover{background:var(--here)}}
-.line:active,.go:active{background:var(--press-down);color:var(--on-press)}#list button:active,nav button:active{background:var(--here)}
+.line:active,.go:active{background:var(--press-down);color:var(--on-press)}#list li button:active,nav button:active{background:var(--here)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 @media(max-width:62.5em){:root{--decade:5.5rem;--year:5.5rem;--name:3.5rem;--head:2rem}}
@@ -105,12 +106,13 @@ html{scroll-padding:72px 0 88px}
 nav{padding:0 4px}nav button{font-size:1.25rem}
 #home{padding-left:16px;padding-right:16px}
 #home section{grid-template-columns:1fr;gap:var(--s2)}
-#home h2{position:static;display:flex;align-items:baseline;gap:var(--s1)}
+#home .side{position:static;display:flex;flex-direction:column;align-items:flex-start;gap:var(--s1)}#home .say{margin:0;padding:var(--s1) 12px;font-size:1.25rem}
+#home h2{display:flex;align-items:baseline;gap:var(--s1)}
 #home ol{margin-left:8px}
-#list button{display:grid;grid-template-columns:1fr auto auto;gap:0 var(--s1);padding:12px 4px 12px 24px}
+#list li button{display:grid;grid-template-columns:1fr auto auto;gap:0 var(--s1);padding:12px 4px 12px 24px}
 #list .when{grid-column:1;width:auto}#list .when b{font-size:1.5rem}#list .when small{display:inline;font-size:var(--small);margin-left:4px}
 #list .what{grid-column:1}#list .voice{grid-column:1}
-#list img{grid-column:2;grid-row:1/4;width:80px;height:64px}#list button::after{grid-column:3;grid-row:1/4}
+#list img{grid-column:2;grid-row:1/4;width:80px;height:64px}#list li button::after{grid-column:3;grid-row:1/4}
 #one{padding:var(--s2) 16px 0;min-height:calc(100dvh - 58px)}#bar{gap:1px}
 .page,.page.with-photo{grid-template-columns:minmax(0,1fr);gap:var(--s2);align-content:start;padding:var(--s2) 0}
 figure img{max-height:32vh}#title{margin:var(--s1) 0}
@@ -118,14 +120,14 @@ figure img{max-height:32vh}#title{margin:var(--s1) 0}
 .moves{grid-template-columns:1fr 1.35fr 1fr;gap:var(--s1);padding:var(--s1) 0}.moves button{font-size:1.25rem;padding:4px;gap:4px;white-space:nowrap}
 }
 @media(max-width:22.5em){nav button{font-size:1.125rem}.moves .icon::before{display:none}}
-@media(max-height:35em){nav,.moves{position:static}#home h2{position:static}}
+@media(max-height:35em){nav,.moves,#home .side{position:static}}
 /* 使用者把字放很大時：按鈕一排一個，不擋住內文 */
 @media(max-width:19em){:root{--name:min(2.5rem,12vw)}.moves{position:static;grid-template-columns:1fr}.moves button:disabled{display:none}#home h2{flex-wrap:wrap}#list img{display:none}}
 /* 高對比模式：系統會換掉顏色，圖示和「你在這裡」要留著 */
 @media(forced-colors:active){
-.icon::before,.voice::before,#list button::after{forced-color-adjust:none;background:ButtonText}
+.icon::before,.voice::before,#list li button::after{forced-color-adjust:none;background:ButtonText}
 nav button{border-bottom-color:Canvas}
-nav button[aria-current],#home li.last button,.row button[aria-expanded=true],#text .reading{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:HighlightText}
+nav button[aria-current],#home li.last button,#home li.reading button,.row button[aria-expanded=true],#text .reading{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:HighlightText}
 .row button[aria-expanded=true]::before,#home li.last button::after{background:HighlightText}
 #bar i{forced-color-adjust:none;background:GrayText}#bar i.on{background:CanvasText}
 }

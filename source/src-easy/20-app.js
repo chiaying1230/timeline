@@ -27,8 +27,10 @@ $('list').append(...DECADES.map(d => {
     if (has.voices.length) b.append(make('em', {className: 'voice', textContent: '聽他們說'}));
     rows[k] = make('li', {}, b); list.append(rows[k]);
   });
-  const s = make('section', {id: 'd' + d}, make('h2', {}, make('b', {textContent: d}), '年代'), list);
-  return s;
+  const say = make('button', {type: 'button', className: 'line icon say', textContent: '唸給我聽', hidden: !speech});
+  say.setAttribute('aria-describedby', 'name' + d);
+  say.onclick = () => readAloud(say, E.flatMap((e, k) => M.decade(e) === d ? [[M.when(e) + '，' + e.title, rows[k]]] : []));
+  return make('section', {id: 'd' + d}, make('div', {className: 'side'}, make('h2', {id: 'name' + d}, make('b', {textContent: d}), '年代'), say), list);
 }));
 $('bar').append(...E.map(() => make('i')));
 
@@ -126,25 +128,29 @@ function showVoices(groups) {
 /* ---- read aloud ---- */
 function stopReading() {
   run++; if (speech) speech.cancel();
-  $('say').textContent = '唸給我聽'; $('say').classList.remove('on');
+  document.querySelectorAll('.say.on').forEach(b => { b.textContent = '唸給我聽'; b.classList.remove('on'); });
   document.querySelectorAll('.reading').forEach(x => x.classList.remove('reading'));
 }
-$('say').hidden = !speech;
-$('say').onclick = () => {
-  if ($('say').textContent === '停止') return stopReading();
-  stopReading(); document.querySelectorAll('audio,video').forEach(x => x.pause());
-  const id = run, parts = [$('year'), $('title'), ...$('text').children];
-  $('say').textContent = '停止'; $('say').classList.add('on');
+// parts: [words, element to mark while they are read]
+function readAloud(button, parts) {
+  const again = button.classList.contains('on');
+  stopReading(); if (again) return;
+  document.querySelectorAll('audio,video').forEach(x => x.pause());
+  const id = run;
+  button.textContent = '停止'; button.classList.add('on');
   (function read(k) {
     if (id !== run) return;
     document.querySelectorAll('.reading').forEach(x => x.classList.remove('reading'));
     if (k >= parts.length) return stopReading();
-    if (k > 1) parts[k].classList.add('reading');
-    const u = new SpeechSynthesisUtterance(parts[k].textContent);
+    const [words, mark] = parts[k];
+    if (mark) { mark.classList.add('reading'); mark.scrollIntoView({block: 'nearest'}); }
+    const u = new SpeechSynthesisUtterance(words);
     u.lang = 'zh-TW'; u.rate = .8; u.onend = () => read(k + 1); u.onerror = () => { if (id === run) stopReading(); };
     speech.speak(u);
   })(0);
-};
+}
+$('say').hidden = !speech;
+$('say').onclick = () => readAloud($('say'), [[$('year').textContent], [$('title').textContent], ...[...$('text').children].map(p => [p.textContent, p])]);
 
 /* ---- moving around ---- */
 function showEvent(k) {
@@ -182,7 +188,7 @@ function open(k) {
   if (current < 0) { history.pushState(null, '', address(k)); pushed = true; } else history.replaceState(null, '', address(k));
   showEvent(k);
 }
-$('list').onclick = e => { const b = e.target.closest('button'); if (b) open(+b.dataset.event); };
+$('list').onclick = e => { const b = e.target.closest('li button'); if (b) open(+b.dataset.event); };
 $('prev').onclick = () => open(current - 1);
 $('next').onclick = () => open(current + 1);
 $('back').onclick = () => { if (pushed) history.back(); else { history.replaceState(null, '', location.pathname + location.search); showHome(); } };
