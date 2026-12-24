@@ -5,6 +5,12 @@ const speech = window.speechSynthesis, HOME_TITLE = document.title;
 let current = -1, last = -1, run = 0, pushed = false;
 const make = (tag, props = {}, ...children) => { const n = Object.assign(document.createElement(tag), props); n.append(...children); return n; };
 
+// "1970年代" → big "1970", small "年代".
+function years(text) {
+  const m = /^(\d{4})\s*([\s\S]*)$/.exec(text);
+  return m ? [make('b', {textContent: m[1]}), ...(m[2] ? [make('small', {textContent: m[2]})] : [])] : [text];
+}
+
 $('sample').hidden = !SITE_CONFIG.sample;
 
 /* ---- the timeline ---- */
@@ -16,12 +22,12 @@ $('list').append(...DECADES.map(d => {
     if (M.decade(e) !== d) return;
     const has = M.attachments(e, MEDIA), b = make('button', {type: 'button'});
     b.dataset.event = k;
-    b.append(make('b', {textContent: e.when || M.year(e)}), make('span', {textContent: e.title}));
+    b.append(make('span', {className: 'when'}, ...years(e.when || String(M.year(e)))), make('span', {className: 'what', textContent: e.title}));
     if (has.photos.length) b.append(picture(has.photos[0], '', true));
-    if (has.voices.length) b.append(make('em', {textContent: '聽他們說'}));
+    if (has.voices.length) b.append(make('em', {className: 'voice', textContent: '聽他們說'}));
     rows[k] = make('li', {}, b); list.append(rows[k]);
   });
-  const s = make('section', {id: 'd' + d}, make('h2', {textContent: d + ' 年代'}), list);
+  const s = make('section', {id: 'd' + d}, make('h2', {}, make('b', {textContent: d}), '年代'), list);
   return s;
 }));
 $('bar').append(...E.map(() => make('i')));
@@ -62,7 +68,7 @@ function player(m) {
   const p = make(m.kind === 'audio' ? 'audio' : 'video', {controls: true, preload: 'metadata'});
   p.setAttribute('aria-label', m.title);
   p.onplay = () => { stopReading(); document.querySelectorAll('audio,video').forEach(x => { if (x !== p) x.pause(); }); };
-  p.onerror = () => p.replaceWith(m.link.embed ? frame(m, true) : make('p', {textContent: '現在聽不到這一段。'}));
+  p.onerror = () => p.replaceWith(m.link.embed ? frame(m, true) : make('p', {textContent: '現在聽不到這一段。請晚一點再試。'}));
   p.src = m.link.src;
   return p;
 }
@@ -94,7 +100,7 @@ function showPhotos(photos) {
 function showVoices(groups) {
   $('voices').hidden = !groups.length; $('clip').hidden = true; $('clip').replaceChildren();
   const buttons = groups.map(g => {
-    const b = make('button', {type: 'button', className: 'line', textContent: g.name});
+    const b = make('button', {type: 'button', className: 'line icon', textContent: g.name});
     b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'clip');
     b.onclick = () => {
       stopReading();
@@ -120,7 +126,7 @@ function showVoices(groups) {
 /* ---- read aloud ---- */
 function stopReading() {
   run++; if (speech) speech.cancel();
-  $('say').textContent = '唸給我聽';
+  $('say').textContent = '唸給我聽'; $('say').classList.remove('on');
   document.querySelectorAll('.reading').forEach(x => x.classList.remove('reading'));
 }
 $('say').hidden = !speech;
@@ -128,7 +134,7 @@ $('say').onclick = () => {
   if ($('say').textContent === '停止') return stopReading();
   stopReading(); document.querySelectorAll('audio,video').forEach(x => x.pause());
   const id = run, parts = [$('year'), $('title'), ...$('text').children];
-  $('say').textContent = '停止';
+  $('say').textContent = '停止'; $('say').classList.add('on');
   (function read(k) {
     if (id !== run) return;
     document.querySelectorAll('.reading').forEach(x => x.classList.remove('reading'));
@@ -145,8 +151,8 @@ function showEvent(k) {
   stopReading(); current = last = k;
   const e = E[k], has = M.attachments(e, MEDIA);
   $('home').hidden = true; $('one').hidden = false;
-  $('count').textContent = `第 ${k + 1} 件，共 ${E.length} 件`;
-  $('year').textContent = M.when(e); $('title').textContent = e.title;
+  $('count').textContent = `第 ${k + 1} 件，共 ${E.length} 件` + (k === 0 ? '（第一件）' : k === E.length - 1 ? '（最後一件）' : '');
+  $('year').replaceChildren(...years(M.when(e))); $('title').textContent = e.title;
   $('text').replaceChildren(...M.lines(e).map(s => make('p', {className: 't', textContent: s})));
   $('source').textContent = e.source && e.source !== '未註明' ? '資料來源：' + e.source : '';
   showPhotos(has.photos); showVoices(has.voices);

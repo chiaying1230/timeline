@@ -508,3 +508,18 @@ legend small { margin-left: 12px; }
 .range-details > summary::-webkit-details-marker { display: none; }
 .range-details > summary::after { content: "＋"; display: inline-block; margin-left: .4rem; }
 .range-details[open] > summary::after { content: "－"; }
+
+/* Same look as the front page: black on white, one blue for what can be pressed, system type. */
+@font-face { font-family: "Year"; src: url(fonts/archivo-digits.woff2) format("woff2"); font-weight: 800; font-display: swap; unicode-range: U+30-39; }
+@font-face { font-family: "Title TC"; src: url(fonts/noto-title.woff2) format("woff2"); font-weight: 900; font-display: swap; }
+:root {
+  --sans: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Noto Sans CJK TC", sans-serif;
+  --serif: "Year", var(--sans);
+}
+.brand { font-family: "Title TC", var(--sans); font-weight: 900; }
+:focus-visible { outline: 3px solid var(--active); outline-offset: 3px; }
+@media not all and (prefers-color-scheme: dark) {
+  :root { --paper: #fff; --ink: #111; --muted: #4a4a4a; --line: #d0d0d0; --subtle: #f1f1f1; --active: #0047ab; --control-edge: #767676; }
+}
+button, .site-header nav a { min-height: 44px; min-width: 44px; }
+.site-header nav a { display: inline-flex; align-items: center; }
