@@ -5,19 +5,15 @@
   <p class="to-more"><a href="more.html">更多資料（給老師和研究者）</a></p>
 </div>
 <article id="one" hidden aria-labelledby="head">
-  <div id="bar" aria-hidden="true"></div>
-  <div class="page">
-    <div id="photos" hidden></div>
-    <div class="words">
-      <p class="count" id="count"></p>
-      <h1 id="head" tabindex="-1"><span id="year"></span> <span id="title"></span></h1>
-      <div id="text"></div>
-      <button type="button" class="btn icon say" id="say">唸給我聽</button>
-      <section id="voices" hidden><h2>聽他們說</h2><div class="row" id="speakers"></div><div id="clip" hidden></div></section>
-      <section id="others" hidden></section>
-      <p class="source" id="source"></p>
-    </div>
-  </div>
+  <div class="progress"><div id="bar" aria-hidden="true"><i></i></div><p class="count" id="count"></p></div>
+  <h1 id="head" tabindex="-1"><span id="year"></span> <span id="title"></span></h1>
+  <section class="part"><h2>發生了什麼</h2><div id="text"></div></section>
+  <section class="part" id="why" hidden><h2>為什麼重要</h2><p id="reason"></p></section>
+  <figure id="picture" hidden></figure>
+  <button type="button" class="btn icon say" id="say">唸給我聽</button>
+  <section id="voices" hidden><h2>聽他們說</h2><div class="row" id="speakers"></div><div id="clip" hidden></div></section>
+  <section id="others" hidden></section>
+  <p class="source" id="source"></p>
   <nav class="moves" aria-label="換一件事"><a class="btn icon" id="prev" href="#">上一個</a><a class="btn icon" id="back" href="index.html">回到年表</a><a class="btn primary icon" id="next" href="#">下一個</a></nav>
 </article>
 </main>

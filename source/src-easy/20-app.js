@@ -21,17 +21,21 @@ $('list').append(...DECADES.map(d => {
     if (M.decade(e) !== d) return;
     const has = M.attachments(e, MEDIA), b = make('a', {href: address(k)});
     b.dataset.event = k;
-    b.append(make('span', {className: 'when'}, ...years(e.when || String(M.year(e)))), make('span', {className: 'what', textContent: e.title}));
-    if (has.photos.length) b.append(picture(has.photos[0], '', true));
+    b.append(make('span', {className: 'when'}, ...years(e.when || String(M.year(e)))), make('span', {className: 'what', textContent: M.title(e)}));
+    if (e.key) {
+      b.lastChild.prepend(make('span', {className: 'sr-only', textContent: '轉折點：'}));
+      if (e.matters) b.lastChild.append(make('span', {className: 'matters'}, make('b', {textContent: '為什麼重要：'}), e.matters));
+    }
+    if (e.image) b.prepend(picture(e, '', true));
     if (has.voices.length) b.append(make('em', {className: 'voice', textContent: '聽他們說'}));
-    rows[k] = make('li', {}, b); list.append(rows[k]);
+    rows[k] = make('li', {className: e.key ? 'key' : ''}, b); list.append(rows[k]);
   });
   const say = make('button', {type: 'button', className: 'btn icon say', textContent: '唸給我聽', hidden: !speech});
   say.setAttribute('aria-describedby', 'name' + d);
-  say.onclick = () => readAloud(say, E.flatMap((e, k) => M.decade(e) === d ? [[M.when(e) + '，' + e.title, rows[k]]] : []));
-  return make('section', {id: 'd' + d}, make('div', {className: 'side'}, make('h2', {id: 'name' + d, tabIndex: -1}, make('b', {textContent: d}), '年代'), say), list);
+  const intro = (SITE_CONFIG.decadeIntros || {})[d];
+  say.onclick = () => readAloud(say, [...(intro ? [[intro]] : []), ...E.flatMap((e, k) => M.decade(e) === d ? [[[M.when(e), M.title(e), e.key && e.matters].filter(Boolean).join('，'), rows[k]]] : [])]);
+  return make('section', {id: 'd' + d}, make('div', {className: 'side'}, make('h2', {id: 'name' + d, tabIndex: -1}, make('b', {textContent: d}), '年代'), intro ? make('p', {className: 'intro', textContent: intro}) : '', say), list);
 }));
-$('bar').append(...E.map(() => make('i')));
 
 function decadeOnScreen() {
   if (current >= 0) return;
@@ -44,11 +48,11 @@ function decadeOnScreen() {
 addEventListener('scroll', decadeOnScreen, {passive: true});
 
 /* ---- pictures, sound and words ---- */
-function picture(m, alt, lazy) {
+function picture({image}, alt, lazy) {
   const img = make('img', {alt, loading: lazy ? 'lazy' : 'eager', referrerPolicy: 'no-referrer'});
   let tried = false;
-  img.onerror = () => { if (m.link.backup && !tried) { tried = true; img.src = m.link.backup; } else (img.closest('figure') || img).hidden = true; };
-  img.src = m.link.src;
+  img.onerror = () => { if (image.backup && !tried) { tried = true; img.src = image.backup; } else (img.closest('figure') || img).hidden = true; };
+  img.src = image.src;
   return img;
 }
 function frame(m, sound) {
@@ -72,23 +76,6 @@ function card(m) {
   box.append(...said.map(s => make('p', {textContent: s})));
   for (const s of [m.caption, m.credit]) if (s) box.append(make('p', {className: 'small', textContent: s}));
   return box;
-}
-function showPhotos(photos) {
-  const box = $('photos'); box.hidden = !photos.length; box.replaceChildren();
-  box.parentNode.classList.toggle('with-photo', !!photos.length);
-  if (!photos.length) return;
-  let n = 0; const holder = make('div'); holder.setAttribute('aria-live', 'polite');
-  const draw = () => {
-    const m = photos[n], fig = make('figure', {}, picture(m, m.alt, false));
-    if (m.caption || m.credit) fig.append(make('figcaption', {textContent: [m.caption, m.credit].filter(Boolean).join('　')}));
-    holder.replaceChildren(fig);
-  };
-  draw(); box.append(holder);
-  if (photos.length > 1) {
-    const label = () => `看下一張（${n + 1}／${photos.length}）`, b = make('button', {type: 'button', className: 'btn', textContent: label()});
-    b.onclick = () => { n = (n + 1) % photos.length; draw(); b.textContent = label(); };
-    box.append(b);
-  }
 }
 function showVoices(groups) {
   $('voices').hidden = !groups.length; $('clip').hidden = true; $('clip').replaceChildren();
@@ -141,7 +128,8 @@ function readAloud(button, parts) {
   })(0);
 }
 $('say').hidden = !speech;
-$('say').onclick = () => readAloud($('say'), [[$('year').textContent], [$('title').textContent], ...[...$('text').children].map(p => [p.textContent, p])]);
+$('say').onclick = () => readAloud($('say'), [[$('year').textContent], [$('title').textContent],
+  ...[...document.querySelectorAll('.part:not([hidden])')].flatMap(s => [...s.querySelectorAll('h2,p')].map(x => [x.textContent, x.tagName === 'P' ? x : null]))]);
 
 /* ---- moving around ---- */
 function showEvent(k) {
@@ -149,20 +137,22 @@ function showEvent(k) {
   const e = E[k], has = M.attachments(e, MEDIA);
   $('home').hidden = true; $('one').hidden = false; document.body.classList.remove('at-home');
   $('count').textContent = `第 ${k + 1} 件，共 ${E.length} 件` + (k === 0 ? '（第一件）' : k === E.length - 1 ? '（最後一件）' : '');
-  $('year').replaceChildren(...years(M.when(e))); $('title').textContent = e.title;
+  $('year').replaceChildren(...years(M.when(e))); $('title').textContent = M.title(e);
   $('text').replaceChildren(...M.lines(e).map(s => make('p', {className: 't', textContent: s})));
   $('source').textContent = e.source && e.source !== '未註明' ? '資料來源：' + e.source : '';
-  showPhotos(has.photos); showVoices(has.voices);
+  $('why').hidden = !e.matters; $('reason').textContent = e.matters;
+  $('picture').hidden = !e.image; $('picture').replaceChildren(...(e.image ? [picture(e, e.imageAlt, false)] : []));
+  showVoices(has.voices);
   $('others').hidden = !has.others.length; $('others').replaceChildren(...has.others.map(card));
-  [...$('bar').children].forEach((x, n) => x.classList.toggle('on', n <= k));
-  for (const [id, to] of [['prev', k - 1], ['next', k + 1]]) { $(id).hidden = !E[to]; if (E[to]) $(id).href = address(to); }
-  SiteMenu.mark(M.decade(e)); document.title = `${M.when(e)} ${e.title}｜${HOME_TITLE}`;
+  $('bar').firstChild.style.width = (k + 1) / E.length * 100 + '%';
+  for (const [id, to] of [['prev', k - 1], ['next', k + 1]]) { $(id).classList.toggle('off', !E[to]); if (E[to]) $(id).href = address(to); }
+  SiteMenu.mark(M.decade(e)); document.title = `${M.when(e)} ${M.title(e)}｜${HOME_TITLE}`;
   scrollTo(0, 0); $('head').focus({preventScroll: true});
 }
 function showHome() {
   const from = current; stopReading(); current = -1;
   $('one').hidden = true; $('home').hidden = false; document.body.classList.add('at-home'); document.title = HOME_TITLE;
-  for (const id of ['photos', 'clip', 'others']) $(id).replaceChildren();
+  for (const id of ['picture', 'clip', 'others']) $(id).replaceChildren();
   rows.forEach((r, n) => r.classList.toggle('last', n === last));
   if (from >= 0) { rows[from].scrollIntoView({block: 'center'}); rows[from].firstChild.focus({preventScroll: true}); }
   decadeOnScreen();

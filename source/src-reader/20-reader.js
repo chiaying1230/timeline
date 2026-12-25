@@ -128,12 +128,18 @@
   function eventHtml(e){
     const easy=D.easy(e);
     const n=e.news!=null?NEWS[e.news]:null;
-    return `<details class="event-details" data-ev="${esc(e.id)}"${state.open.has(e.id)?' open':''}><summary><div class="event-meta"><span>${esc(e.precision==='decade'?'約 '+e.y+' 年代':e.y+' 年')}</span><span class="category">${esc(TRACKS[e.track].name)}</span></div><div class="event-title">${esc(D.title(e))}</div><p class="event-lead" data-plain="${esc(D.lead(e))}" data-full="${esc(D.lead(e,false))}">${esc(D.lead(e,state.easy))}</p>${mediaMarks(e)}</summary><div class="event-body"><p class="event-date">${esc(D.date(e))}</p><section class="easy-section"${state.easy?'':' hidden'}><p class="draft-label">易讀介紹（草稿，待審閱）</p><div class="easy-text">${easy.map(t=>`<p>${esc(t)}</p>`).join('')}</div></section><details class="more full-description"${state.easy?'':' open'}><summary>完整說明與資料來源</summary><div class="full-text">${e.summary.split('\n').map(t=>`<p>${esc(t)}</p>`).join('')}${e.memo?e.memo.split('\n').map(t=>`<p>${esc(t)}</p>`).join(''):''}</div><dl class="source"><dt>原始標題</dt><dd>${esc(e.title)}</dd><dt>資料來源</dt><dd>${esc(e.source)}</dd>${e.why?`<dt>精選理由（以本站資料為範圍）</dt><dd>${esc(e.why)}</dd>`:''}<dt>日期精確度</dt><dd>${esc(PREC[e.precision])}${e.certainty==='approx'?'（約略）':''}</dd></dl>${n?`<p class="clip-codes">用詞：${esc(n.w.join('、')||'未編')}<br>觀點：${esc(n.v||'未編')}<br>主題：${esc(n.p.join('、')||'未編')}</p>`:''}</details>${mediaHtml(e)}<div class="event-actions"><button type="button" class="text-button" data-share-event="${esc(e.id)}">分享此事件</button><button type="button" class="text-button" data-close-event="${esc(e.id)}">收起介紹 ↑</button></div></div></details>`;
+    return `<details class="event-details" data-ev="${esc(e.id)}"${state.open.has(e.id)?' open':''}><summary><div class="event-meta"><span>${esc(e.precision==='decade'?'約 '+e.y+' 年代':e.y+' 年')}</span><span class="category">${esc(TRACKS[e.track].name)}</span></div><div class="event-title">${esc(D.title(e))}</div><p class="event-lead" data-plain="${esc(D.lead(e))}" data-full="${esc(D.lead(e,false))}">${esc(D.lead(e,state.easy))}</p>${mediaMarks(e)}</summary><div class="event-body"><p class="event-date">${esc(D.date(e))}</p><section class="easy-section"${state.easy?'':' hidden'}><p class="draft-label">易讀介紹（草稿，待審閱）</p><div class="easy-text">${easy.map(t=>`<p>${esc(t)}</p>`).join('')}</div></section><details class="more full-description"${state.easy?'':' open'}><summary>完整說明與資料來源</summary><div class="full-text">${e.summary.split('\n').map(t=>`<p>${esc(t)}</p>`).join('')}${e.memo?e.memo.split('\n').map(t=>`<p>${esc(t)}</p>`).join(''):''}</div><dl class="source"><dt>原始標題</dt><dd>${esc(e.title)}</dd><dt>資料來源</dt><dd>${esc(e.source)}</dd>${e.why?`<dt>精選理由（以本站資料為範圍）</dt><dd>${esc(e.why)}</dd>`:''}<dt>日期精確度</dt><dd>${esc(PREC[e.precision])}${e.certainty==='approx'?'（約略）':''}</dd></dl>${n?codesHtml(n):''}</details>${mediaHtml(e)}<div class="event-actions"><button type="button" class="text-button" data-share-event="${esc(e.id)}">分享此事件</button><button type="button" class="text-button" data-close-event="${esc(e.id)}">收起介紹 ↑</button></div></div></details>`;
   }
-  const chapterHtml=c=>`<strong>${c.years}</strong> ${esc(c.intro)}<span class="chapter-press">${[['報紙常用的稱呼',c.words],['報紙常見的看法',c.views]].filter(x=>x[1].length).map(([k,l])=>`<span><b>${k}</b>${l.slice(0,2).map(w=>esc(w.word)+' '+w.share+'%').join('、')}</span>`).join('')}</span>`;
+  // Every research category is followed by one plain sentence, in the text itself.
+  const glossOf=(term,seen)=>{const g=seen?.has(term)?'':D.gloss(term);seen?.add(term);return g;};
+  function codesHtml(n){
+    const line=(name,value,terms)=>`<div><dt>${name}：${esc(value||'未編')}</dt>${terms.map(t=>[t,D.gloss(t)]).filter(x=>x[1]).map(([t,g])=>`<dd class="gloss">${terms.length>1?esc(t)+'：':''}${esc(g)}</dd>`).join('')}</div>`;
+    return `<dl class="clip-codes codes">${line('用詞',n.w.join('、'),[])}${line('觀點',n.v,[n.v])}${n.v2&&n.v2!=='無'?line('次要觀點',n.v2,[n.v2]):''}${line('主題',n.p.join('、'),[...new Set(n.pg)])}${n.x?'<div><dt>原資料標記：主體非智能障礙者</dt></div>':''}</dl>`;
+  }
+  const chapterHtml=(c,seen=new Set())=>`<strong>${c.years}</strong> ${esc(c.intro)}<span class="chapter-press">${[['報紙常用的稱呼',c.words],['報紙常見的看法',c.views]].filter(x=>x[1].length).map(([k,l])=>`<span><b>${k}</b>${l.slice(0,2).map(w=>esc(w.word)+' '+w.share+'%').join('、')}${l.slice(0,2).map(w=>[w.word,glossOf(w.word,seen)]).filter(x=>x[1]).map(([t,g])=>`<small class="gloss">${esc(t)}：${esc(g)}</small>`).join('')}</span>`).join('')}</span>`;
   function renderTimeline(list){
-    pauseAudio(el('timeline'));let decade=null,chapter=null;
-    el('timeline').innerHTML=list.map(e=>{const name=decade!==e.dec?e.dec+' 年代':'';decade=e.dec;const c=D.chapterOf(e),head=chapter!==c?`<div class="chapter-head">${chapterHtml(c)}</div>`:'';chapter=c;return `<li data-event="${esc(e.id)}">${head}<div class="decade-label">${name}</div>${eventHtml(e)}</li>`;}).join('');
+    pauseAudio(el('timeline'));let decade=null,chapter=null;const seen=new Set();
+    el('timeline').innerHTML=list.map(e=>{const name=decade!==e.dec?e.dec+' 年代':'';decade=e.dec;const c=D.chapterOf(e),head=chapter!==c?`<div class="chapter-head">${chapterHtml(c,seen)}</div>`:'';chapter=c;return `<li data-event="${esc(e.id)}">${head}<div class="decade-label">${name}</div>${eventHtml(e)}</li>`;}).join('');
     el('timelineViewport').hidden=!list.length;el('readerEmpty').hidden=!!list.length;
     const label=D.summary(state.applied);el('appliedSummary').textContent=label;
     el('positionLabel').parentElement.hidden=!list.length;
@@ -201,7 +207,7 @@
     const f=state.newsAll?D.defaults():state.applied,A=D.filterNews(f,state.query),scope={...D.clone(f),types:['news']};
     el('clearNewsScope').hidden=state.newsAll||(!f.decades.length&&!f.terms.length);el('newsConditions').textContent='目前範圍：'+D.summary(scope)+'。';
     el('newsCount').textContent=`符合 ${A.length} 篇，共 ${NEWS.length} 篇；目前列出 ${Math.min(state.limit,A.length)} 篇。`;
-    el('newsRows').innerHTML=A.slice(0,state.limit).map(n=>`<li><details><summary><span class="clip-meta">${esc(n.d)}　${esc(n.o)}</span><h3 class="clip-title">${esc(n.t)}</h3></summary><p class="clip-codes">用詞：${esc(n.w.join('、')||'未編')}<br>觀點：${esc(n.v||'未編')}${n.v2&&n.v2!=='無'?'；次要：'+esc(n.v2):''}<br>主題：${esc(n.p.join('、')||'未編')}${n.x?'<br>原資料標記：主體非智能障礙者':''}</p></details></li>`).join('');
+    el('newsRows').innerHTML=A.slice(0,state.limit).map(n=>`<li><details><summary><span class="clip-meta">${esc(n.d)}　${esc(n.o)}</span><h3 class="clip-title">${esc(n.t)}</h3></summary>${codesHtml(n)}</details></li>`).join('');
     el('newsEmpty').hidden=!!A.length;el('moreNews').hidden=state.limit>=A.length;el('moreNews').textContent=`再看 ${Math.min(40,Math.max(0,A.length-state.limit))} 篇`;
   }
   SiteMenu.onLink(el('navNews'),()=>library());
@@ -462,7 +468,8 @@
   window.addEventListener('pagehide',()=>{if(state.hasRead){capturePosition();try{localStorage.setItem(progressKey,JSON.stringify({...snapshot(),v:2}));}catch{}}});
   window.addEventListener('popstate',restoreRoute);
   // Start page: one row per period, with the words newspapers used for the group.
-  const bars=(title,kind,list)=>`<span class="chapter-words ${kind}"><em>${title}</em>${list.map(w=>`<span class="word"><span>${esc(w.word)}</span><b>${w.share}%</b><i style="width:${w.share}%"></i></span>`).join('')}</span>`;
+  const explained=new Set();
+  const bars=(title,kind,list)=>`<span class="chapter-words ${kind}"><em>${title}</em>${list.map(w=>`<span class="word"><span>${esc(w.word)}</span><b>${w.share}%</b><i style="width:${w.share}%"></i>${(g=>g?`<small class="gloss">${esc(g)}</small>`:'')(glossOf(w.word,explained))}</span>`).join('')}</span>`;
   const startOf=c=>firstOf(e=>D.chapterOf(e).index===c.index);
   el('overviewChapters').innerHTML=D.chapters.filter(c=>c.events).map(c=>`<li><a class="chapter-link" href="#read?at=${esc(startOf(c))}" data-chapter="${c.index}"><span class="chapter-years">${c.years}</span><span class="chapter-text"><span>${esc(c.intro)}</span><small>${c.events} 件事件</small></span></a>${bars('怎麼稱呼他們','words',c.words)}${bars('怎麼看待他們','views',c.views)}</li>`).join('');
   el('overviewChapters').addEventListener('click',e=>{

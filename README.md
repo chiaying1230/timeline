@@ -83,6 +83,8 @@ node --test tests/*.cjs
 
 兩頁共用一份樣式 `source/shared/site.css`，選單在同一個資料夾的 `header.html` 和 `menu.js`。CSS 最上面是顏色、字級、間距的變數和對比數字，要換只改那裡。改完要重新執行 `python3 source/build.py`；公開的 `site.css` 是產生出來的，不要直接改。
 
+- 每個年代的一句導讀寫在 `source/site-config.json` 的 `decadeIntros`，空白就不顯示。
+- 更多資料頁的研究分類，每一類有一句白話解釋，寫在 `source/src-reader/05-model.js` 的 `glosses`。
 - 藍色是「可以按」，黃色是「你在這裡」（現在的年代、剛才看的事件、正在唸的句子、打開的人）。黃色旁邊都另有粗線、文字或箭頭，不只靠顏色。
 - 每一頁只有一顆實心按鈕：「下一個」。
 - 內文用裝置本身的中文字體。年份數字和網站標題用 `source/fonts/` 的兩個小字型檔（Archivo、Noto Sans TC，SIL OFL 授權），建置時放進網頁裡，不連到其他網站。改網站標題時，要重做 `noto-title.woff2`。

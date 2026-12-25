@@ -23,6 +23,32 @@ const ReaderData = (() => {
     const views = topShares([...new Set(judged.map(n => n.v))], v => judged.filter(n => n.v === v).length, judged.length).map(x => ({word:x.key, share:x.share}));
     return {...c, index:i, years:`${c.from}–${next ? next.from-1 : '今天'}`, clips:clips.length, words, views, events:EV.filter(e => chapterAt(e.y) === i).length};
   });
+  // Plain words for the research categories, written from the clippings filed under each one.
+  const glosses = {
+    '沈重負擔/同情憐憫':'把照顧智能障礙者寫成很重的負擔，或把他們寫得很可憐。',
+    '肯定障礙者(學習能力、成就)':'寫出智能障礙者學得會、做得到。',
+    '倡議':'替智能障礙者和家人爭取權利或服務。',
+    '家人/專業人員犧牲奉獻':'稱讚家人、老師或照顧的人付出很多。',
+    '期待正常化/健全主義':'把「沒有障礙」當成標準，希望智能障礙者變得和一般人一樣。',
+    '排斥障礙者':'有人不接受、嘲笑或看不起智能障礙者。',
+    '慈善':'大家捐錢、捐東西或做善事來幫忙。',
+    '優生保健':'談怎麼預防生下有障礙的孩子。',
+    '家長拒絕標籤':'家長不希望孩子被叫做「智能不足」，怕別人看不起。',
+    '勵志激勵':'用智能障礙者的故事鼓勵大家。',
+    '從抗拒到接受':'家人或別人一開始不接受，後來接受了。',
+    '無':'這篇沒有明顯的看法。',
+    '社會事件':'犯罪、意外、走失這一類的新聞。',
+    '政策公告及回應':'政府或學校公布的做法，和大家的反應。',
+    '活動集錦':'比賽、表演、課程、募款這一類的活動。',
+    '障礙者/家庭故事':'智能障礙者和家人的故事。',
+    '專家學者':'醫生、老師或研究者說的話。',
+    '表揚':'稱讚老師、照顧的人或善心人士。',
+    '誤判':'有人被當成智能障礙，其實不是。',
+    '善心人士/志工經驗分享':'來幫忙的人說自己的經驗。',
+    '藝術創作':'畫畫、戲劇、書這一類的作品。',
+    '用診斷罵人':'用「智能不足」這類的詞罵人或開玩笑。'
+  };
+  const gloss = term => glosses[term] || '';
   const chapterOf = e => chapters[chapterAt(e.y)];
   const defaults = () => ({decades:[], types:[...types], terms:[]});
   const clone = f => ({decades:[...f.decades],types:[...f.types],terms:[...f.terms]});
@@ -43,8 +69,8 @@ const ReaderData = (() => {
   function filterEvents(f) {return ordered.filter(e=>(!f.decades.length||f.decades.includes(e.dec))&&f.types.includes(e.track)&&(!onlyNews(f)||e.news!=null&&acceptsNews(NEWS[e.news],f)));}
   function filterNews(f,q='') {const query=q.trim().toLocaleLowerCase();return NEWS.filter(n=>acceptsNews(n,f)&&(!query||[n.t,n.o,...n.w,...n.wg,...n.p,n.v,n.v2].filter(Boolean).join(' ').toLocaleLowerCase().includes(query)));}
   function nearest(list,id) {if(!list.length)return null;const exact=list.find(e=>e.id===id);if(exact)return exact;const old=byId[id];if(!old)return list[0];return list.reduce((best,e)=>Math.abs(order(e)-order(old))<Math.abs(order(best)-order(old))?e:best,list[0]);}
-  // Both pages show the title written in the sheet.
-  const title=e=>e.title;
+  // Both pages show the title written in the sheet, or its plain version once there is one.
+  const title=e=>e.plain||e.title;
   function easy(e) {
     if(!e.easy&&e.news!=null){const n=NEWS[e.news];return [`${date(e)}，${n.o}刊出一篇報導。`,`整理的標題是「${n.t}」。`,...(n.wg.length?[`報紙當時的用詞：${n.wg.join('、')}。`]:[])];}
     const lines=(e.easy||e.summary).split('\n').filter(Boolean);
@@ -89,5 +115,5 @@ const ReaderData = (() => {
     try{terms=JSON.parse(p.get('w')||'[]');}catch{}
     return readingState({filters:{decades:(p.get('d')||'').split(',').filter(Boolean),types:p.has('t')?p.get('t').split(','):types,terms},anchor:p.get('at'),open:(p.get('open')||'').split(','),view:p.get('view')});
   }
-  return {types,chapters,chapterOf,decades,terms,defaults,clone,onlyNews,normalize,order,ordered,acceptsNews,filterEvents,filterNews,nearest,title,easy,lead,date,summary,searchEvents,readingState,encodeReading,decodeReading};
+  return {types,chapters,chapterOf,gloss,decades,terms,defaults,clone,onlyNews,normalize,order,ordered,acceptsNews,filterEvents,filterNews,nearest,title,easy,lead,date,summary,searchEvents,readingState,encodeReading,decodeReading};
 })();
