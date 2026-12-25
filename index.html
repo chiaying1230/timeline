@@ -4,7 +4,7 @@
 <meta name="description" content="智能障礙者在臺灣的歷史。照年份看，一次看一件事，也可以聽。">
 <title>智能障礙歷史年表</title>
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="site.css?v=6fac4468">
+<link rel="stylesheet" href="site.css?v=84502ff5">
 </head><body class="easy at-home">
 <noscript><style>html.sheet-loading body::after{content:none}</style><p>請開啟 JavaScript 才能看年表。</p></noscript>
 <a class="skip" href="#content">跳到主要內容</a>
@@ -19,6 +19,7 @@
 <main id="content" tabindex="-1">
 <div id="home">
   <h1>智能障礙歷史年表</h1>
+  <p class="note" id="notice">年表會引用當年報紙的用詞，有些詞今天聽起來很傷人。</p>
   <div id="list"></div>
   <p class="to-more"><a href="more.html">更多資料（給老師和研究者）</a></p>
 </div>
@@ -390,7 +391,7 @@ $('list').append(...DECADES.map(d => {
   say.setAttribute('aria-describedby', 'name' + d);
   const intro = SHEET.decades[d], often = PRESS[d];
   const press = often ? make('p', {className: 'press'}, '這十年的剪報最常這樣寫：', make('span', {}, ...OldWords.nodes(OldWords.list(often.words)), often.few ? make('small', {textContent: '（篇數少）'}) : '')) : '';
-  say.onclick = () => readAloud(say, [...(often ? [[press.textContent]] : []), ...(intro ? [[intro]] : []), ...E.flatMap((e, k) => M.decade(e) === d ? [[[M.when(e), M.title(e), e.key && e.matters].filter(Boolean).join('，'), rows[k]]] : [])]);
+  say.onclick = () => readAloud(say, [...(d === DECADES[0] ? [[$('notice').textContent]] : []), ...(often ? [[press.textContent]] : []), ...(intro ? [[intro]] : []), ...E.flatMap((e, k) => M.decade(e) === d ? [[[M.when(e), M.title(e), e.key && e.matters].filter(Boolean).join('，'), rows[k]]] : [])]);
   return make('section', {id: 'd' + d}, make('div', {className: 'side'}, make('h2', {id: 'name' + d, tabIndex: -1}, make('b', {textContent: d}), '年代'), press, intro ? make('p', {className: 'intro', textContent: intro}) : '', say), list);
 }));
 
