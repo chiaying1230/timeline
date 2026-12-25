@@ -33,3 +33,10 @@ test('site and Apps Script agree on the speaker names',()=>{
   assert.equal(G.validateAttachment({eventId:'l3',kind:'文字',title:'t',text:'x',speaker:'教育工作者'}),'');
   assert.notEqual(G.validateAttachment({eventId:'l3',kind:'文字',title:'t',text:'x',speaker:'路人'}),'');
 });
+test('the notice shows only for listed words, not inside other words',()=>{
+  const {noticeWords:words,noticeNotWords:not}=JSON.parse(fs.readFileSync(path.join(__dirname,'../source/site-config.json'),'utf8'));
+  const event=o=>({title:'',plain:'',easy:'',happened:'',matters:'',summary:'',source:'',...o}),none={voices:[],others:[]},hurts=(o,has=none)=>M.hurts(M.shown(event(o),has),words,not);
+  assert.equal(hurts({title:'拒收輕度智障'}),true);assert.equal(hurts({summary:'中央日報的報導。用詞：白痴／低能；'}),false);assert.equal(hurts({title:'智障',plain:'換過的標題',easy:'介紹'}),false);
+  assert.equal(hurts({easy:'介紹'},{voices:[],others:[{title:'信',text:'以前叫我低能',segments:[]}]}),true);assert.equal(hurts({easy:'智障和心智障礙'}),true);
+  assert.equal(hurts({title:'心智障礙者家長團體'}),false);assert.equal(hurts({easy:'智能障礙'}),false);assert.equal(hurts({easy:'降低能力要求'}),false);
+});

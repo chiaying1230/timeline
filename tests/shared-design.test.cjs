@@ -34,3 +34,11 @@ test('both pages open with the same notice about words of the time',()=>{
   const note=html=>html.match(/<p class="note" id="notice">([^<]+)<\/p>/)[1];
   assert.equal(note(pages.home),'年表會引用當年報紙的用詞，有些詞今天聽起來很傷人。');assert.equal(note(pages.more),note(pages.home));
 });
+test('the foot of the timeline links to the notes on the data, and never to an empty address',()=>{
+  assert.match(pages.home,/<footer class="foot"><a href="more\.html#about">資料來源和製作方式<\/a>/);
+  assert.doesNotMatch(pages.home,/href=""/);
+});
+test('the boxes shown while loading have no animation, and the preview neither listens nor saves',()=>{
+  assert.doesNotMatch(css,/@keyframes|animation:|transition:/);
+  assert.match(pages.home,/boot\(SheetData\.last\(SITE_CONFIG, SHEET_SNAPSHOT, \d+\), true\)/);
+});

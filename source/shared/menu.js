@@ -1,13 +1,13 @@
 /* Shared by both pages: the sample notice, the skip link and the strip of decades. */
 const SiteMenu = (() => {
-  const strip = document.getElementById('strip'), nav = document.getElementById('decadeNav'), content = document.getElementById('content');
+  const strip = document.getElementById('strip'), nav = document.getElementById('decadeNav');
   let shown = null;
   document.getElementById('sample').hidden = !SITE_CONFIG.sample;
   // Plain clicks may be handled in the page; Ctrl, Shift and middle clicks keep opening new tabs.
   const plain = e => !(e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey);
   const onLink = (link, act) => link.addEventListener('click', e => { if (plain(e)) { e.preventDefault(); act(e); } });
   // Keep the address: it says which event or which list is open.
-  onLink(document.querySelector('.skip'), () => { content.focus({preventScroll: true}); content.scrollIntoView(); });
+  onLink(document.querySelector('.skip'), () => { const content = document.getElementById('content'); content.focus({preventScroll: true}); content.scrollIntoView(); });
   // Fade the edge that hides more decades.
   function edges() {
     strip.classList.toggle('more-left', nav.scrollLeft > 2);

@@ -2,6 +2,8 @@
 const M = EasyModel, $ = id => document.getElementById(id);
 const E = M.order(SHEET.events), MEDIA = SHEET.media, DECADES = [...new Set(E.map(M.decade))];
 const speech = window.speechSynthesis, HOME_TITLE = document.title;
+// The preview (see waiting.js) only draws.
+const listen = (target, ...rest) => { if (!preview) target.addEventListener(...rest); };
 let current = -1, last = -1, run = 0, pushed = false, chosen = false;
 const address = k => '#event-' + E[k].id;
 const make = (tag, props = {}, ...children) => { const n = Object.assign(document.createElement(tag), props); n.append(...children); return n; };
@@ -46,7 +48,7 @@ function decadeOnScreen() {
   if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) d = DECADES[DECADES.length - 1];
   SiteMenu.mark(d);
 }
-addEventListener('scroll', decadeOnScreen, {passive: true});
+listen(window, 'scroll', decadeOnScreen, {passive: true});
 
 /* ---- pictures, sound and words ---- */
 function picture({image}, alt, lazy) {
@@ -141,7 +143,7 @@ function readAloud(button, parts) {
   })(0);
 }
 $('say').hidden = !speech;
-$('say').onclick = () => readAloud($('say'), [[$('year').textContent], [$('title').textContent],
+$('say').onclick = () => readAloud($('say'), [...($('warning').hidden ? [] : [[$('warning').textContent]]), [$('year').textContent], [$('title').textContent],
   ...[...document.querySelectorAll('.part:not([hidden])')].flatMap(s => [...s.querySelectorAll('h2,p')].map(x => [x.textContent, x.tagName === 'P' ? x : null]))]);
 
 /* ---- moving around ---- */
@@ -150,6 +152,9 @@ function showEvent(k) {
   const e = E[k], has = M.attachments(e, MEDIA);
   $('home').hidden = true; $('one').hidden = false; document.body.classList.remove('at-home');
   $('count').textContent = `第 ${k + 1} 件，共 ${E.length} 件`;
+  $('warning').hidden = !M.hurts(M.shown(e, has), SITE_CONFIG.noticeWords, SITE_CONFIG.noticeNotWords); $('warning').textContent = $('notice').textContent;
+  // The focus goes to the title, below the notice; screen readers then read both.
+  if ($('warning').hidden) $('head').removeAttribute('aria-describedby'); else $('head').setAttribute('aria-describedby', 'warning');
   $('year').replaceChildren(...years(M.when(e))); $('title').textContent = M.title(e);
   $('text').replaceChildren(...M.lines(e).map(s => make('p', {className: 't'}, ...(OldWords.from(e) ? OldWords.nodes(s) : [s]))));
   $('source').textContent = e.source && e.source !== '未註明' ? '資料來源：' + e.source : '';
@@ -193,11 +198,11 @@ function home() {
 $('list').onclick = e => { const a = e.target.closest('li a'); if (a && SiteMenu.plain(e)) { e.preventDefault(); open(+a.dataset.event); } };
 SiteMenu.onLink($('prev'), () => open(current - 1));
 SiteMenu.onLink($('next'), () => open(current + 1));
-document.querySelectorAll('#back,.site-header a[href="index.html"]').forEach(a => SiteMenu.onLink(a, home));
-$('decadeNav').addEventListener('click', e => { if (e.target.closest('a') && SiteMenu.plain(e)) { stopReading(); chosen = true; } });
+if (!preview) document.querySelectorAll('#back,.site-header a[href="index.html"]').forEach(a => SiteMenu.onLink(a, home));
+listen($('decadeNav'), 'click', e => { if (e.target.closest('a') && SiteMenu.plain(e)) { stopReading(); chosen = true; } });
 // Not popstate: the browser clears the focus between popstate and hashchange.
-addEventListener('hashchange', follow);
+listen(window, 'hashchange', follow);
 history.scrollRestoration = 'manual';
 // Some browsers keep talking after the page is left.
-addEventListener('pagehide', stopReading);
+listen(window, 'pagehide', stopReading);
 follow();

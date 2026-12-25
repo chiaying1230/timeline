@@ -18,8 +18,8 @@ if __name__ == "__main__":
     events = json.loads((here / "sheet-snapshot.json").read_text(encoding="utf-8"))["events"]
     text = "".join(sorted(set("「」『』、，。／（） " + old_words(news, events))))
     with tempfile.TemporaryDirectory() as tmp:
-        regular = Path(tmp) / "regular.ttf"
-        subprocess.run(["fonttools", "varLib.instancer", "-q", sys.argv[1], "wght=400", "-o", regular], check=True)
-        subprocess.run(["pyftsubset", regular, "--text=" + text, "--flavor=woff2", "--layout-features=", f"--output-file={here / 'fonts/noto-serif-words.woff2'}"], check=True)
+        semibold = Path(tmp) / "semibold.ttf"
+        subprocess.run(["fonttools", "varLib.instancer", "-q", sys.argv[1], "wght=600", "-o", semibold], check=True)
+        subprocess.run(["pyftsubset", semibold, "--text=" + text, "--flavor=woff2", "--layout-features=", f"--output-file={here / 'fonts/noto-serif-words.woff2'}"], check=True)
     (here / "fonts/noto-serif-words.txt").write_text(text + "\n", encoding="utf-8")
     print(len(text), "characters")

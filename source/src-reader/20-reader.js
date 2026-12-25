@@ -1,5 +1,7 @@
 /* Production reader: batch filters, stable horizontal event positions, inline media. */
 (() => {
+  // The preview (see waiting.js) only draws.
+  const listen=(target,...rest)=>{if(!preview)target.addEventListener(...rest);};
   const D=ReaderData, el=id=>document.getElementById(id), all=(s,r=document)=>Array.from(r.querySelectorAll(s));
   const prefs=(()=>{try{return JSON.parse(localStorage.getItem('history-timeline.preferences.v1')||'{}');}catch{return {};}})();
   const state={applied:D.defaults(),draft:D.defaults(),hasRead:false,mode:'select',open:new Set(),anchor:null,scroll:0,pageScroll:0,query:'',limit:40,easy:prefs.easy!==false,large:!!prefs.large};
@@ -165,7 +167,7 @@
       if(p)p.hidden=false;});
     audio.addEventListener('timeupdate',()=>{if(!audio.parentElement)return;const rows=all('[data-audio]',audio.parentElement);rows.forEach((row,i)=>row.classList.toggle('current',audio.currentTime>=Number(row.dataset.start)&&(!rows[i+1]||audio.currentTime<Number(rows[i+1].dataset.start))));});
   });}
-  document.addEventListener('error',e=>{const img=e.target;if(img instanceof HTMLImageElement&&img.dataset.backup){const next=img.dataset.backup;delete img.dataset.backup;img.src=next;}},true);
+  listen(document,'error',e=>{const img=e.target;if(img instanceof HTMLImageElement&&img.dataset.backup){const next=img.dataset.backup;delete img.dataset.backup;img.src=next;}},true);
   el('timeline').addEventListener('toggle',e=>{if(!e.target.matches('.event-details'))return;const d=e.target;if(d.open)state.open.add(d.dataset.ev);else{state.open.delete(d.dataset.ev);pauseAudio(d);}queueSave();},true);
   function syncNav(){const v=el('timelineViewport');el('earlier').disabled=!lastList.length||v.scrollLeft<=2;el('later').disabled=!lastList.length||v.scrollLeft>=v.scrollWidth-v.clientWidth-2;syncPosition();}
   function move(direction){
@@ -181,7 +183,7 @@
   el('earlier').addEventListener('click',()=>move(-1));el('later').addEventListener('click',()=>move(1));
   el('timelineViewport').addEventListener('scroll',()=>{cancelAnimationFrame(scrollFrame);scrollFrame=requestAnimationFrame(()=>{capturePosition();syncNav();queueSave();});},{passive:true});
   el('timelineViewport').addEventListener('keydown',e=>{if(e.target!==el('timelineViewport'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1);}});
-  new ResizeObserver(syncNav).observe(el('timelineViewport'));
+  if(!preview)new ResizeObserver(syncNav).observe(el('timelineViewport'));
   const preferences = el('preferencesDialog');
   el('openPreferences').addEventListener('click', () => {
     el('easyToggle').checked = state.easy;
@@ -219,14 +221,14 @@
   SiteMenu.onLink(el('navNews'),()=>library());
   SiteMenu.onLink(el('backToTimeline'),()=>mode(state.hasRead?'read':'select'));
   el('newsQuery').addEventListener('input',e=>{state.query=e.target.value;state.limit=40;renderNews();});el('moreNews').addEventListener('click',()=>{state.limit+=40;renderNews();});
-  document.addEventListener('click',e=>{
+  listen(document,'click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.action==='edit')return edit();
-    if(b.dataset.action==='about'||b.id==='aboutButton'){el('aboutDialog').showModal();return;}
+    if(b.dataset.action==='about'||b.id==='aboutButton'){openAbout();return;}
     if(b.dataset.image){el('imageCanvas').classList.remove('zoomed');el('imageZoom').textContent='放大圖片';el('imageZoom').setAttribute('aria-pressed','false');const m=findMedia(b.dataset.image);if(!m)return;el('imageTitle').textContent=m.title;el('fullImage').src=b.querySelector('img')?.currentSrc||srcOf(m);el('fullImage').alt=m.alt||m.title;el('imageCaption').textContent=m.caption||'';el('imageDialog').showModal();return;}
     if(b.dataset.player){const a=el(b.dataset.player);if(!a)return;const seek=()=>{a.currentTime=Math.min(Number(b.dataset.seek),Number.isFinite(a.duration)?Math.max(0,a.duration-.1):Number(b.dataset.seek));a.play().catch(()=>say('請使用播放器的播放按鈕。'));};if(a.readyState>=1)seek();else{a.addEventListener('loadedmetadata',seek,{once:true});a.load();}}
   });
-  document.addEventListener('change',e=>{if(e.target.dataset.audioSpeed){const a=el(e.target.dataset.audioSpeed);if(a)a.playbackRate=Number(e.target.value);}});
+  listen(document,'change',e=>{if(e.target.dataset.audioSpeed){const a=el(e.target.dataset.audioSpeed);if(a)a.playbackRate=Number(e.target.value);}});
   all('dialog').forEach(dialog=>dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}}));
 
   function offsetFor(id){const item=all('#timeline>li').find(n=>n.dataset.event===id);return item?.offsetLeft || 0;}
@@ -238,7 +240,7 @@
     window.history.replaceState({reader:true},'',hash);
   }
   function queueSave(){
-    clearTimeout(saveTimer);if(!state.hasRead||restoring)return;
+    clearTimeout(saveTimer);if(preview||!state.hasRead||restoring)return;
     saveTimer=setTimeout(()=>{const saved=snapshot();try{localStorage.setItem(progressKey,JSON.stringify({...saved,v:2}));}catch{}writeLocation();updateResume();},220);
   }
   // Places saved before the downward list became the default did not choose the sideways layout.
@@ -297,12 +299,19 @@
     if(route==='news')renderNews();mode(route,{history:false,focus:false});
     requestAnimationFrame(()=>{if(route==='read'&&clean.anchor)jump(clean.anchor,{smooth:false});restoring=false;queueSave();});
   }
+  // more.html#about: the link at the foot of the timeline. Closing it leaves the ordinary page.
+  function openAbout(){
+    const dialog=el('aboutDialog');if(dialog.open)return;
+    dialog.addEventListener('close',()=>{if(location.hash==='#about')window.history.replaceState(null,'',location.pathname+location.search);el('aboutButton').focus();},{once:true});
+    dialog.showModal();
+  }
   function restoreRoute(){
     const [route,query='']=location.hash.slice(1).split('?');
     if(query&&(route==='read'||route==='clippings'||route==='filters')){restore(D.decodeReading(query),route==='clippings'?'news':route==='filters'?'select':'read');return;}
     if(route==='read'){restore({filters:D.defaults(),view:defaultView()});return;}
     if(route==='clippings'){renderNews();mode('news',{history:false,focus:false});return;}
     state.draft=D.clone(state.applied);mode('select',{history:false,focus:false});
+    if(route==='about'&&!preview)requestAnimationFrame(openAbout);
   }
   function syncQuickFilters(){
     const filters = state.applied;
@@ -344,7 +353,7 @@
     el('quickFilters').open=false;
     el('quickFilters').querySelector('summary').focus();
   });
-  document.addEventListener('click',event=>{
+  listen(document,'click',event=>{
     if(!el('quickFilters').contains(event.target) && !event.target.closest('[data-action="edit"]')){
       el('quickFilters').open=false;
     }
@@ -378,7 +387,7 @@
   const openAt=id=>{commit(D.defaults());requestAnimationFrame(()=>requestAnimationFrame(()=>jump(id,{focus:true})));};
   const firstOf=test=>D.ordered.find(test).id;
   SiteMenu.fill(D.decades,dec=>'#read?at='+firstOf(e=>e.dec===dec));
-  el('decadeNav').addEventListener('click',e=>{
+  listen(el('decadeNav'),'click',e=>{
     const a=e.target.closest('[data-decade]');if(!a||!SiteMenu.plain(e))return;e.preventDefault();
     const dec=Number(a.dataset.decade),event=state.mode==='read'&&lastList.find(ev=>ev.dec===dec);
     if(event){jump(event.id,{focus:true});say(`已移到 ${dec} 年代。`);}
@@ -460,8 +469,8 @@
     window.scrollTo({top:tourScroll,behavior:'instant'});
     el('startTour').focus({preventScroll:true});
   });
-  window.addEventListener('resize',placeTour);
-  window.addEventListener('scroll',placeTour,{passive:true});
+  listen(window,'resize',placeTour);
+  listen(window,'scroll',placeTour,{passive:true});
   el('clearNewsScope').addEventListener('click',()=>{state.newsAll=true;state.limit=40;renderNews();});
   el('imageZoom').addEventListener('click',()=>{const zoom=el('imageCanvas').classList.toggle('zoomed');el('imageZoom').textContent=zoom?'縮回完整圖片':'放大圖片';el('imageZoom').setAttribute('aria-pressed',String(zoom));});
   el('timeline').addEventListener('click',e=>{
@@ -470,9 +479,9 @@
     if(b.dataset.shareEvent)share(b.dataset.shareEvent);
     if(b.dataset.closeEvent){const details=b.closest('.event-details');details.open=false;details.querySelector('summary').focus({preventScroll:true});}
   });
-  window.addEventListener('scroll',()=>{if(!tour.open&&state.mode==='read'&&state.view==='list'){capturePosition();syncPosition();queueSave();}},{passive:true});
-  window.addEventListener('pagehide',()=>{if(state.hasRead){capturePosition();try{localStorage.setItem(progressKey,JSON.stringify({...snapshot(),v:2}));}catch{}}});
-  window.addEventListener('popstate',restoreRoute);
+  listen(window,'scroll',()=>{if(!tour.open&&state.mode==='read'&&state.view==='list'){capturePosition();syncPosition();queueSave();}},{passive:true});
+  listen(window,'pagehide',()=>{if(state.hasRead){capturePosition();try{localStorage.setItem(progressKey,JSON.stringify({...snapshot(),v:2}));}catch{}}});
+  listen(window,'popstate',restoreRoute);
   // Start page: one row per period, with the words newspapers used for the group.
   const explained=new Set();
   const bars=([title,note,list,total,show])=>`<div class="chapter-words"><p><b>${title}</b>（${note}）${few(total)}</p><ul>${list.map(w=>`<li><span>${show(w.word)} ${amount(w)}</span><span class="scale" aria-hidden="true"><i style="width:${w.share}%"></i></span>${(g=>g?`<small class="gloss">${esc(g)}</small>`:'')(glossOf(w.word,explained))}</li>`).join('')}</ul></div>`;

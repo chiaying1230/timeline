@@ -6,6 +6,7 @@ import json
 import re
 import shutil
 from collections import Counter
+from html import escape
 
 from check_sheet import report
 
@@ -25,15 +26,17 @@ def seed_apps_script(here, snapshot):
 
 def starter(news_count):
     """Load the sheet, then start the page. Unexpected content falls back to the snapshot."""
-    return """SheetData.load(SITE_CONFIG, SHEET_SNAPSHOT, %s).then(data => {
-  try { boot(data); document.documentElement.classList.remove('sheet-loading'); }
+    return """Waiting.begin(() => boot(SheetData.last(SITE_CONFIG, SHEET_SNAPSHOT, %s), true));
+SheetData.load(SITE_CONFIG, SHEET_SNAPSHOT, %s).then(async data => {
+  const y = await Waiting.end();
+  try { boot(data); if (y) scrollTo(0, y); document.documentElement.classList.remove('sheet-loading'); }
   catch (error) {
     // Unexpected sheet content must never leave visitors with a blank page.
     if (data.origin !== 'snapshot' && SheetData.distrust()) location.reload();
     else { document.documentElement.classList.remove('sheet-loading'); throw error; }
   }
 });
-""" % news_count
+""" % (news_count, news_count)
 
 
 def with_fonts(css, here, out):
@@ -53,6 +56,21 @@ def site_header(read, page):
     """The same menu on both pages; only the current page differs."""
     here = ' aria-current="page"'
     return read("shared/header.html").replace("{home}", here if page == "home" else "").replace("{more}", here if page == "more" else "")
+
+
+def wrap(header, body, foot=""):
+    """Everything that depends on the events sits in #page, so it can be drawn once as boxes and then replaced."""
+    return header + '<p class="sr-only" id="waiting" role="status"></p>\n<div id="page">\n' + body + "\n</div>\n" + foot
+
+
+def footer(config):
+    """One line under the timeline. The second link appears once "contact" in site-config.json is filled in."""
+    contact = config.get("contact", "").strip()
+    href = "mailto:" + contact if re.fullmatch(r"[^@\s:/?]+@[^@\s:/?]+", contact) else contact if re.match(r"https://\S+$", contact) else ""
+    if not href:
+        print("  ⚠ 頁尾的「發現錯誤請告訴我們」還沒有顯示：site-config.json 的 contact " + ("要填電子郵件或 https:// 開頭的網址。" if contact else "是空的。"))
+    second = f'<a href="{escape(href)}">發現錯誤請告訴我們</a>' if href else ""
+    return f'<footer class="foot"><a href="more.html#about">資料來源和製作方式</a>{second}</footer>\n'
 
 
 def write_css(out, read, here):
@@ -82,7 +100,7 @@ def build_easy(out, read, encode, config, snapshot, news, css):
         + read("shared/menu.js")
         + read("shared/old-words.js")
         + read("src-easy/05-model.js")
-        + "function boot(SHEET){\n" + read("src-easy/20-app.js") + "\n}\n"
+        + read("shared/waiting.js") + "function boot(SHEET, preview){\n" + read("src-easy/20-app.js") + "\n}\n"
         + starter(str(len(news)))
     )
     assert "</script" not in scripts.lower()
@@ -93,8 +111,8 @@ def build_easy(out, read, encode, config, snapshot, news, css):
 <title>智能障礙歷史年表</title>
 <link rel="icon" href="icon.svg">
 """ + css + '\n</head><body class="easy at-home">\n'
-    html += "<noscript><style>html.sheet-loading body::after{content:none}</style><p>請開啟 JavaScript 才能看年表。</p></noscript>\n"
-    html += site_header(read, "home") + read("src-easy/body.html") + "\n<script>\n" + scripts + "\n</script></body></html>\n"
+    html += "<noscript><p>請開啟 JavaScript 才能看年表。</p></noscript>\n"
+    html += wrap(site_header(read, "home"), read("src-easy/body.html"), footer(config)) + "\n<script>\n" + scripts + "\n</script></body></html>\n"
     (out / "index.html").write_text(html, encoding="utf-8", newline="\n")
 
 
@@ -118,7 +136,8 @@ def build_reader(out):
         + "\nconst SITE_CONFIG = " + encode(config) + ";\nconst SHEET_SNAPSHOT = " + encode(snapshot) + ";\n"
         + read("shared/menu.js")
         + read("shared/old-words.js")
-        + "function boot(SHEET){\n"
+        + read("shared/waiting.js")
+        + "function boot(SHEET, preview){\n"
         + read("events-base.js")
         + "\n"
         + read("src-reader/05-model.js")
@@ -134,8 +153,8 @@ def build_reader(out):
 <title>更多資料｜智能障礙歷史年表</title>
 <link rel="icon" href="icon.svg">
 """ + css + '\n</head><body class="detail">\n'
-    html += '<noscript><style>html.sheet-loading body::after{content:none}</style><p>請開啟 JavaScript 以使用篩選與年表。原始資料與整理方式也可在本網站的 README 閱讀。</p></noscript>\n'
-    html += site_header(read, "more") + read("src-reader/body.html") + "\n<script>\n" + scripts + "\n</script></body></html>\n"
+    html += '<noscript><p>請開啟 JavaScript 以使用篩選與年表。原始資料與整理方式也可在本網站的 README 閱讀。</p></noscript>\n'
+    html += wrap(site_header(read, "more"), read("src-reader/body.html")) + "\n<script>\n" + scripts + "\n</script></body></html>\n"
     (out / "more.html").write_text(html, encoding="utf-8", newline="\n")
     build_easy(out, read, encode, config, snapshot, raw["news"], css)
     icon = here.parent / 'icon.svg'

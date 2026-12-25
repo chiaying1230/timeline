@@ -198,15 +198,21 @@ const SheetData = (() => {
       return {events, media, decades};
     } finally { clearTimeout(timer); }
   }
+  function cachedRows(config) {
+    try { const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); return c && c.sheetId === config.sheetId && c.rows ? c : null; } catch { return null; }
+  }
+  // What this browser showed last time, or the snapshot: used to size the boxes while the sheet loads.
+  function last(config, snapshot, newsCount) {
+    const cached = config && cachedRows(config), data = cached && build(cached.rows, newsCount, 'cache');
+    return data && data.events.length ? data : build(snapshot, newsCount, 'snapshot');
+  }
   // Live sheet -> last copy saved in this browser -> snapshot built into the page.
   async function load(config, snapshot, newsCount) {
     const fallback = () => build(snapshot, newsCount, 'snapshot');
     let skip = false;
     try { skip = sessionStorage.getItem(SKIP_KEY) === '1'; } catch {}
     if (!config || !config.sheetId || skip) return fallback();
-    let cached = null;
-    try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch {}
-    if (!cached || cached.sheetId !== config.sheetId || !cached.rows) cached = null;
+    const cached = cachedRows(config);
     try {
       const rows = await fetchRows(config, cached ? 3000 : 5000);
       rows.decades = rows.decades || cached?.rows.decades || snapshot.decades;
@@ -223,5 +229,5 @@ const SheetData = (() => {
   function distrust() {
     try { localStorage.removeItem(CACHE_KEY); if (sessionStorage.getItem(SKIP_KEY) === '1') return false; sessionStorage.setItem(SKIP_KEY, '1'); return true; } catch { return false; }
   }
-  return {TRACK_NAMES, PRECISIONS, KINDS, SPEAKERS, parseCSV, toObjects, parseDateText, toEvents, toMedia, parseTranscript, resolveLink, build, csvUrl, load, distrust};
+  return {TRACK_NAMES, PRECISIONS, KINDS, SPEAKERS, parseCSV, toObjects, parseDateText, toEvents, toMedia, parseTranscript, resolveLink, build, csvUrl, last, load, distrust};
 })();

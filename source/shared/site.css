@@ -8,7 +8,7 @@ color-scheme:light;
 --card:#ffffff;      /* 年表的列、卡片、按鈕 */
 --text:#2a2522;      /* 對 --bg 13.46，對 --surface 11.99，對 --card 15.15，對 --highlight 10.66 */
 --text-sub:#5c5249;  /* 對 --bg 6.76，對 --surface 6.03，對 --card 7.61，對 --highlight 5.36 */
---primary:#0047ab;   /* 對 --bg 7.49，對 --surface 6.68，對 --card 8.44，對 --highlight 5.93；白字在上面 8.44 */
+--primary:#2b4a73;   /* 對 --bg 8.01，對 --surface 7.13，對 --card 9.01，對 --highlight 6.34；實心按鈕的白字在上面 9.01 */
 --highlight:#ffd500; /* 只當底色：對 --bg 只有 1.26，一定要有黑框或黑線 */
 --line:#857a6e;      /* 框線：對 --bg 3.73，對 --surface 3.32，對 --card 4.20。對 --highlight 只有 2.95，黃色上面的框線改用 --text */
 /* 字級（1rem = 16px，會跟著瀏覽器的字級設定變大） */
@@ -25,8 +25,8 @@ color-scheme:light;
 @font-face{font-family:"Year";src:url(fonts/archivo-digits.woff2) format("woff2");font-weight:800;font-display:swap;unicode-range:U+30-39}
 @font-face{font-family:"Title TC";src:url(fonts/noto-title.woff2) format("woff2");font-weight:900;font-display:swap}
 
-/* 只含當年用詞用到的字（source/make_serif.py 產生）；沒有的字用後備字體 */
-@font-face{font-family:"Noto Serif TC";src:url(fonts/noto-serif-words.woff2) format("woff2");font-weight:400;font-display:swap}
+/* 字重 600：筆畫的深淺和旁邊的黑體一致。只含當年用詞用到的字（source/make_serif.py 產生）；沒有的字用後備字體 */
+@font-face{font-family:"Noto Serif TC";src:url(fonts/noto-serif-words.woff2) format("woff2");font-weight:600;font-display:swap}
 
 /* ============ 基礎 ============ */
 *,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
@@ -38,12 +38,19 @@ a{color:var(--primary);text-underline-offset:.25em}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}button:disabled{cursor:default}
 /* 當年的話：明體，而且一定有引號 */
-.old{font-family:var(--font-archive);font-weight:400;font-size:max(1em,var(--fs-18));line-height:var(--lh)}
+.old{font-family:var(--font-archive);font-weight:600;font-size:max(1em,var(--fs-18));line-height:var(--lh)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .skip{position:absolute;left:-9999px}.skip:focus{left:var(--s-8);top:var(--s-8);z-index:30;padding:var(--s-12) var(--s-16)}
-html.sheet-loading :is(main,.strip){visibility:hidden}
-html.sheet-loading body::after{content:"年表正在打開，請等一下";position:fixed;inset:40% var(--s-16) auto;text-align:center;font-size:var(--fs-24)}
-html.sheet-loading body.detail::after{content:"資料正在打開，請等一下"}
+/* 載入中（shared/waiting.js）：等超過一下子，才出現和內容一樣大小的佔位框。框不會動；大標題和用詞提醒是固定的字，直接顯示 */
+html.sheet-loading :is(#page,.strip,.foot){visibility:hidden}
+html.sheet-slow :is(#page,.strip){visibility:visible}
+html.sheet-slow :is(#page,.strip a) *{border-color:transparent!important;background:none!important;color:transparent!important;forced-color-adjust:none}
+html.sheet-slow #page *::before,html.sheet-slow #page *::after,html.sheet-slow #page :is(img,svg,iframe,audio,video){visibility:hidden}
+html.sheet-slow :is(#page :is(h1,h2,h3,p,.btn,button,.tools a,.when,.what,.chapter-link,.chapter-words li>span,.event-details,.choices label),.strip span){background:var(--surface)!important;border-radius:var(--radius)}
+html.sheet-slow .moves{background:var(--bg)!important}
+html.sheet-slow #page#page :is(#home,.page-head)>h1{background:none!important;color:var(--text)!important}
+html.sheet-slow #strip#strip span{background-clip:content-box!important;padding-block:12px 4px}
+html.sheet-slow #page#page :is(#home>.note,.page-head+.note){background:none!important;color:var(--text-sub)!important}
 
 /* 按鈕：框線＝一般，實心＝最重要的一個，文字＝次要 */
 .btn,.detail button,.detail .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-8);min-height:var(--touch);min-width:44px;padding:var(--s-8) var(--s-24);border:3px solid var(--primary);border-radius:var(--radius);background:var(--card);color:var(--primary);font-size:var(--fs-18);font-weight:700;line-height:1.3;text-align:center;text-decoration:none}
@@ -135,6 +142,10 @@ html.sheet-loading body.detail::after{content:"資料正在打開，請等一下
 .moves{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--s-16);margin-top:var(--s-32);padding:var(--s-16) 0;position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--text)}
 .moves .btn{min-height:3.5rem;padding-inline:var(--s-8)}/* 第一件沒有上一個、最後一件沒有下一個：看不見、按不到，但是位置留著 */
 .moves .off{visibility:hidden}#prev{grid-column:1}#back{grid-column:2}#next{grid-column:3;flex-direction:row-reverse}
+
+/* 最底部的一行；內容很短時也貼著畫面底部 */
+.easy{display:flex;flex-direction:column;min-height:100vh}.foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:0 var(--s-24);padding:var(--s-8) var(--edge);border-top:1px solid var(--line);font-size:var(--fs-16)}
+.foot a{display:inline-flex;align-items:center;min-height:var(--touch)}
 
 /* ============ 更多資料 ============ */
 .detail main{padding:var(--s-32) var(--edge) var(--s-64)}
@@ -273,4 +284,4 @@ html.large-text{font-size:125%}
 .row button[aria-expanded=true]::before,#home li.last a::after{background:HighlightText}
 #bar i,.scale i{forced-color-adjust:none;background:CanvasText}
 }
-@media print{.site-header,.strip,.moves,.say,.tools,.reader-actions,.reading-position,.event-actions,dialog{display:none!important}#home .side{position:static}}
+@media print{.site-header,.strip,.foot,.moves,.say,.tools,.reader-actions,.reading-position,.event-actions,dialog{display:none!important}#home .side{position:static}}
