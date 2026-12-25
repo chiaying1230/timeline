@@ -4,7 +4,7 @@
 <meta name="description" content="智能障礙者在臺灣的歷史。照年份看，一次看一件事，也可以聽。">
 <title>智能障礙歷史年表</title>
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="site.css?v=2f8f08b9">
+<link rel="stylesheet" href="site.css?v=9da83111">
 </head><body class="easy at-home">
 <noscript><style>html.sheet-loading body::after{content:none}</style><p>請開啟 JavaScript 才能看年表。</p></noscript>
 <a class="skip" href="#content">跳到主要內容</a>
@@ -471,7 +471,7 @@ function showEvent(k) {
   stopReading(); current = last = k;
   const e = E[k], has = M.attachments(e, MEDIA);
   $('home').hidden = true; $('one').hidden = false; document.body.classList.remove('at-home');
-  $('count').textContent = `第 ${k + 1} 件，共 ${E.length} 件` + (k === 0 ? '（第一件）' : k === E.length - 1 ? '（最後一件）' : '');
+  $('count').textContent = `第 ${k + 1} 件，共 ${E.length} 件`;
   $('year').replaceChildren(...years(M.when(e))); $('title').textContent = M.title(e);
   $('text').replaceChildren(...M.lines(e).map(s => make('p', {className: 't', textContent: s})));
   $('source').textContent = e.source && e.source !== '未註明' ? '資料來源：' + e.source : '';

@@ -15,6 +15,8 @@ color-scheme:light;
 /* 間距 */
 --s-4:4px;--s-8:8px;--s-12:12px;--s-16:16px;--s-24:24px;--s-32:32px;--s-48:48px;--s-64:64px;
 --touch:3rem;--radius:4px;--page:1200px;--gutter:clamp(16px,4vw,64px);
+/* 每一區都用這個左右留白：內容最寬 --page，左邊對齊同一條線 */
+--edge:max(var(--gutter),calc((100% - var(--page)) / 2));
 --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Noto Sans CJK TC",sans-serif;
 --font-title:"Title TC",var(--font);--font-year:"Year",var(--font)}
 @font-face{font-family:"Year";src:url(fonts/archivo-digits.woff2) format("woff2");font-weight:800;font-display:swap;unicode-range:U+30-39}
@@ -33,6 +35,7 @@ button{cursor:pointer}button:disabled{cursor:default}
 .skip{position:absolute;left:-9999px}.skip:focus{left:var(--s-8);top:var(--s-8);z-index:30;padding:var(--s-12) var(--s-16)}
 html.sheet-loading :is(main,.strip){visibility:hidden}
 html.sheet-loading body::after{content:"年表正在打開，請等一下";position:fixed;inset:40% var(--s-16) auto;text-align:center;font-size:var(--fs-24)}
+html.sheet-loading body.detail::after{content:"資料正在打開，請等一下"}
 
 /* 按鈕：框線＝一般，實心＝最重要的一個，文字＝次要 */
 .btn,.detail button,.detail .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-8);min-height:var(--touch);min-width:44px;padding:var(--s-8) var(--s-24);border:3px solid var(--primary);border-radius:var(--radius);background:var(--bg);color:var(--primary);font-size:var(--fs-18);font-weight:700;line-height:1.3;text-align:center;text-decoration:none}
@@ -51,16 +54,16 @@ html.sheet-loading body::after{content:"年表正在打開，請等一下";posit
 #speakers button[aria-expanded=true]::before{transform:rotate(180deg)}
 
 /* ============ 頂部選單（兩頁共用） ============ */
-.sample{background:var(--surface);font-size:var(--fs-16);padding:var(--s-8) var(--gutter)}
-.menu{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s-16);padding:var(--s-4) var(--gutter)}
+.sample{background:var(--surface);font-size:var(--fs-16);padding:var(--s-8) var(--edge)}
+.menu{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s-16);padding:var(--s-4) var(--edge)}
 .brand{display:inline-flex;align-items:center;min-height:var(--touch);font:900 var(--fs-18)/1.3 var(--font-title);color:var(--text);text-decoration:none}
 .at-home .brand{display:none}
-.menu nav{display:flex;margin-left:auto}
+.menu nav{display:flex;margin:0 calc(-1 * var(--s-12)) 0 auto}/* 右邊的字也對齊 */
 .menu nav a{display:inline-flex;align-items:center;min-height:var(--touch);min-width:44px;padding:var(--s-4) var(--s-12) 0;border-bottom:4px solid transparent}
 .menu nav a[aria-current]{color:var(--text);font-weight:700;text-decoration:none;border-color:var(--text)}
-.strip{position:sticky;top:0;z-index:10;background:var(--bg);border-block:2px solid var(--text)}
-.strip nav{position:relative;display:flex;overflow-x:auto;padding:0 max(0px,calc(var(--gutter) - 16px));scrollbar-width:none}.strip nav::-webkit-scrollbar{display:none}
-.strip a{flex:1 0 auto;display:flex;align-items:center;justify-content:center;min-width:44px;min-height:3.5rem;padding:var(--s-8) 2px 0;border-bottom:8px solid transparent;font:800 var(--fs-24)/1 var(--font-year);text-decoration:none}
+.strip{--strip-pad:16px;position:sticky;top:0;z-index:10;background:var(--bg);border-block:2px solid var(--text)}
+.strip nav{position:relative;display:flex;justify-content:space-between;overflow-x:auto;padding:0 calc(var(--edge) - var(--strip-pad));scrollbar-width:none}.strip nav::-webkit-scrollbar{display:none}
+.strip a{flex:none;display:flex;align-items:center;justify-content:center;min-width:44px;min-height:3.5rem;padding:var(--s-8) var(--strip-pad) 0;border-bottom:8px solid transparent;font:800 var(--fs-24)/1 var(--font-year);text-decoration:none}
 .strip a[aria-current]{background:var(--highlight);color:var(--text);border-color:var(--text)}
 /* 右邊（或左邊）還有年代時，邊緣變淡並出現箭頭 */
 .strip::before,.strip::after{position:absolute;z-index:1;top:0;bottom:0;width:3rem;display:none;align-items:center;font:700 var(--fs-32)/1 var(--font);pointer-events:none}
@@ -69,7 +72,7 @@ html.sheet-loading body::after{content:"年表正在打開，請等一下";posit
 .strip.more-left::before,.strip.more-right::after{display:flex}
 
 /* ============ 首頁：年表 ============ */
-#home{max-width:calc(var(--page) + 2 * var(--gutter));margin:0 auto;padding:var(--s-48) var(--gutter) var(--s-64)}
+#home{padding:var(--s-48) var(--edge) var(--s-64)}
 #home h1{font-family:var(--font-title);font-weight:900;letter-spacing:.02em}
 #home section{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--s-32);margin-top:var(--s-64)}
 #home .side{position:sticky;top:6rem;align-self:start}#home .intro{margin-top:var(--s-12);max-width:20em}#home .say{margin-top:var(--s-16)}
@@ -97,7 +100,7 @@ html.sheet-loading body::after{content:"年表正在打開，請等一下";posit
 .easy .to-more{margin-top:var(--s-64)}.easy .to-more a{display:inline-block;padding:var(--s-12) 0}
 
 /* ============ 首頁：一件事 ============ */
-#one{max-width:calc(720px + 2 * var(--gutter));margin:0 auto;padding:var(--s-24) var(--gutter) var(--s-48)}
+#one{padding:var(--s-24) var(--edge) var(--s-48)}#one>*{max-width:720px}
 .progress{display:flex;align-items:center;gap:var(--s-16)}.progress .count{flex:none}
 #bar{flex:1;height:6px;border:1px solid var(--line);background:var(--surface)}#bar i{display:block;height:100%;background:var(--text)}
 .part{margin-top:var(--s-24)}.part h2{font-size:var(--fs-18);line-height:var(--lh)}
@@ -119,10 +122,10 @@ html.sheet-loading body::after{content:"年表正在打開，請等一下";posit
 .moves .off{visibility:hidden}#prev{grid-column:1}#back{grid-column:2}#next{grid-column:3;flex-direction:row-reverse}
 
 /* ============ 更多資料 ============ */
-.detail main{max-width:calc(var(--page) + 2 * var(--gutter));margin:0 auto;padding:var(--s-32) var(--gutter) var(--s-64)}
+.detail main{padding:var(--s-32) var(--edge) var(--s-64)}
 .page-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-8) var(--s-32);margin-bottom:var(--s-32)}
 .page-head h1{font-size:var(--fs-48);font-weight:900}
-.tools{display:flex;flex-wrap:wrap;gap:0 var(--s-16)}.tools a{display:inline-flex;align-items:center;min-height:var(--touch);padding-inline:var(--s-8)}.tools a[aria-current]{color:var(--text);font-weight:700}
+.tools{display:flex;flex-wrap:wrap;gap:0 var(--s-16);margin-right:calc(-1 * var(--s-8))}.tools a{display:inline-flex;align-items:center;min-height:var(--touch);padding-inline:var(--s-8)}.tools a[aria-current]{color:var(--text);font-weight:700}
 .help,.section-index,.draft-label,.event-date,.clip-meta,.media-caption,.transcript-time,.chapter-text small,#appliedSummary,.reading-position p,.directory-meta{color:var(--text-sub);font-size:var(--fs-16)}
 .detail :is(.selection-intro,.library-heading)>h2{font-size:var(--fs-32)}
 .selection-intro>p{max-width:36em;margin-top:var(--s-8)}
@@ -134,8 +137,8 @@ html.sheet-loading body::after{content:"年表正在打開，請等一下";posit
 .chapter-years{display:block;font:800 var(--fs-24)/1.4 var(--font-year);color:var(--primary);text-decoration:underline;text-underline-offset:.25em}
 .chapter-text>span,.chapter-text small{display:block;margin-top:var(--s-4)}
 .chapter-groups{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s-16) var(--s-32);margin-top:var(--s-16)}
-/* 長條在文字右邊，隔 8px，每一條都從同一個位置開始，外框就是 0–100% */
-.chapter-words ul{display:grid;grid-template-columns:fit-content(66%) minmax(0,1fr);gap:var(--s-8);margin:var(--s-8) 0 0;padding:0;list-style:none}.chapter-words li{display:contents}
+/* 長條在文字右邊，隔 8px。文字欄固定寬，所以每個年代的長條都從同一個位置開始；外框就是 0–100% */
+.chapter-words ul{display:grid;grid-template-columns:min(19.5rem,62%) minmax(0,1fr);gap:var(--s-8);margin:var(--s-8) 0 0;padding:0;list-style:none}.chapter-words li{display:contents}
 .scale{align-self:center;height:14px;border:1px solid var(--line);background:var(--surface)}.scale i{display:block;height:100%;background:var(--text-sub)}.chapter-words .gloss{grid-column:1/-1}
 .amount{white-space:nowrap}
 .few{display:inline-block;margin-right:var(--s-8);padding:0 var(--s-8);border:1px solid var(--line);font-size:var(--fs-16)}
@@ -224,8 +227,8 @@ html.large-text{font-size:125%}
 @media(max-width:62.5em){:root{--fs-decade:5.5rem;--fs-year:5.5rem}#list li.key img{width:120px}#list li.key a:has(img:not([hidden])){padding-left:136px}.chapter-groups{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:43.75em){
 :root{--fs-48:2rem;--fs-32:1.75rem;--fs-decade:min(5rem,28vw);--fs-year:min(4.5rem,28vw);--s-48:32px;--s-64:48px}
-.menu{padding-inline:var(--s-8)}.brand{padding-left:var(--s-8)}.menu nav a{padding-inline:var(--s-8)}
-.strip nav{padding:0 4px}.strip a{font-size:1.25rem;padding-inline:var(--s-12)}
+.menu nav{margin-right:calc(-1 * var(--s-8))}.menu nav a{padding-inline:var(--s-8)}
+.strip{--strip-pad:12px}.strip a{font-size:1.25rem}.tools{margin-left:calc(-1 * var(--s-8))}
 #home section{grid-template-columns:minmax(0,1fr);gap:var(--s-16)}
 #home .side{position:static;display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-8)}#home .say{margin:0}
 #home h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s-8)}#home ol{margin-left:8px}
@@ -241,7 +244,7 @@ html.large-text{font-size:125%}
 .list-view .timeline>li{padding-left:var(--s-24)}.list-view .event-details>summary::before{left:-40px}.event-details>summary{padding-right:40px}
 .reader-actions{position:static}.reader-heading{position:relative}.quick-filter-fields{left:0;right:auto;width:100%}
 }
-@media(max-width:22.5em){.strip a{font-size:var(--fs-18)}.menu nav{margin-left:0}.moves .icon::before{display:none}}
+@media(max-width:22.5em){.strip a{font-size:var(--fs-18)}.menu nav{margin-left:calc(-1 * var(--s-8))}.moves .icon::before{display:none}}
 /* 使用者把字放很大：按鈕一排一個，不擋住內文 */
 @media(max-width:19em){#home h1{font-size:min(2rem,12vw)}.moves{position:static;grid-template-columns:minmax(0,1fr)}.moves .btn{grid-column:1}#list li img{display:none!important}#list li.key a:has(img:not([hidden])){padding-left:var(--s-8)}.progress{flex-wrap:wrap}#bar{flex-basis:100%}}
 @media(max-height:35em){.strip,.moves,#home .side{position:static}html{scroll-padding:16px 0}}

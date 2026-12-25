@@ -135,7 +135,7 @@ function showEvent(k) {
   stopReading(); current = last = k;
   const e = E[k], has = M.attachments(e, MEDIA);
   $('home').hidden = true; $('one').hidden = false; document.body.classList.remove('at-home');
-  $('count').textContent = `第 ${k + 1} 件，共 ${E.length} 件` + (k === 0 ? '（第一件）' : k === E.length - 1 ? '（最後一件）' : '');
+  $('count').textContent = `第 ${k + 1} 件，共 ${E.length} 件`;
   $('year').replaceChildren(...years(M.when(e))); $('title').textContent = M.title(e);
   $('text').replaceChildren(...M.lines(e).map(s => make('p', {className: 't', textContent: s})));
   $('source').textContent = e.source && e.source !== '未註明' ? '資料來源：' + e.source : '';
