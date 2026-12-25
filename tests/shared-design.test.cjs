@@ -1,0 +1,25 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const css=read('source/shared/site.css'),pages={home:read('index.html'),more:read('more.html')};
+const color=name=>css.match(new RegExp('--'+name+':(#[0-9a-f]{6})'))[1];
+const lum=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0);
+const ratio=(a,b)=>{const [hi,lo]=[lum(color(a)),lum(color(b))].sort((x,y)=>y-x);return (hi+.05)/(lo+.05);};
+test('text colours reach 4.5:1 and lines reach 3:1 on every surface',()=>{
+  for(const bg of ['bg','surface','highlight']){
+    for(const t of ['text','text-sub','primary'])assert.ok(ratio(t,bg)>=4.5,`${t} on ${bg}: ${ratio(t,bg).toFixed(2)}`);
+    assert.ok(ratio('line',bg)>=3);
+  }
+});
+test('colours are written once, as variables',()=>{
+  assert.deepEqual(css.slice(css.indexOf('基礎 ====')).match(/#[0-9a-f]{3,8}\b(?=[;} ])/gi)||[],[]);
+});
+test('both pages use the same stylesheet and the same menu',()=>{
+  const link=html=>html.match(/site\.css\?v=[0-9a-f]{8}/)[0];
+  const menu=html=>html.match(/<header class="site-header">[\s\S]*?<\/header>\n<div class="strip"[\s\S]*?<\/div>/)[0].replace(/ aria-current="page"/g,'');
+  assert.equal(link(pages.home),link(pages.more));assert.equal(menu(pages.home),menu(pages.more));
+  for(const html of Object.values(pages)){assert.ok(html.includes('<html lang="zh-Hant-TW"'));assert.equal(html.match(/<nav aria-label="網站">[\s\S]*?<\/nav>/)[0].match(/aria-current="page"/g).length,1);}
+});
+test('moving between events uses links',()=>{
+  for(const id of ['prev','back','next'])assert.match(pages.home,new RegExp(`<a [^>]*id="${id}"`));
+  for(const id of ['readAll','navNews','backToTimeline'])assert.match(pages.more,new RegExp(`<a [^>]*id="${id}"`));
+});

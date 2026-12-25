@@ -3,9 +3,9 @@
   const D=ReaderData, el=id=>document.getElementById(id), all=(s,r=document)=>Array.from(r.querySelectorAll(s));
   const prefs=(()=>{try{return JSON.parse(localStorage.getItem('history-timeline.preferences.v1')||'{}');}catch{return {};}})();
   const state={applied:D.defaults(),draft:D.defaults(),hasRead:false,mode:'select',open:new Set(),anchor:null,scroll:0,pageScroll:0,query:'',limit:40,easy:prefs.easy!==false,large:!!prefs.large};
-  let lastList=[], scrollFrame=0, saveTimer=0, restoring=false, followedDecade=null;
-  // Phones read downwards by default; the side-scrolling layout stays available in the settings.
-  const defaultView=()=>window.matchMedia('(max-width: 700px)').matches?'list':'timeline';
+  let lastList=[], scrollFrame=0, saveTimer=0, restoring=false;
+  // Everyone reads downwards by default; the side-scrolling layout stays available in the settings.
+  const defaultView=()=>'list';
   state.view='timeline';state.newsAll=false;
   const progressKey='history-timeline.progress.v1';
   if('scrollRestoration' in history)history.scrollRestoration='manual';
@@ -22,7 +22,7 @@
     const items = all('#timeline>li');
     if(state.view === 'list'){
       // Read from just below the decade strip, which stays at the top of the window in this view.
-      const line = Math.max(0, el('decadeNav').getBoundingClientRect().bottom) + 48;
+      const line = Math.max(0, el('strip').getBoundingClientRect().bottom) + 48;
       if(el('timeline').getBoundingClientRect().top > line) return;
       const first = items.find(item => item.getBoundingClientRect().bottom > line);
       if(first) state.anchor = first.dataset.event;
@@ -38,7 +38,7 @@
   function mode(next,{history=true,focus=true,capture=true}={}) {
     if(capture)capturePosition();pauseAudio();state.mode=next;document.body.dataset.mode=next;
     Object.entries(modes).forEach(([key,id])=>el(id).hidden=key!==next);
-    el('navNews').setAttribute('aria-current',next==='news'?'page':'false');
+    if(next==='news')el('navNews').setAttribute('aria-current','true');else el('navNews').removeAttribute('aria-current');if(next!=='read')SiteMenu.mark(null);
     if(history){const hash=next==='read'?'#read':next==='news'?'#clippings':'#filters';if(location.hash.split('?')[0]!==hash)window.history.pushState({reader:true},'',hash);writeLocation();}
     if(next==='read'){
       requestAnimationFrame(()=>{el('timelineViewport').scrollLeft=state.scroll;window.scrollTo(0,state.pageScroll);syncNav();});
@@ -47,7 +47,7 @@
     else {window.scrollTo(0,0);if(focus)el('newsTitle').focus({preventScroll:true});}
   }
   function addChoice(container,id,label,key,kind,scope='filter'){
-    const item=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.id=id;input.value=String(key);input.dataset[scope]=kind;item.append(input,document.createTextNode(label));if(kind==='types')item.style.setProperty('--category','var(--'+key+')');container.append(item);
+    const item=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.id=id;input.value=String(key);input.dataset[scope]=kind;item.append(input,document.createTextNode(label));container.append(item);
   }
   D.decades.forEach(d=>addChoice(el('decadeOptions'),'decade-'+d,d+' 年代',d,'decades'));
   D.types.forEach(t=>addChoice(el('typeOptions'),'type-'+t,TRACKS[t].name,t,'types'));
@@ -81,7 +81,7 @@
     mode('read',{focus,capture:false});if(first||changed)requestAnimationFrame(()=>jump(targetId,{smooth:false}));say('');
   }
   el('filterForm').addEventListener('submit',e=>{e.preventDefault();if(state.draft.types.length)commit(state.draft);});
-  el('readAll').addEventListener('click',()=>commit(D.defaults()));el('cancelFilters').addEventListener('click',()=>{state.draft=D.clone(state.applied);mode('read');});
+  SiteMenu.onLink(el('readAll'),()=>commit(D.defaults()));el('cancelFilters').addEventListener('click',()=>{state.draft=D.clone(state.applied);mode('read');});
   const KIND_LABEL={photo:'照片',clip:'剪報',audio:'錄音',video:'影片',text:'文字'};
   function mediaFor(event){return SHEET.media.filter(m=>m.events.includes(event.id));}
   const findMedia=id=>SHEET.media.find(m=>m.id===id);
@@ -133,12 +133,11 @@
   const chapterHtml=c=>`<strong>${c.years}</strong> ${esc(c.intro)}<span class="chapter-press">${[['報紙常用的稱呼',c.words],['報紙常見的看法',c.views]].filter(x=>x[1].length).map(([k,l])=>`<span><b>${k}</b>${l.slice(0,2).map(w=>esc(w.word)+' '+w.share+'%').join('、')}</span>`).join('')}</span>`;
   function renderTimeline(list){
     pauseAudio(el('timeline'));let decade=null,chapter=null;
-    el('timeline').innerHTML=list.map(e=>{const name=decade!==e.dec?e.dec+' 年代':'';decade=e.dec;const c=D.chapterOf(e),head=chapter!==c?`<div class="chapter-head">${chapterHtml(c)}</div>`:'';chapter=c;return `<li data-event="${esc(e.id)}" style="--category:var(--${e.track})">${head}<div class="decade-label">${name}</div>${eventHtml(e)}</li>`;}).join('');
+    el('timeline').innerHTML=list.map(e=>{const name=decade!==e.dec?e.dec+' 年代':'';decade=e.dec;const c=D.chapterOf(e),head=chapter!==c?`<div class="chapter-head">${chapterHtml(c)}</div>`:'';chapter=c;return `<li data-event="${esc(e.id)}">${head}<div class="decade-label">${name}</div>${eventHtml(e)}</li>`;}).join('');
     el('timelineViewport').hidden=!list.length;el('readerEmpty').hidden=!!list.length;
     const label=D.summary(state.applied);el('appliedSummary').textContent=label;
     el('positionLabel').parentElement.hidden=!list.length;
-    el('decadeNav').hidden=!list.length;
-    renderDecades();bindAudio();applyPrefs();syncNav();syncQuickFilters();
+    bindAudio();applyPrefs();syncNav();syncQuickFilters();
   }
   function bindAudio(root=el('timeline')){all('audio,video',root).forEach(audio=>{
     audio.addEventListener('play',()=>all('audio,video').forEach(other=>{if(other!==audio)other.pause();}));
@@ -168,53 +167,9 @@
     viewport.scrollBy({left:direction * perPage * step, behavior:calm()?'instant':'smooth'});
   }
   el('earlier').addEventListener('click',()=>move(-1));el('later').addEventListener('click',()=>move(1));
-  let wheelDelta = 0, wheelLockedUntil = 0, wheelDirection = 0;
-  function visibleEventIsOpen(){
-    const viewport = el('timelineViewport');
-    const left = viewport.getBoundingClientRect().left + viewport.clientLeft;
-    const right = left + viewport.clientWidth;
-    return all('.event-details[open]',viewport).some(detail=>{
-      const bounds = detail.getBoundingClientRect();
-      return bounds.left < right - 1 && bounds.right > left + 1;
-    });
-  }
-  el('timelineViewport').addEventListener('wheel', event => {
-    const viewport = el('timelineViewport');
-    // Opening any visible event expresses reading intent across the entire row.
-    if(visibleEventIsOpen()){
-      wheelDelta = 0;
-      wheelLockedUntil = 0;
-      wheelDirection = 0;
-      return;
-    }
-    const nativeScroll = event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
-      Math.abs(event.deltaX) >= Math.abs(event.deltaY);
-    // Keep document reading, media controls and browser zoom on their native paths.
-    if(state.view !== 'timeline' || nativeScroll || !event.cancelable ||
-      event.target.closest('.event-body')) return;
-    const direction = Math.sign(event.deltaY);
-    const atEdge = direction < 0 ? viewport.scrollLeft <= 2 :
-      viewport.scrollLeft >= viewport.scrollWidth - viewport.clientWidth - 2;
-    if(atEdge) return;
-    event.preventDefault();
-    const now = performance.now();
-    if(now < wheelLockedUntil && wheelDirection === direction){
-      wheelLockedUntil = now + 240;
-      return;
-    }
-    if(Math.sign(wheelDelta) !== direction) wheelDelta = 0;
-    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientHeight : 1;
-    wheelDelta += event.deltaY * unit;
-    if(Math.abs(wheelDelta) < 24) return;
-    wheelLockedUntil = now + 240;
-    wheelDirection = direction;
-    wheelDelta = 0;
-    move(direction);
-  }, {passive:false});
   el('timelineViewport').addEventListener('scroll',()=>{cancelAnimationFrame(scrollFrame);scrollFrame=requestAnimationFrame(()=>{capturePosition();syncNav();queueSave();});},{passive:true});
   el('timelineViewport').addEventListener('keydown',e=>{if(e.target!==el('timelineViewport'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1);}});
   new ResizeObserver(syncNav).observe(el('timelineViewport'));
-  new ResizeObserver(()=>syncPosition({forceFollow:true})).observe(el('decadeNav'));
   const preferences = el('preferencesDialog');
   el('openPreferences').addEventListener('click', () => {
     el('easyToggle').checked = state.easy;
@@ -249,8 +204,8 @@
     el('newsRows').innerHTML=A.slice(0,state.limit).map(n=>`<li><details><summary><span class="clip-meta">${esc(n.d)}　${esc(n.o)}</span><h3 class="clip-title">${esc(n.t)}</h3></summary><p class="clip-codes">用詞：${esc(n.w.join('、')||'未編')}<br>觀點：${esc(n.v||'未編')}${n.v2&&n.v2!=='無'?'；次要：'+esc(n.v2):''}<br>主題：${esc(n.p.join('、')||'未編')}${n.x?'<br>原資料標記：主體非智能障礙者':''}</p></details></li>`).join('');
     el('newsEmpty').hidden=!!A.length;el('moreNews').hidden=state.limit>=A.length;el('moreNews').textContent=`再看 ${Math.min(40,Math.max(0,A.length-state.limit))} 篇`;
   }
-  el('navNews').addEventListener('click',e=>{e.preventDefault();library();});
-  el('backToTimeline').addEventListener('click',()=>mode(state.hasRead?'read':'select'));
+  SiteMenu.onLink(el('navNews'),()=>library());
+  SiteMenu.onLink(el('backToTimeline'),()=>mode(state.hasRead?'read':'select'));
   el('newsQuery').addEventListener('input',e=>{state.query=e.target.value;state.limit=40;renderNews();});el('moreNews').addEventListener('click',()=>{state.limit+=40;renderNews();});
   document.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
@@ -272,15 +227,17 @@
   }
   function queueSave(){
     clearTimeout(saveTimer);if(!state.hasRead||restoring)return;
-    saveTimer=setTimeout(()=>{const saved=snapshot();try{localStorage.setItem(progressKey,JSON.stringify(saved));}catch{}writeLocation();updateResume();},220);
+    saveTimer=setTimeout(()=>{const saved=snapshot();try{localStorage.setItem(progressKey,JSON.stringify({...saved,v:2}));}catch{}writeLocation();updateResume();},220);
   }
+  // Places saved before the downward list became the default did not choose the sideways layout.
+  const current=saved=>saved.v?saved:{...saved,view:'list'};
   function updateResume(){
     let saved=null;try{saved=JSON.parse(localStorage.getItem(progressKey)||'null');}catch{}
     const ok=saved&&Array.isArray(saved.filters?.types)&&saved.anchor;
     el('resumeReading').hidden=!ok;el('resumeLabel').hidden=!ok;
-    if(ok){const clean=D.readingState(saved),event=EV.find(e=>e.id===clean.anchor);el('resumeLabel').textContent=event?event.y+' 年 · '+D.title(event):'繼續閱讀已儲存的範圍';}
+    if(ok){const clean=D.readingState(current(saved));el('resumeReading').href='#read?'+D.encodeReading(clean);const event=EV.find(e=>e.id===clean.anchor);el('resumeLabel').textContent=event?event.y+' 年 · '+D.title(event):'繼續閱讀已儲存的範圍';}
   }
-  function syncPosition({forceFollow=false}={}){
+  function syncPosition(){
     const idx=Math.max(0,lastList.findIndex(e=>e.id===state.anchor)),event=lastList[idx];
     const viewport = el('timelineViewport');
     const viewportBounds = viewport.getBoundingClientRect();
@@ -297,20 +254,7 @@
     el('positionLabel').textContent=event?`目前顯示第 ${range} 件，共 ${lastList.length} 件`:'目前沒有精選事件';
     const band=el('chapterBand'),current=event?D.chapterOf(event):null;band.hidden=!current;
     if(current&&band.dataset.chapter!==String(current.index)){band.dataset.chapter=current.index;band.innerHTML=chapterHtml(current);}
-    all('#decadeNav button').forEach(b=>b.setAttribute('aria-current',String(Number(b.dataset.decade)===event?.dec)));
-    const nav=el('decadeNav'),active=nav.querySelector('[aria-current="true"]');
-    if(!active||!nav.clientWidth)return;
-    if(!forceFollow&&followedDecade===event.dec)return;
-    followedDecade=event.dec;
-    // Reveal only within this horizontal strip; never scroll the page or steal focus.
-    const bounds=nav.getBoundingClientRect(),rect=active.getBoundingClientRect();
-    const left=bounds.left+nav.clientLeft+8,right=bounds.left+nav.clientLeft+nav.clientWidth-8;
-    const delta=rect.left<left?rect.left-left:rect.right>right?rect.right-right:0;
-    if(delta)nav.scrollBy({left:delta,behavior:'instant'});
-  }
-  function renderDecades(){
-    followedDecade=null;
-    el('decadeNav').innerHTML=D.decades.map(dec=>{const count=lastList.filter(e=>e.dec===dec).length;return `<button type="button" data-decade="${dec}"${count?'':' disabled'}>${dec}<span>${count} 件事件</span></button>`;}).join('');
+    SiteMenu.mark(event?event.dec:null);
   }
   function jump(id,{expand=false,focus=false,smooth=true}={}){
     const item=all('#timeline>li').find(n=>n.dataset.event===id);if(!item)return;
@@ -327,7 +271,7 @@
         summary.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
       }
     }
-    syncPosition({forceFollow:true});queueSave();
+    syncPosition();queueSave();
   }
   function setView(view){
     state.view=view;document.body.classList.toggle('list-view',view==='list');
@@ -370,7 +314,7 @@
       const events = results.filter(event => event.dec === decade);
       if(!events.length) return '';
       return `<li class="directory-group"><section aria-labelledby="${prefix}-${decade}"><h3 id="${prefix}-${decade}">${decade} 年代 <span>${events.length} 件</span></h3><ol>${events.map(event =>
-        `<li><button type="button" data-jump-event="${esc(event.id)}"><span class="directory-meta">${event.y} 年 <span class="category" style="--category:var(--${event.track})">${esc(TRACKS[event.track].name)}</span></span><strong>${esc(D.title(event))}</strong></button></li>`
+        `<li><a href="#read?at=${esc(event.id)}" data-jump-event="${esc(event.id)}"><span class="directory-meta">${event.y} 年 <span class="category">${esc(TRACKS[event.track].name)}</span></span><strong>${esc(D.title(event))}</strong></a></li>`
       ).join('')}</ol></section></li>`;
     }).join('');
   }
@@ -419,13 +363,21 @@
     el('localLinkNotice').hidden=!['127.0.0.1','localhost',''].includes(location.hostname);
     el('shareDialog').showModal();
   }
-  el('decadeNav').addEventListener('click',e=>{const b=e.target.closest('[data-decade]');if(!b||b.disabled)return;const event=lastList.find(ev=>ev.dec===Number(b.dataset.decade));if(event){jump(event.id,{focus:true});say(`已移到 ${event.dec} 年代。`);}});
+  const openAt=id=>{commit(D.defaults());requestAnimationFrame(()=>requestAnimationFrame(()=>jump(id,{focus:true})));};
+  const firstOf=test=>D.ordered.find(test).id;
+  SiteMenu.fill(D.decades,dec=>'#read?at='+firstOf(e=>e.dec===dec));
+  el('decadeNav').addEventListener('click',e=>{
+    const a=e.target.closest('[data-decade]');if(!a||!SiteMenu.plain(e))return;e.preventDefault();
+    const dec=Number(a.dataset.decade),event=state.mode==='read'&&lastList.find(ev=>ev.dec===dec);
+    if(event){jump(event.id,{focus:true});say(`已移到 ${dec} 年代。`);}
+    else {openAt(firstOf(ev=>ev.dec===dec));say(`已移到 ${dec} 年代，目前顯示全部事件。`);}
+  });
   el('resetFilters').addEventListener('click',()=>{state.draft=D.defaults();syncPicker();});
   el('emptyReset').addEventListener('click',()=>commit(D.defaults()));
   el('openDirectory').addEventListener('click',()=>{el('eventQuery').value='';renderDirectory();el('directoryDialog').showModal();el('eventQuery').focus();});
   el('eventQuery').addEventListener('input',renderDirectory);
-  el('directoryResults').addEventListener('click',e=>{const b=e.target.closest('[data-jump-event]');if(!b)return;el('directoryDialog').close();jump(b.dataset.jumpEvent,{expand:true,focus:true});say('已移到並展開該事件。');});
-  el('resumeReading').addEventListener('click',()=>{let saved;try{saved=JSON.parse(localStorage.getItem(progressKey));}catch{}if(saved)restore(saved);});
+  el('directoryResults').addEventListener('click',e=>{const b=e.target.closest('[data-jump-event]');if(!b||!SiteMenu.plain(e))return;e.preventDefault();el('directoryDialog').close();jump(b.dataset.jumpEvent,{expand:true,focus:true});say('已移到並展開該事件。');});
+  SiteMenu.onLink(el('resumeReading'),()=>{let saved;try{saved=JSON.parse(localStorage.getItem(progressKey));}catch{}if(saved)restore(current(saved));});
   el('shareReading').addEventListener('click',()=>share());
   el('copyShare').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(el('shareUrl').value);el('shareFeedback').textContent='連結已複製。';}catch{el('shareUrl').focus();el('shareUrl').select();el('shareFeedback').textContent='已選取連結，請按 Ctrl+C 或使用裝置的複製功能。';}});
   const tour = el('tourDialog');
@@ -465,9 +417,9 @@
       });
       tourSteps=[
         {target:el('quickFilters').querySelector('summary'),title:'原地調整閱讀範圍',text:'展開「年代與類別」後，可複選年代和類型。條件會立即套用，也能直接清除已選條件。'},
-        {target:el('decadeNav'),title:'跳到另一個年代',text:'點選年代即可定位到該年代的第一件事件。下方會顯示目前可見的事件範圍。'},
-        {target:firstVisible?.querySelector('.event-details>summary'),title:'點加號開始閱讀',text:'點年份、標題或加號可展開介紹，也能同時展開多件事件。畫面中只要有事件展開，滑鼠滾輪就用來上下閱讀。'},
-        {target:el('later').parentElement,title:'切換上一組、下一組',text:'閱讀中可按這兩個按鈕切換事件。畫面中的事件全部收起後，也能用滑鼠滾輪左右翻閱；連續滾動一次翻一組。'}
+        {target:el('decadeNav'),title:'跳到另一個年代',text:'選一個年代，就會移到那個年代的第一件事件。'},
+        {target:firstVisible?.querySelector('.event-details>summary'),title:'點加號開始閱讀',text:'點年份、標題或加號可展開介紹，也能同時展開多件事件。'},
+        {target:el('later').parentElement,title:'切換上一組、下一組',text:'閱讀中可按這兩個按鈕切換事件。'}
       ];
     }else if(state.mode==='news'){
       tourSteps=[
@@ -477,7 +429,7 @@
     }else{
       tourSteps=[
         {target:el('readAll'),title:'直接開始閱讀',text:`按「從頭開始讀」會從最早的事件開始，一共 ${EV.length} 件。進入年表後，仍可隨時搜尋或篩選。`},
-        {target:el('overviewChapters').querySelector('button'),title:'從一個時代開始',text:'點一個時代，就從那裡讀起。'},
+        {target:el('overviewChapters').querySelector('a'),title:'從一個時代開始',text:'點一個時代，就從那裡讀起。'},
         {target:el('rangeDetails').querySelector('summary'),title:'只看一部分',text:'展開後可以勾選想看的年代和類型，選好後按「開始閱讀」。'}
       ];
     }
@@ -507,15 +459,15 @@
     if(b.dataset.closeEvent){const details=b.closest('.event-details');details.open=false;details.querySelector('summary').focus({preventScroll:true});}
   });
   window.addEventListener('scroll',()=>{if(!tour.open&&state.mode==='read'&&state.view==='list'){capturePosition();syncPosition();queueSave();}},{passive:true});
-  window.addEventListener('pagehide',()=>{if(state.hasRead){capturePosition();try{localStorage.setItem(progressKey,JSON.stringify(snapshot()));}catch{}}});
+  window.addEventListener('pagehide',()=>{if(state.hasRead){capturePosition();try{localStorage.setItem(progressKey,JSON.stringify({...snapshot(),v:2}));}catch{}}});
   window.addEventListener('popstate',restoreRoute);
   // Start page: one row per period, with the words newspapers used for the group.
   const bars=(title,kind,list)=>`<span class="chapter-words ${kind}"><em>${title}</em>${list.map(w=>`<span class="word"><span>${esc(w.word)}</span><b>${w.share}%</b><i style="width:${w.share}%"></i></span>`).join('')}</span>`;
-  el('overviewChapters').innerHTML=D.chapters.map(c=>`<li><button type="button" data-chapter="${c.index}"${c.events?'':' disabled'}><span class="chapter-years">${c.years}</span><span class="chapter-text"><span>${esc(c.intro)}</span><small>${c.events} 件事件</small></span>${bars('怎麼稱呼他們','words',c.words)}${bars('怎麼看待他們','views',c.views)}</button></li>`).join('');
-  el('overviewChapters').addEventListener('click',event=>{
-    const button=event.target.closest('[data-chapter]');if(!button)return;
-    const target=D.ordered.find(e=>D.chapterOf(e).index===Number(button.dataset.chapter));
-    commit(D.defaults());requestAnimationFrame(()=>requestAnimationFrame(()=>jump(target.id,{focus:true})));
+  const startOf=c=>firstOf(e=>D.chapterOf(e).index===c.index);
+  el('overviewChapters').innerHTML=D.chapters.filter(c=>c.events).map(c=>`<li><a class="chapter-link" href="#read?at=${esc(startOf(c))}" data-chapter="${c.index}"><span class="chapter-years">${c.years}</span><span class="chapter-text"><span>${esc(c.intro)}</span><small>${c.events} 件事件</small></span></a>${bars('怎麼稱呼他們','words',c.words)}${bars('怎麼看待他們','views',c.views)}</li>`).join('');
+  el('overviewChapters').addEventListener('click',e=>{
+    const a=e.target.closest('[data-chapter]');if(!a||!SiteMenu.plain(e))return;
+    e.preventDefault();openAt(startOf(D.chapters[a.dataset.chapter]));
   });
   const voices=EV.filter(e=>e.track==='voice').length;
   el('voicesText').textContent=voices?`${voices} 則智能障礙者自己的故事。`:'';

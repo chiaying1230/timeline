@@ -1,11 +1,8 @@
-<a class="skip" href="#content">跳到主要內容</a>
-<header id="sample" class="sample" hidden><p>內容還在整理，現在放的是示範資料</p></header>
-<nav id="decades" aria-label="選擇年代"></nav>
 <main id="content" tabindex="-1">
 <div id="home">
   <h1>智能障礙歷史年表</h1>
   <div id="list"></div>
-  <p class="more"><a href="more.html">更多資料（給老師和研究者）</a></p>
+  <p class="to-more"><a href="more.html">更多資料（給老師和研究者）</a></p>
 </div>
 <article id="one" hidden aria-labelledby="head">
   <div id="bar" aria-hidden="true"></div>
@@ -15,12 +12,12 @@
       <p class="count" id="count"></p>
       <h1 id="head" tabindex="-1"><span id="year"></span> <span id="title"></span></h1>
       <div id="text"></div>
-      <button type="button" class="line icon say" id="say">唸給我聽</button>
+      <button type="button" class="btn icon say" id="say">唸給我聽</button>
       <section id="voices" hidden><h2>聽他們說</h2><div class="row" id="speakers"></div><div id="clip" hidden></div></section>
       <section id="others" hidden></section>
       <p class="source" id="source"></p>
     </div>
   </div>
-  <div class="moves"><button type="button" class="line icon" id="prev">上一個</button><button type="button" class="line icon" id="back">回到年表</button><button type="button" class="go icon" id="next">下一個</button></div>
+  <nav class="moves" aria-label="換一件事"><a class="btn icon" id="prev" href="#">上一個</a><a class="btn icon" id="back" href="index.html">回到年表</a><a class="btn primary icon" id="next" href="#">下一個</a></nav>
 </article>
 </main>

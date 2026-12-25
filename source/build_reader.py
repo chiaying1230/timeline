@@ -1,6 +1,7 @@
 """Build the easy timeline (index.html) and the detailed reader (more.html). Events come from the Google Sheet at runtime, with a built-in snapshot as fallback."""
 from pathlib import Path
 import base64
+import hashlib
 import json
 import re
 import shutil
@@ -41,11 +42,25 @@ def with_fonts(css, here):
     )
 
 
-def build_easy(out, read, encode, config, snapshot, news_count):
+def site_header(read, page):
+    """The same menu on both pages; only the current page differs."""
+    here = ' aria-current="page"'
+    return read("shared/header.html").replace("{home}", here if page == "home" else "").replace("{more}", here if page == "more" else "")
+
+
+def write_css(out, read, here):
+    """One stylesheet for both pages. The hash in the link makes browsers fetch a new version after an update."""
+    css = with_fonts(read("shared/site.css"), here)
+    (out / "site.css").write_text(css, encoding="utf-8", newline="\n")
+    return '<link rel="stylesheet" href="site.css?v=' + hashlib.sha256(css.encode()).hexdigest()[:8] + '">'
+
+
+def build_easy(out, read, encode, config, snapshot, news_count, css):
     """The front page: a plain list of years, then one event per page."""
     scripts = (
         read("src-reader/02-sheet.js")
         + "\nconst SITE_CONFIG = " + encode(config) + ";\nconst SHEET_SNAPSHOT = " + encode(snapshot) + ";\n"
+        + read("shared/menu.js")
         + read("src-easy/05-model.js")
         + "function boot(SHEET){\n" + read("src-easy/20-app.js") + "\n}\n"
         + starter(str(news_count))
@@ -57,9 +72,9 @@ def build_easy(out, read, encode, config, snapshot, news_count):
 <meta name="description" content="智能障礙者在臺灣的歷史。照年份看，一次看一件事，也可以聽。">
 <title>智能障礙歷史年表</title>
 <link rel="icon" href="icon.svg">
-<style>""" + with_fonts(read("src-easy/style.css"), Path(__file__).resolve().parent) + "</style></head><body>\n"
+""" + css + '\n</head><body class="easy at-home">\n'
     html += "<noscript><style>html.sheet-loading body::after{content:none}</style><p>請開啟 JavaScript 才能看年表。</p></noscript>\n"
-    html += read("src-easy/body.html") + "\n<script>\n" + scripts + "\n</script></body></html>\n"
+    html += site_header(read, "home") + read("src-easy/body.html") + "\n<script>\n" + scripts + "\n</script></body></html>\n"
     (out / "index.html").write_text(html, encoding="utf-8", newline="\n")
 
 
@@ -74,12 +89,14 @@ def build_reader(out):
     assert snapshot["events"], "The built-in snapshot must contain events."
     config = json.loads(read("site-config.json"))
     seed_apps_script(here, snapshot)
+    css = write_css(out, read, here)
     # Data and the sheet loader run first; everything that depends on events runs in boot(SHEET).
     scripts = (
         read("data.js").replace("/*__DATA__*/", encode(raw))
         + "\nconst PHOTOS = [], INTERVIEWS = [];\n"
         + read("src-reader/02-sheet.js")
         + "\nconst SITE_CONFIG = " + encode(config) + ";\nconst SHEET_SNAPSHOT = " + encode(snapshot) + ";\n"
+        + read("shared/menu.js")
         + "function boot(SHEET){\n"
         + read("events-base.js")
         + "\n"
@@ -91,16 +108,15 @@ def build_reader(out):
     assert "</script" not in scripts.lower()
     html = """<!doctype html>
 <html lang="zh-Hant-TW" class="sheet-loading"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="智能障礙歷史精選事件，結合 738 篇剪報、研究與人數資料。選擇範圍後沿時間閱讀。">
 <title>更多資料｜智能障礙歷史年表</title>
 <link rel="icon" href="icon.svg">
-<style>""" + with_fonts(read("src-reader/style.css"), here) + "</style></head><body>\n"
-    html += '<noscript><style>html.sheet-loading main{visibility:visible}html.sheet-loading body::after{content:none}</style><p>請開啟 JavaScript 以使用篩選與年表。原始資料與整理方式也可在本網站的 README 閱讀。</p></noscript>\n'
-    html += read("src-reader/body.html") + "\n<script>\n" + scripts + "\n</script></body></html>\n"
+""" + css + '\n</head><body class="detail">\n'
+    html += '<noscript><style>html.sheet-loading body::after{content:none}</style><p>請開啟 JavaScript 以使用篩選與年表。原始資料與整理方式也可在本網站的 README 閱讀。</p></noscript>\n'
+    html += site_header(read, "more") + read("src-reader/body.html") + "\n<script>\n" + scripts + "\n</script></body></html>\n"
     (out / "more.html").write_text(html, encoding="utf-8", newline="\n")
-    build_easy(out, read, encode, config, snapshot, len(raw["news"]))
+    build_easy(out, read, encode, config, snapshot, len(raw["news"]), css)
     icon = here.parent / 'icon.svg'
     if icon.resolve() != (out / 'icon.svg').resolve():
         shutil.copyfile(icon, out / 'icon.svg')

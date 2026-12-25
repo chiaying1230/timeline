@@ -1,18 +1,11 @@
-<a class="skip" href="#content">跳到主要內容</a>
-<header class="site-header">
-  <div class="masthead">
-    <h1><a class="brand" href="index.html">智能障礙歷史年表</a></h1>
-    <p>臺灣 · 1962–2024</p>
-  </div>
-  <nav aria-label="網站"><a href="index.html">回到年表首頁</a><button type="button" class="text-button" id="startTour">使用說明</button><a href="#clippings" id="navNews">查閱剪報</a><button type="button" class="text-button" id="aboutButton">關於資料</button><button type="button" class="text-button" id="shareReading">分享</button></nav>
-</header>
 <main id="content" tabindex="-1">
+<div class="page-head"><h1>更多資料</h1><div class="tools"><a href="#clippings" id="navNews">查閱剪報</a><button type="button" class="text-button" id="startTour">使用說明</button><button type="button" class="text-button" id="aboutButton">關於資料</button><button type="button" class="text-button" id="shareReading">分享</button></div></div>
 <section id="selection" aria-labelledby="selectionTitle">
 <div class="selection-intro">
   <h2>智能障礙者在臺灣的歷史</h2>
   <p>1962 到 2024 年的 <span data-event-count>50</span> 件事件，以及 738 篇剪報裡的稱呼和看法。</p>
-  <div class="start-actions"><button type="button" class="primary" id="readAll">從頭開始讀</button>
-  <button type="button" id="resumeReading" hidden>繼續上次閱讀</button></div>
+  <div class="start-actions"><a class="btn primary" id="readAll" href="#read">從頭開始讀</a>
+  <a class="btn" id="resumeReading" href="#read" hidden>繼續上次閱讀</a></div>
   <p id="resumeLabel" class="help" hidden></p>
 </div>
 <section class="overview" aria-labelledby="overviewTitle">
@@ -53,14 +46,13 @@
     </div>
   </div>
   <div id="activeFilters" class="active-filters" aria-label="目前篩選條件"></div>
-  <nav id="decadeNav" class="decade-nav" aria-label="跳到年代"></nav>
   <p id="chapterBand" class="chapter-band"></p>
 </div>
 <div class="reading-position"><p id="positionLabel" aria-live="off"></p><div class="move-controls"><button type="button" id="earlier" aria-label="上一組事件">← 上一組</button><button type="button" id="later" aria-label="下一組事件">下一組 →</button></div></div>
 <div id="timelineViewport" class="timeline-viewport" role="region" aria-label="可左右捲動的精選年表" tabindex="0"><ol id="timeline" class="timeline"></ol></div>
 <div id="readerEmpty" class="empty" hidden><p class="section-index">沒有符合的事件</p><h2>換個範圍，繼續找。</h2><p>可以減少年代或用語限制。完整剪報中仍可能有符合的資料。</p><button type="button" data-action="edit">調整篩選</button><button type="button" id="emptyReset">看全部事件</button></div>
 </section>
-<section id="newsLibrary" hidden aria-labelledby="newsTitle"><button type="button" id="backToTimeline">← 返回精選年表</button><header class="library-heading"><p class="section-index">資料查閱</p><h2 id="newsTitle" tabindex="-1">剪報資料庫</h2><p>738 篇剪報的日期、報別、整理標題與編碼。尚未提供原件全文。</p></header><div class="archive-controls"><div><p id="newsConditions" class="help"></p><button type="button" class="text-button" id="clearNewsScope">查閱全部年代與用語</button></div><label class="search-field">搜尋剪報<input type="search" id="newsQuery" placeholder="例如：家長陳情、報別或歷史用語" autocomplete="off"></label></div><p id="newsCount" role="status" aria-live="polite"></p><ol id="newsRows" class="news-rows"></ol><div id="newsEmpty" class="empty" hidden>沒有符合的剪報。請更換搜尋字詞，或調整年代與用語。</div><button type="button" id="moreNews">再看 40 篇</button></section>
+<section id="newsLibrary" hidden aria-labelledby="newsTitle"><a class="btn" id="backToTimeline" href="#read">← 返回精選年表</a><header class="library-heading"><p class="section-index">資料查閱</p><h2 id="newsTitle" tabindex="-1">剪報資料庫</h2><p>738 篇剪報的日期、報別、整理標題與編碼。尚未提供原件全文。</p></header><div class="archive-controls"><div><p id="newsConditions" class="help"></p><button type="button" class="text-button" id="clearNewsScope">查閱全部年代與用語</button></div><label class="search-field">搜尋剪報<input type="search" id="newsQuery" placeholder="例如：家長陳情、報別或歷史用語" autocomplete="off"></label></div><p id="newsCount" role="status" aria-live="polite"></p><ol id="newsRows" class="news-rows"></ol><div id="newsEmpty" class="empty" hidden>沒有符合的剪報。請更換搜尋字詞，或調整年代與用語。</div><button type="button" id="moreNews">再看 40 篇</button></section>
 <p class="sr-only" id="readerStatus" role="status" aria-live="polite"></p></main>
 <dialog id="tourDialog" aria-labelledby="tourTitle" aria-describedby="tourText">
   <div id="tourSpotlight" aria-hidden="true"></div>
@@ -80,7 +72,7 @@
     </fieldset>
     <fieldset><legend>閱讀方向</legend>
       <label><input type="radio" name="layout" value="timeline">橫向年表（往右讀）</label>
-      <label><input type="radio" name="layout" value="list">直式清單（往下讀）</label>
+      <label><input type="radio" name="layout" value="list">直式清單（往下讀，預設）</label>
     </fieldset>
     <div class="form-actions"><button type="submit" class="primary" value="apply">套用設定</button><button type="submit" value="cancel">取消</button></div>
   </form>

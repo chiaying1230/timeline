@@ -43,8 +43,8 @@ const ReaderData = (() => {
   function filterEvents(f) {return ordered.filter(e=>(!f.decades.length||f.decades.includes(e.dec))&&f.types.includes(e.track)&&(!onlyNews(f)||e.news!=null&&acceptsNews(NEWS[e.news],f)));}
   function filterNews(f,q='') {const query=q.trim().toLocaleLowerCase();return NEWS.filter(n=>acceptsNews(n,f)&&(!query||[n.t,n.o,...n.w,...n.wg,...n.p,n.v,n.v2].filter(Boolean).join(' ').toLocaleLowerCase().includes(query)));}
   function nearest(list,id) {if(!list.length)return null;const exact=list.find(e=>e.id===id);if(exact)return exact;const old=byId[id];if(!old)return list[0];return list.reduce((best,e)=>Math.abs(order(e)-order(old))<Math.abs(order(best)-order(old))?e:best,list[0]);}
-  const names={n0:'本站最早收錄的剪報',n2:'教育局設班告家長書的報導',n60:'家長陳情的相關報導',n87:'使用「智障」用語的剪報',n737:'本站最後收錄的剪報（2022）'};
-  function title(e) {if(names[e.id])return names[e.id];if(e.type==='lit'&&e.title.startsWith('第一篇'))return '本站收錄的'+e.title.replace('第一篇','首篇');return e.title;}
+  // Both pages show the title written in the sheet.
+  const title=e=>e.title;
   function easy(e) {
     if(!e.easy&&e.news!=null){const n=NEWS[e.news];return [`${date(e)}，${n.o}刊出一篇報導。`,`整理的標題是「${n.t}」。`,...(n.wg.length?[`報紙當時的用詞：${n.wg.join('、')}。`]:[])];}
     const lines=(e.easy||e.summary).split('\n').filter(Boolean);
@@ -75,14 +75,14 @@ const ReaderData = (() => {
     const safe={decades:Array.isArray(f.decades)?f.decades:[],types:Array.isArray(f.types)?f.types:types,terms:Array.isArray(f.terms)?f.terms:[]};
     const filters=normalize(safe),list=filterEvents(filters);
     return {filters,anchor:nearest(list,typeof value.anchor==='string'?value.anchor:null)?.id||null,
-      open:Array.isArray(value.open)?[...new Set(value.open)].filter(id=>list.some(e=>e.id===id)):[],view:value.view==='list'?'list':'timeline'};
+      open:Array.isArray(value.open)?[...new Set(value.open)].filter(id=>list.some(e=>e.id===id)):[],view:value.view==='timeline'?'timeline':'list'};
   }
   function encodeReading(value) {
     const s=readingState(value),p=new URLSearchParams();
     p.set('d',s.filters.decades.join(','));p.set('t',s.filters.types.join(','));
     if(s.filters.terms.length)p.set('w',JSON.stringify(s.filters.terms));
     if(s.anchor)p.set('at',s.anchor);if(s.open.length)p.set('open',s.open.join(','));
-    if(s.view==='list')p.set('view','list');return p.toString();
+    p.set('view',s.view);return p.toString();
   }
   function decodeReading(query) {
     const p=new URLSearchParams(query);let terms=[];
