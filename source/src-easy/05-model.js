@@ -27,13 +27,5 @@ const EasyModel = (() => {
       others: mine.filter(m => !m.speaker && ['audio', 'video', 'text'].includes(m.kind))
     };
   }
-  // Every text the event's page shows, including recordings and words that open with a button. Codes that are not shown do not count.
-  const shown = (e, {voices, others}) => [title(e), ...lines(e), e.matters, e.source, ...(e.image ? [e.imageAlt] : []),
-    ...[...voices.flatMap(g => g.items), ...others].flatMap(m => [m.title, m.text, m.caption, m.credit, ...m.segments.flatMap(s => [s.text, s.translation])])].filter(Boolean);
-  // Do they hold a word that hurts today? The lists are in site-config.json.
-  const hurts = (texts, words, notWords = []) => {
-    const all = notWords.reduce((s, w) => s.split(w).join(' '), texts.join('\n'));
-    return words.some(w => all.includes(w));
-  };
-  return {year, decade, order, when, title, lines, caption, attachments, shown, hurts, SPEAKERS};
+  return {year, decade, order, when, title, lines, caption, attachments, SPEAKERS};
 })();
