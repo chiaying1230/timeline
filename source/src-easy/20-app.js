@@ -27,14 +27,15 @@ $('list').append(...DECADES.map(d => {
       if (e.matters) b.lastChild.append(make('span', {className: 'matters'}, make('b', {textContent: '為什麼重要：'}), e.matters));
     }
     if (e.image) b.prepend(picture(e, '', true));
-    if (has.voices.length) b.append(make('em', {className: 'voice', textContent: '聽他們說'}));
+    if (has.voices.length) b.append(make('em', {className: 'voice', textContent: '聽親身經歷的人說'}));
     rows[k] = make('li', {className: e.key ? 'key' : ''}, b); list.append(rows[k]);
   });
   const say = make('button', {type: 'button', className: 'btn icon say', textContent: '唸給我聽', hidden: !speech});
   say.setAttribute('aria-describedby', 'name' + d);
-  const intro = SHEET.decades[d];
-  say.onclick = () => readAloud(say, [...(intro ? [[intro]] : []), ...E.flatMap((e, k) => M.decade(e) === d ? [[[M.when(e), M.title(e), e.key && e.matters].filter(Boolean).join('，'), rows[k]]] : [])]);
-  return make('section', {id: 'd' + d}, make('div', {className: 'side'}, make('h2', {id: 'name' + d, tabIndex: -1}, make('b', {textContent: d}), '年代'), intro ? make('p', {className: 'intro', textContent: intro}) : '', say), list);
+  const intro = SHEET.decades[d], often = PRESS[d];
+  const press = often ? make('p', {className: 'press'}, '這十年報紙最常這樣寫：', make('span', {}, ...OldWords.nodes(OldWords.list(often.words)), often.few ? make('small', {textContent: '（篇數少）'}) : '')) : '';
+  say.onclick = () => readAloud(say, [...(often ? [[press.textContent]] : []), ...(intro ? [[intro]] : []), ...E.flatMap((e, k) => M.decade(e) === d ? [[[M.when(e), M.title(e), e.key && e.matters].filter(Boolean).join('，'), rows[k]]] : [])]);
+  return make('section', {id: 'd' + d}, make('div', {className: 'side'}, make('h2', {id: 'name' + d, tabIndex: -1}, make('b', {textContent: d}), '年代'), press, intro ? make('p', {className: 'intro', textContent: intro}) : '', say), list);
 }));
 
 function decadeOnScreen() {
@@ -54,6 +55,19 @@ function picture({image}, alt, lazy) {
   img.src = image.src;
   return img;
 }
+// The scan as it is, with its source below; it opens larger in a dialog.
+function scan(e) {
+  const open = make('button', {type: 'button', className: 'scan'}, picture(e, e.imageAlt, false)), note = M.caption(e);
+  open.setAttribute('aria-label', '看大圖：' + e.imageAlt);
+  open.onclick = () => {
+    $('bigImage').src = e.image.src; $('bigImage').alt = e.imageAlt; $('bigNote').textContent = note || M.title(e);
+    $('big').onclose = () => open.focus();
+    $('big').showModal();
+  };
+  return [open, note ? make('figcaption', {className: 'note', textContent: note}) : ''];
+}
+function closeBig() { $('big').onclose = null; $('big').close(); }
+$('big').onclick = e => { if (e.target === $('big')) $('big').close(); };
 function frame(m, sound) {
   const f = make('iframe', {title: m.title, allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin', className: sound ? 'sound' : ''});
   f.src = m.link.embed; return f;
@@ -132,15 +146,15 @@ $('say').onclick = () => readAloud($('say'), [[$('year').textContent], [$('title
 
 /* ---- moving around ---- */
 function showEvent(k) {
-  stopReading(); current = last = k;
+  stopReading(); closeBig(); current = last = k;
   const e = E[k], has = M.attachments(e, MEDIA);
   $('home').hidden = true; $('one').hidden = false; document.body.classList.remove('at-home');
   $('count').textContent = `第 ${k + 1} 件，共 ${E.length} 件`;
   $('year').replaceChildren(...years(M.when(e))); $('title').textContent = M.title(e);
-  $('text').replaceChildren(...M.lines(e).map(s => make('p', {className: 't', textContent: s})));
+  $('text').replaceChildren(...M.lines(e).map(s => make('p', {className: 't'}, ...(OldWords.from(e) ? OldWords.nodes(s) : [s]))));
   $('source').textContent = e.source && e.source !== '未註明' ? '資料來源：' + e.source : '';
   $('why').hidden = !e.matters; $('reason').textContent = e.matters;
-  $('picture').hidden = !e.image; $('picture').replaceChildren(...(e.image ? [picture(e, e.imageAlt, false)] : []));
+  $('picture').hidden = !e.image; $('picture').replaceChildren(...(e.image ? scan(e) : []));
   showVoices(has.voices);
   $('others').hidden = !has.others.length; $('others').replaceChildren(...has.others.map(card));
   $('bar').firstChild.style.width = (k + 1) / E.length * 100 + '%';
@@ -149,7 +163,7 @@ function showEvent(k) {
   scrollTo(0, 0); $('head').focus({preventScroll: true});
 }
 function showHome() {
-  const from = current; stopReading(); current = -1;
+  const from = current; stopReading(); closeBig(); current = -1;
   $('one').hidden = true; $('home').hidden = false; document.body.classList.add('at-home'); document.title = HOME_TITLE;
   for (const id of ['picture', 'clip', 'others']) $(id).replaceChildren();
   rows.forEach((r, n) => r.classList.toggle('last', n === last));

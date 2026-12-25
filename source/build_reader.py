@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 import shutil
+from collections import Counter
 
 from check_sheet import report
 
@@ -35,8 +36,12 @@ def starter(news_count):
 """ % news_count
 
 
-def with_fonts(css, here):
-    """Put the two small font files inside the page, so nothing is fetched from other sites."""
+def with_fonts(css, here, out):
+    """Put the two small font files inside the stylesheet; the serif stays a file, so it never delays the text."""
+    serif = here / "fonts/noto-serif-words.woff2"
+    (out / "fonts").mkdir(exist_ok=True)
+    shutil.copyfile(serif, out / "fonts" / serif.name)
+    css = css.replace(f"url(fonts/{serif.name})", f"url(fonts/{serif.name}?v={hashlib.sha256(serif.read_bytes()).hexdigest()[:8]})")
     return re.sub(
         r"url\((fonts/[\w-]+\.woff2)\)",
         lambda m: "url(data:font/woff2;base64," + base64.b64encode((here / m[1]).read_bytes()).decode() + ")",
@@ -52,20 +57,33 @@ def site_header(read, page):
 
 def write_css(out, read, here):
     """One stylesheet for both pages. The hash in the link makes browsers fetch a new version after an update."""
-    css = with_fonts(read("shared/site.css"), here)
+    css = with_fonts(read("shared/site.css"), here, out)
     (out / "site.css").write_text(css, encoding="utf-8", newline="\n")
     return '<link rel="stylesheet" href="site.css?v=' + hashlib.sha256(css.encode()).hexdigest()[:8] + '">'
 
 
-def build_easy(out, read, encode, config, snapshot, news_count, css):
+def press_words(news):
+    """For each decade, what newspapers wrote most often; equal counts are all kept. few = under 30 clippings."""
+    out = {}
+    for decade in sorted({n["d"][:3] + "0" for n in news}):
+        clips = [n for n in news if n["d"][:3] == decade[:3]]
+        count = Counter(w for n in clips for w in n["wg"] if w != "其他用詞")
+        if count:
+            top = max(count.values())
+            out[decade] = {"words": sorted(w for w in count if count[w] == top), "few": len(clips) < 30}
+    return out
+
+
+def build_easy(out, read, encode, config, snapshot, news, css):
     """The front page: a plain list of years, then one event per page."""
     scripts = (
         read("src-reader/02-sheet.js")
-        + "\nconst SITE_CONFIG = " + encode(config) + ";\nconst SHEET_SNAPSHOT = " + encode(snapshot) + ";\n"
+        + "\nconst SITE_CONFIG = " + encode(config) + ";\nconst SHEET_SNAPSHOT = " + encode(snapshot) + ";\nconst PRESS = " + encode(press_words(news)) + ";\n"
         + read("shared/menu.js")
+        + read("shared/old-words.js")
         + read("src-easy/05-model.js")
         + "function boot(SHEET){\n" + read("src-easy/20-app.js") + "\n}\n"
-        + starter(str(news_count))
+        + starter(str(len(news)))
     )
     assert "</script" not in scripts.lower()
     html = """<!doctype html>
@@ -99,6 +117,7 @@ def build_reader(out):
         + read("src-reader/02-sheet.js")
         + "\nconst SITE_CONFIG = " + encode(config) + ";\nconst SHEET_SNAPSHOT = " + encode(snapshot) + ";\n"
         + read("shared/menu.js")
+        + read("shared/old-words.js")
         + "function boot(SHEET){\n"
         + read("events-base.js")
         + "\n"
@@ -118,12 +137,12 @@ def build_reader(out):
     html += '<noscript><style>html.sheet-loading body::after{content:none}</style><p>請開啟 JavaScript 以使用篩選與年表。原始資料與整理方式也可在本網站的 README 閱讀。</p></noscript>\n'
     html += site_header(read, "more") + read("src-reader/body.html") + "\n<script>\n" + scripts + "\n</script></body></html>\n"
     (out / "more.html").write_text(html, encoding="utf-8", newline="\n")
-    build_easy(out, read, encode, config, snapshot, len(raw["news"]), css)
+    build_easy(out, read, encode, config, snapshot, raw["news"], css)
     icon = here.parent / 'icon.svg'
     if icon.resolve() != (out / 'icon.svg').resolve():
         shutil.copyfile(icon, out / 'icon.svg')
     if out.resolve() == here.parent.resolve():
-        report(here, config, snapshot)
+        report(here, config, snapshot, raw["news"])
     print(f"Reader: {len(snapshot['events'])} built-in events, {len(raw['news'])} clippings.")
 
 

@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const read=p=>fs.readFileSync(path.resolve(__dirname,'..',p),'utf8'),box=vm.createContext({URL});
-vm.runInContext(read('source/src-reader/02-sheet.js')+read('source/src-easy/05-model.js')+'\nglobalThis.S=SheetData;globalThis.M=EasyModel;',box);
+vm.runInContext(read('source/src-reader/02-sheet.js')+read('source/shared/old-words.js')+read('source/src-easy/05-model.js')+'\nglobalThis.OW=OldWords;globalThis.S=SheetData;globalThis.M=EasyModel;',box);
 const row=(id,date,more={})=>({_row:2,編號:id,類型:'剪報',日期:date,標題:'原標題',易讀介紹:'原介紹',...more});
 const build=rows=>box.S.build({events:rows,media:[]},0);
 test('new columns replace the old text only when filled in',()=>{
@@ -29,4 +29,13 @@ test('the sheet menu names every event of a decade with two turning points',()=>
 test('every research category in the clippings has a place for its explanation',()=>{
   const news=JSON.parse(read('source/data.json')).news,model=read('source/src-reader/05-model.js');
   for(const term of new Set(news.flatMap(n=>[n.v,n.v2,...n.pg]).filter(Boolean)))assert.ok(model.includes(`'${term}':'`),term);
+});
+test('words of the time are always in quotation marks; our own labels are not',()=>{
+  const O=box.OW;assert.equal(O.list(['白痴／低能','智障','其他用詞']),'「白痴」／「低能」、「智障」、其他用詞');assert.equal(O.quote('白痴/低能'),'「白痴」／「低能」');
+  assert.equal(O.html('改稱「智能障礙」。'),'改稱<span class="old">「智能障礙」</span>。');
+  assert.ok(O.from({track:'law'})&&O.from({track:'news'})&&!O.from({track:'lit'}));
+});
+test('a scan is captioned with its newspaper and date, anything else with its source',()=>{
+  const c=(track,source)=>box.M.caption({track,source});
+  assert.equal(c('news','中央日報，1964-07-15'),'中央日報，1964 年 7 月 15 日');assert.equal(c('law','智能障礙重大事件表'),'智能障礙重大事件表');assert.equal(c('law','未註明'),'');
 });

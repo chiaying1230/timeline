@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const plain=v=>JSON.parse(JSON.stringify(v));
 const site=vm.createContext({console});
-vm.runInContext(read('source/src-reader/02-sheet.js')+read('source/src-easy/05-model.js')+'\nglobalThis.S=SheetData;globalThis.M=EasyModel;',site);
+vm.runInContext(read('source/src-reader/02-sheet.js')+read('source/shared/old-words.js')+read('source/src-easy/05-model.js')+'\nglobalThis.OW=OldWords;globalThis.S=SheetData;globalThis.M=EasyModel;',site);
 const {S,M}=site;
 const gs=vm.createContext({console});
 vm.runInContext(read('sheet/Code.gs')+'\nglobalThis.G={SPEAKERS,MEDIA_HEADERS,recordsFromResponse,validateAttachment,findProblems};',gs);

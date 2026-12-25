@@ -14,6 +14,11 @@ const EasyModel = (() => {
     const plain = e.summary.replace(/用詞：[\s\S]*$/, '').trim() || e.summary;
     return (plain.match(/[^。！？\n]+[。！？]?/g) || [plain]).map(s => s.trim()).filter(Boolean);
   }
+  // Under a picture: the newspaper and the date in words; for anything else, what the sheet gives as its source.
+  function caption(e) {
+    const m = e.track === 'news' && /^(.+?)[，,]\s*(\d{4})-(\d\d)-(\d\d)$/.exec(e.source);
+    return m ? `${m[1]}，${m[2]} 年 ${+m[3]} 月 ${+m[4]} 日` : e.source === '未註明' ? '' : e.source;
+  }
   const SPEAKERS = [['self', '智能障礙者'], ['teacher', '教育工作者']];
   function attachments(event, media) {
     const mine = media.filter(m => m.events.includes(event.id));
@@ -22,5 +27,5 @@ const EasyModel = (() => {
       others: mine.filter(m => !m.speaker && ['audio', 'video', 'text'].includes(m.kind))
     };
   }
-  return {year, decade, order, when, title, lines, attachments, SPEAKERS};
+  return {year, decade, order, when, title, lines, caption, attachments, SPEAKERS};
 })();
