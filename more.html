@@ -4,7 +4,7 @@
 <meta name="description" content="智能障礙歷史精選事件，結合 738 篇剪報、研究與人數資料。選擇範圍後沿時間閱讀。">
 <title>更多資料｜智能障礙歷史年表</title>
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="site.css?v=9da83111">
+<link rel="stylesheet" href="site.css?v=f9f64bc1">
 </head><body class="detail">
 <noscript><style>html.sheet-loading body::after{content:none}</style><p>請開啟 JavaScript 以使用篩選與年表。原始資料與整理方式也可在本網站的 README 閱讀。</p></noscript>
 <a class="skip" href="#content">跳到主要內容</a>
@@ -458,7 +458,7 @@ const SiteMenu = (() => {
   function fill(decades, href) {
     nav.replaceChildren(...decades.map(d => {
       const a = document.createElement('a');
-      a.href = href(d); a.dataset.decade = d; a.textContent = d; a.setAttribute('aria-label', d + ' 年代');
+      a.href = href(d); a.dataset.decade = d; a.append(document.createElement('span')); a.firstChild.textContent = d; a.setAttribute('aria-label', d + ' 年代');
       return a;
     }));
     shown = null; edges();

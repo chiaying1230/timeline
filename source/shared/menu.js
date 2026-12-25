@@ -25,7 +25,7 @@ const SiteMenu = (() => {
   function fill(decades, href) {
     nav.replaceChildren(...decades.map(d => {
       const a = document.createElement('a');
-      a.href = href(d); a.dataset.decade = d; a.textContent = d; a.setAttribute('aria-label', d + ' 年代');
+      a.href = href(d); a.dataset.decade = d; a.append(document.createElement('span')); a.firstChild.textContent = d; a.setAttribute('aria-label', d + ' 年代');
       return a;
     }));
     shown = null; edges();

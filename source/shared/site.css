@@ -62,9 +62,12 @@ html.sheet-loading body.detail::after{content:"資料正在打開，請等一下
 .menu nav a{display:inline-flex;align-items:center;min-height:var(--touch);min-width:44px;padding:var(--s-4) var(--s-12) 0;border-bottom:4px solid transparent}
 .menu nav a[aria-current]{color:var(--text);font-weight:700;text-decoration:none;border-color:var(--text)}
 .strip{--strip-pad:16px;position:sticky;top:0;z-index:10;background:var(--bg);border-block:2px solid var(--text)}
-.strip nav{position:relative;display:flex;justify-content:space-between;overflow-x:auto;padding:0 calc(var(--edge) - var(--strip-pad));scrollbar-width:none}.strip nav::-webkit-scrollbar{display:none}
-.strip a{flex:none;display:flex;align-items:center;justify-content:center;min-width:44px;min-height:3.5rem;padding:var(--s-8) var(--strip-pad) 0;border-bottom:8px solid transparent;font:800 var(--fs-24)/1 var(--font-year);text-decoration:none}
-.strip a[aria-current]{background:var(--highlight);color:var(--text);border-color:var(--text)}
+.strip nav{position:relative;display:flex;overflow-x:auto;padding:0 calc(var(--edge) - var(--strip-pad));scrollbar-width:none}.strip nav::-webkit-scrollbar{display:none}
+/* 可以按的範圍是整格，格子之間沒有空隙；黃色塊在格子裡，數字左右各 16px */
+.strip a{flex:2 0 auto;display:flex;justify-content:center;min-height:3.5rem;font:800 var(--fs-24)/1 var(--font-year);text-decoration:none}
+.strip a:first-child{flex-grow:1;justify-content:flex-start}.strip a:last-child{flex-grow:1;justify-content:flex-end}
+.strip span{display:flex;align-items:center;min-width:44px;padding:var(--s-8) var(--strip-pad) 0;border-bottom:8px solid transparent}
+.strip a[aria-current] span{background:var(--highlight);color:var(--text);border-color:var(--text)}
 /* 右邊（或左邊）還有年代時，邊緣變淡並出現箭頭 */
 .strip::before,.strip::after{position:absolute;z-index:1;top:0;bottom:0;width:3rem;display:none;align-items:center;font:700 var(--fs-32)/1 var(--font);pointer-events:none}
 .strip::before{content:"‹" / "";left:0;padding-left:var(--s-4);background:linear-gradient(to left,transparent,var(--bg) 60%)}
@@ -228,7 +231,7 @@ html.large-text{font-size:125%}
 @media(max-width:43.75em){
 :root{--fs-48:2rem;--fs-32:1.75rem;--fs-decade:min(5rem,28vw);--fs-year:min(4.5rem,28vw);--s-48:32px;--s-64:48px}
 .menu nav{margin-right:calc(-1 * var(--s-8))}.menu nav a{padding-inline:var(--s-8)}
-.strip{--strip-pad:12px}.strip a{font-size:1.25rem}.tools{margin-left:calc(-1 * var(--s-8))}
+.strip a{font-size:1.25rem}.tools{margin-left:calc(-1 * var(--s-8))}
 #home section{grid-template-columns:minmax(0,1fr);gap:var(--s-16)}
 #home .side{position:static;display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-8)}#home .say{margin:0}
 #home h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s-8)}#home ol{margin-left:8px}
@@ -252,8 +255,8 @@ html.large-text{font-size:125%}
 /* 高對比模式：系統會換掉顏色，圖示和「你在這裡」要留著 */
 @media(forced-colors:active){
 .icon::before,.voice::before,#list li a::after{forced-color-adjust:none;background:LinkText}
-.strip a,.menu nav a{border-bottom-color:Canvas}.menu nav a[aria-current]{border-bottom-color:CanvasText}
-.strip a[aria-current],#home li:is(.last,.reading) a,:is(.row,.media-switch) button:is([aria-expanded=true],[aria-pressed=true]),.part .reading,.transcript li.current{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:HighlightText}
+.strip span,.menu nav a{border-bottom-color:Canvas}.menu nav a[aria-current]{border-bottom-color:CanvasText}
+.strip a[aria-current] span,#home li:is(.last,.reading) a,:is(.row,.media-switch) button:is([aria-expanded=true],[aria-pressed=true]),.part .reading,.transcript li.current{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:HighlightText}
 .row button[aria-expanded=true]::before,#home li.last a::after{background:HighlightText}
 #bar i,.scale i{forced-color-adjust:none;background:CanvasText}
 }
