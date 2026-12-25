@@ -4,165 +4,35 @@
 <meta name="description" content="智能障礙者在臺灣的歷史。照年份看，一次看一件事，也可以聽。">
 <title>智能障礙歷史年表</title>
 <link rel="icon" href="icon.svg">
-<style>/* 1) 原色：色碼只寫在這裡。 */
-:root{--white:#fff;--gray-1:#f1f1f1;--gray-2:#767676;--gray-3:#4a4a4a;--black:#111;--cobalt:#0047ab;--cobalt-dark:#00357f;--cobalt-pale:#e8effa;--signal-yellow:#ffd500}
-/* 2) 用途：下面的樣式只用這一層。藍色＝可以按；黃色＝你在這裡。 */
-:root{color-scheme:light;
---page:var(--white);--ink:var(--black);--quiet:var(--gray-3);--soft:var(--gray-1);--rule:var(--gray-2);
---press:var(--cobalt);--on-press:var(--white);--press-hover:var(--cobalt-pale);--press-down:var(--cobalt-dark);--here:var(--signal-yellow);
---font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Noto Sans CJK TC",sans-serif;--font-title:"Title TC",var(--font);--font-year:"Year",var(--font);
---small:1.25rem;--body:1.75rem;--head:2.5rem;--name:4.5rem;--decade:7.5rem;--year:7rem;
---s1:8px;--s2:16px;--s3:24px;--s4:32px;--s6:48px;--s8:64px;
---touch:64px;--radius:4px;--line:8px;--quick:150ms ease-out}
-@font-face{font-family:"Year";src:url(data:font/woff2;base64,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) format("woff2");font-weight:800;font-display:swap;unicode-range:U+30-39}
-@font-face{font-family:"Title TC";src:url(data:font/woff2;base64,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) format("woff2");font-weight:900;font-display:swap}
-
-*,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
-html{scroll-padding:88px 0 112px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--page);color:var(--ink);font:400 var(--body)/1.7 var(--font);overflow-wrap:anywhere;line-break:strict;text-autospace:normal;text-spacing-trim:space-all}
-h1,h2,h3,h4,p,ol,figure{margin:0;padding:0}
-a{color:var(--press);text-underline-offset:.25em}
-button{font:inherit;color:inherit;background:var(--page);border:0;border-radius:0;cursor:pointer;transition:background-color var(--quick)}
-button:focus-visible,a:focus-visible{outline:4px solid var(--press);outline-offset:4px}
-h1:focus,main:focus{outline:0}
-.skip{position:absolute;left:-9999px}.skip:focus{left:var(--s1);top:var(--s1);z-index:9;background:var(--page);padding:var(--s1)}
-
-/* 打開中 */
-html.sheet-loading main,html.sheet-loading nav{visibility:hidden}
-html.sheet-loading body::after{content:"年表正在打開，請等一下";position:fixed;inset:40% var(--s2) auto;text-align:center}
-
-/* 圖示：只幫忙認，旁邊都有字 */
-.icon::before,.voice::before,#list li button::after{content:"";display:inline-block;flex:none;width:1.2em;height:1.2em;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
-.say,.voice{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l6-5v16l-6-5H3z'/%3E%3Cpath d='M16 8q4 4 0 8M18.5 5q7 7 0 14' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3C/svg%3E")}
-.say.on{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5h14v14H5z'/%3E%3C/svg%3E")}
-#next,#list li button{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12h17M13 5l7 7-7 7' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E")}
-#prev{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 12H4M11 5l-7 7 7 7' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E")}
-#back{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3v18M5 6h15M5 12h15M5 18h15' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E")}
-#speakers button{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 8l8 8 8-8' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E")}
-#speakers button[aria-expanded=true]::before{transform:rotate(180deg)}
-
-/* 上面：年代 */
-.sample{background:var(--soft);color:var(--quiet);font-size:var(--small);line-height:1.5;padding:var(--s1) 4vw}
-nav{position:sticky;top:0;z-index:2;display:flex;background:var(--page);border-bottom:2px solid var(--ink);overflow-x:auto;padding:0 4vw}
-nav button{flex:1 0 auto;min-width:44px;min-height:var(--touch);font:800 var(--body)/1 var(--font-year);color:var(--press);border-bottom:var(--line) solid transparent;padding:var(--s1) 2px 0}
-nav button[aria-current]{background:var(--here);color:var(--ink);border-color:var(--ink)}
-nav button:focus-visible,#list li button:focus-visible{outline-offset:-6px}
-
-/* 年表 */
-#home{max-width:1200px;margin:0 auto;padding:var(--s6) 4vw var(--s8)}
-#home h1{font:900 var(--name)/1.2 var(--font-title);letter-spacing:.02em}
-#home section{display:grid;grid-template-columns:4fr 8fr;gap:var(--s4);margin-top:var(--s8)}
-#home .side{position:sticky;top:96px;align-self:start}#home .say{margin-top:var(--s2)}
-#home h2{font-size:var(--body);line-height:1.2}
-#home h2 b,#year b{font-family:var(--font-year);font-weight:800;letter-spacing:-.03em;line-height:.9;white-space:nowrap}
-#home h2 b{display:block;font-size:var(--decade);margin-left:-.04em}
-#home ol{list-style:none;border-left:var(--line) solid var(--ink)}
-#home li{position:relative;border-bottom:1px solid var(--rule)}
-#home li:first-child{border-top:1px solid var(--rule)}
-#home li::before{content:"";position:absolute;z-index:1;left:-16px;top:50%;width:24px;height:24px;margin-top:-12px;border:4px solid var(--ink);border-radius:50%;background:var(--page);pointer-events:none}
-#list li button{display:flex;align-items:center;gap:var(--s2);width:100%;min-height:80px;padding:var(--s2) var(--s2) var(--s2) var(--s4);text-align:left;line-height:1.4}
-#list li button::after{color:var(--press)}
-#list .when{flex:none;min-width:104px;font-weight:700}
-#list .when b{font:800 2rem/1.2 var(--font-year)}
-#list .when small{display:block;font-size:var(--small)}
-#list .what{flex:1;min-width:0}
-#list img{flex:none;width:112px;height:80px;object-fit:cover}
-.voice{display:flex;align-items:center;gap:var(--s1);font-style:normal;font-size:var(--small)}
-#home li.last::before,#home li.reading::before{background:var(--here)}#home li.last button,#home li.reading button{background:var(--here)}#home li.last button::after{color:var(--ink)}
-#home li.last .what::after{content:"剛才看這件";display:block;font-size:var(--small)}
-.more{margin-top:var(--s8);font-size:var(--small)}.more a{display:inline-block;padding:12px 0}
-
-/* 一件事 */
-#one{max-width:1200px;margin:0 auto;padding:var(--s3) 4vw 0;min-height:calc(100dvh - 66px);display:flex;flex-direction:column}
-#bar{display:flex;height:var(--s1);gap:2px}#bar i{flex:1;background:var(--soft)}#bar i.on{background:var(--ink)}
-.page{flex:1;display:grid;grid-template-columns:1fr;gap:var(--s6);align-content:center;align-items:start;padding:var(--s3) 0 var(--s4)}
-.page.with-photo{grid-template-columns:6fr 6fr}
-.words{max-width:30em;min-width:0}
-figure img{display:block;width:100%;max-height:60vh;object-fit:contain;object-position:left top;background:var(--soft)}
-figcaption,.count,.source,.clip .small{color:var(--quiet);font-size:var(--small);line-height:1.6}figcaption{margin-top:var(--s1)}
-#photos .line{width:100%;margin-top:var(--s2)}
-#head{font:inherit}#year,#title{display:block}#year{font-size:var(--head);font-weight:700;line-height:1.2;margin-top:var(--s1)}#year b{font-size:var(--year);margin:0 0 0 -.04em}
-#year small{font-size:var(--body)}
-#title{font-size:var(--head);font-weight:700;line-height:1.4;margin:var(--s2) 0}
-#text p+p{margin-top:var(--s1)}#text .reading{background:var(--here)}
-.source{margin-top:var(--s4)}
-
-/* 按鈕：框線＝一般，實心＝最重要的那一個 */
-.line,.go{display:flex;align-items:center;justify-content:center;gap:var(--s1);min-height:var(--touch);padding:var(--s1) var(--s3);border:3px solid var(--press);border-radius:var(--radius);color:var(--press);font-weight:700;line-height:1.3}
-.go{background:var(--press);color:var(--on-press);flex-direction:row-reverse}
-#say{margin-top:var(--s3)}
-#voices,#others{border-top:2px solid var(--ink);margin-top:var(--s4);padding-top:var(--s2)}
-#voices h2,.clip h3{font-size:var(--body);line-height:1.5;margin-bottom:var(--s1)}
-.row{display:flex;gap:var(--s2);flex-wrap:wrap}.row button{flex:1 1 200px}
-.row button[aria-expanded=true]{background:var(--here);color:var(--ink);border-color:var(--ink)}
-.clip{margin-top:var(--s3)}.clip p{margin-bottom:var(--s1)}
-audio,video,iframe{display:block;width:100%;border:0;margin:0 0 var(--s2)}audio{height:var(--touch)}iframe{aspect-ratio:16/9;background:var(--soft)}iframe.sound{aspect-ratio:auto;height:120px}
-.moves{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--s2);padding:var(--s2) 0;position:sticky;bottom:0;background:var(--page);border-top:2px solid var(--ink)}
-.moves button:disabled{visibility:hidden}
-
-@media(hover:hover){.line:hover,#list li button:hover,nav button:hover{background:var(--press-hover)}.go:hover{background:var(--press-down)}
-nav button[aria-current]:hover,#home li.last button:hover,.row button[aria-expanded=true]:hover{background:var(--here)}}
-.line:active,.go:active{background:var(--press-down);color:var(--on-press)}#list li button:active,nav button:active{background:var(--here)}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-
-@media(max-width:62.5em){:root{--decade:5.5rem;--year:5.5rem;--name:3.5rem;--head:2rem}}
-@media(max-width:43.75em){
-:root{--small:1rem;--body:1.5rem;--head:1.75rem;--name:2.5rem;--decade:min(5rem,28vw);--year:min(4.5rem,28vw);--touch:56px;--s6:32px;--s8:48px}
-html{scroll-padding:72px 0 88px}
-nav{padding:0 4px}nav button{font-size:1.25rem}
-#home{padding-left:16px;padding-right:16px}
-#home section{grid-template-columns:1fr;gap:var(--s2)}
-#home .side{position:static;display:flex;flex-direction:column;align-items:flex-start;gap:var(--s1)}#home .say{margin:0;padding:var(--s1) 12px;font-size:1.25rem}
-#home h2{display:flex;align-items:baseline;gap:var(--s1)}
-#home ol{margin-left:8px}
-#list li button{display:grid;grid-template-columns:1fr auto auto;gap:0 var(--s1);padding:12px 4px 12px 24px}
-#list .when{grid-column:1;width:auto}#list .when b{font-size:1.5rem}#list .when small{display:inline;font-size:var(--small);margin-left:4px}
-#list .what{grid-column:1}#list .voice{grid-column:1}
-#list img{grid-column:2;grid-row:1/4;width:80px;height:64px}#list li button::after{grid-column:3;grid-row:1/4}
-#one{padding:var(--s2) 16px 0;min-height:calc(100dvh - 58px)}#bar{gap:1px}
-.page,.page.with-photo{grid-template-columns:minmax(0,1fr);gap:var(--s2);align-content:start;padding:var(--s2) 0}
-figure img{max-height:32vh}#title{margin:var(--s1) 0}
-#say{width:100%}.row button{flex:1 1 130px;font-size:1.25rem;padding:var(--s1)}
-.moves{grid-template-columns:1fr 1.35fr 1fr;gap:var(--s1);padding:var(--s1) 0}.moves button{font-size:1.25rem;padding:4px;gap:4px;white-space:nowrap}
-}
-@media(max-width:22.5em){nav button{font-size:1.125rem}.moves .icon::before{display:none}}
-@media(max-height:35em){nav,.moves,#home .side{position:static}}
-/* 使用者把字放很大時：按鈕一排一個，不擋住內文 */
-@media(max-width:19em){:root{--name:min(2.5rem,12vw)}.moves{position:static;grid-template-columns:1fr}.moves button:disabled{display:none}#home h2{flex-wrap:wrap}#list img{display:none}}
-/* 高對比模式：系統會換掉顏色，圖示和「你在這裡」要留著 */
-@media(forced-colors:active){
-.icon::before,.voice::before,#list li button::after{forced-color-adjust:none;background:ButtonText}
-nav button{border-bottom-color:Canvas}
-nav button[aria-current],#home li.last button,#home li.reading button,.row button[aria-expanded=true],#text .reading{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:HighlightText}
-.row button[aria-expanded=true]::before,#home li.last button::after{background:HighlightText}
-#bar i{forced-color-adjust:none;background:GrayText}#bar i.on{background:CanvasText}
-}
-</style></head><body>
+<link rel="stylesheet" href="site.css?v=2f8f08b9">
+</head><body class="easy at-home">
 <noscript><style>html.sheet-loading body::after{content:none}</style><p>請開啟 JavaScript 才能看年表。</p></noscript>
 <a class="skip" href="#content">跳到主要內容</a>
-<header id="sample" class="sample" hidden><p>內容還在整理，現在放的是示範資料</p></header>
-<nav id="decades" aria-label="選擇年代"></nav>
+<header class="site-header">
+  <p class="sample" id="sample" hidden>內容還在整理，現在放的是示範資料</p>
+  <div class="menu">
+    <a class="brand" href="index.html">智能障礙歷史年表</a>
+    <nav aria-label="網站"><a href="index.html" aria-current="page">年表</a><a href="more.html">更多資料</a></nav>
+  </div>
+</header>
+<div class="strip" id="strip"><nav id="decadeNav" aria-label="選擇年代"></nav></div>
 <main id="content" tabindex="-1">
 <div id="home">
   <h1>智能障礙歷史年表</h1>
   <div id="list"></div>
-  <p class="more"><a href="more.html">更多資料（給老師和研究者）</a></p>
+  <p class="to-more"><a href="more.html">更多資料（給老師和研究者）</a></p>
 </div>
 <article id="one" hidden aria-labelledby="head">
-  <div id="bar" aria-hidden="true"></div>
-  <div class="page">
-    <div id="photos" hidden></div>
-    <div class="words">
-      <p class="count" id="count"></p>
-      <h1 id="head" tabindex="-1"><span id="year"></span> <span id="title"></span></h1>
-      <div id="text"></div>
-      <button type="button" class="line icon say" id="say">唸給我聽</button>
-      <section id="voices" hidden><h2>聽他們說</h2><div class="row" id="speakers"></div><div id="clip" hidden></div></section>
-      <section id="others" hidden></section>
-      <p class="source" id="source"></p>
-    </div>
-  </div>
-  <div class="moves"><button type="button" class="line icon" id="prev">上一個</button><button type="button" class="line icon" id="back">回到年表</button><button type="button" class="go icon" id="next">下一個</button></div>
+  <div class="progress"><div id="bar" aria-hidden="true"><i></i></div><p class="count" id="count"></p></div>
+  <h1 id="head" tabindex="-1"><span id="year"></span> <span id="title"></span></h1>
+  <section class="part"><h2>發生了什麼</h2><div id="text"></div></section>
+  <section class="part" id="why" hidden><h2>為什麼重要</h2><p id="reason"></p></section>
+  <figure id="picture" hidden></figure>
+  <button type="button" class="btn icon say" id="say">唸給我聽</button>
+  <section id="voices" hidden><h2>聽他們說</h2><div class="row" id="speakers"></div><div id="clip" hidden></div></section>
+  <section id="others" hidden></section>
+  <p class="source" id="source"></p>
+  <nav class="moves" aria-label="換一件事"><a class="btn icon" id="prev" href="#">上一個</a><a class="btn icon" id="back" href="index.html">回到年表</a><a class="btn primary icon" id="next" href="#">下一個</a></nav>
 </article>
 </main>
 
@@ -177,6 +47,19 @@ const SheetData = (() => {
   const SPEAKERS = {'智能障礙者':'self','教育工作者':'teacher'};
   const text = v => String(v ?? '').replace(/\r\n?/g, '\n').trim();
   const hidden = v => /^(否|不|no|n|false|0|隱藏)$/i.test(text(v));
+
+  // Pictures of events live in the images folder of this site; the sheet holds only the file name.
+  function imageFile(value) {
+    const name = text(value).replace(/^images\//, '');
+    return /^[^\\\/:*?"<>|#%]+\.(jpe?g|png|webp|gif)$/i.test(name) ? {src: 'images/' + encodeURIComponent(name)} : null;
+  }
+  // The optional tab 年代: one line under each decade.
+  function toDecades(rows) {
+    const out = {};
+    for (const r of rows) { const m = text(r['年代']).match(/^(\d{3})0/); if (m && text(r['導讀'])) out[m[1] + '0'] = text(r['導讀']); }
+    return out;
+  }
+  const yes = v => /^(是|yes|y|true|1|v|✓|✔)$/i.test(text(v));
 
   function parseCSV(source) {
     const rows = []; let row = [], cell = '', quoted = false;
@@ -216,7 +99,7 @@ const SheetData = (() => {
   }
 
   function toEvents(rows, newsCount, problems = []) {
-    const out = [], seen = new Set();
+    const out = [], seen = new Set(), turning = new Set();
     for (const r of rows) {
       const where = `「事件」第 ${r._row} 列`;
       if (hidden(r['顯示'])) continue;
@@ -242,6 +125,14 @@ const SheetData = (() => {
       const e = {id, type: TRACK_TYPES[track], track, date: d.date, precision, certainty: precision === 'decade' ? 'approx' : 'sure',
         title, summary: text(r['完整說明']) || title, memo: text(r['備註']), easy: text(r['易讀介紹']),
         source: text(r['資料來源']) || '未註明', why: text(r['精選理由']), importance: 2};
+      // Optional columns written for the easy pages. Empty ones are simply not shown.
+      e.plain = text(r['白話標題']); e.happened = text(r['發生了什麼']); e.matters = text(r['為什麼重要']);
+      e.image = imageFile(r['圖片']); e.imageAlt = text(r['圖片替代文字']);
+      if (text(r['圖片']) && !e.image) problems.push(`${where}：圖片「${text(r['圖片'])}」不是檔名，已略過。請填 images 資料夾裡的檔名，例如 1990-law.jpg。`);
+      if (e.image && !e.imageAlt) { problems.push(`${where}：有圖片，但是沒有填圖片替代文字。`); e.imageAlt = (e.plain || title) + '的圖片'; }
+      const decade = Math.floor(+d.date.slice(0, 4) / 10);
+      e.key = yes(r['轉折點']) && !turning.has(decade);
+      if (e.key) turning.add(decade); else if (yes(r['轉折點'])) problems.push(`${where}：同一個年代已經有轉折點，這一件照一般事件顯示。`);
       if (precision === 'decade') e.when = Math.floor(+d.date.slice(0, 4) / 10) * 10 + '年代';
       if (news != null) e.news = news;
       out.push(e);
@@ -324,7 +215,7 @@ const SheetData = (() => {
     const problems = [];
     const events = toEvents(rows.events || [], newsCount, problems);
     const media = toMedia(rows.media || [], events.map(e => e.id), problems);
-    return {events, media, problems, origin};
+    return {events, media, decades: toDecades(rows.decades || []), problems, origin};
   }
 
   const CACHE_KEY = 'history-timeline.sheet.v1', SKIP_KEY = 'history-timeline.sheet.skip';
@@ -340,8 +231,10 @@ const SheetData = (() => {
         if (!rows.length || !required.every(h => rows[0].map(text).includes(h))) throw new Error('unexpected columns in ' + sheet);
         return toObjects(rows);
       };
-      const [events, media] = await Promise.all([get(config.eventsSheet || '事件', ['編號', '日期', '標題']), get(config.mediaSheet || '附件', ['事件編號', '種類'])]);
-      return {events, media};
+      // Without the tab there are no lines; if only this request fails, load() keeps the last ones.
+      const intros = get(config.decadesSheet || '年代', ['年代', '導讀']).catch(e => /^unexpected/.test(e.message) ? [] : null);
+      const [events, media, decades] = await Promise.all([get(config.eventsSheet || '事件', ['編號', '日期', '標題']), get(config.mediaSheet || '附件', ['事件編號', '種類']), intros]);
+      return {events, media, decades};
     } finally { clearTimeout(timer); }
   }
   // Live sheet -> last copy saved in this browser -> snapshot built into the page.
@@ -355,6 +248,7 @@ const SheetData = (() => {
     if (!cached || cached.sheetId !== config.sheetId || !cached.rows) cached = null;
     try {
       const rows = await fetchRows(config, cached ? 3000 : 5000);
+      rows.decades = rows.decades || cached?.rows.decades || snapshot.decades;
       const data = build(rows, newsCount, 'sheet');
       if (!data.events.length) throw new Error('no usable events');
       try { localStorage.setItem(CACHE_KEY, JSON.stringify({sheetId: config.sheetId, saved: Date.now(), rows})); } catch {}
@@ -371,8 +265,48 @@ const SheetData = (() => {
   return {TRACK_NAMES, PRECISIONS, KINDS, SPEAKERS, parseCSV, toObjects, parseDateText, toEvents, toMedia, parseTranscript, resolveLink, build, csvUrl, load, distrust};
 })();
 
-const SITE_CONFIG = {"sheetId": "1epfZo0bWhy4XogVuadZny3zy7Yt11Wrish0nwKrA_L4", "eventsSheet": "事件", "mediaSheet": "附件", "sample": true};
+const SITE_CONFIG = {"sheetId": "1epfZo0bWhy4XogVuadZny3zy7Yt11Wrish0nwKrA_L4", "eventsSheet": "事件", "mediaSheet": "附件", "decadesSheet": "年代", "sample": true};
 const SHEET_SNAPSHOT = {"events": [{"編號": "n0", "顯示": "是", "類型": "剪報", "日期": "1962-01-15", "日期精確度": "日", "標題": "幼獅社", "完整說明": "中央日報 1962.01.15 的報導。用詞：白痴／低能；主要觀點：期待正常化/健全主義。", "備註": "", "易讀介紹": "", "資料來源": "中央日報，1962-01-15", "精選理由": "資料裡最早的一篇剪報", "剪報序號": "0"}, {"編號": "n2", "顯示": "是", "類型": "剪報", "日期": "1964-07-15", "日期精確度": "日", "標題": "設班 教育局告家長書", "完整說明": "中央日報 1964.07.15 的報導。用詞：智能不足；主要觀點：無。", "備註": "", "易讀介紹": "", "資料來源": "中央日報，1964-07-15", "精選理由": "「智能不足」這個詞第一次出現在剪報裡", "剪報序號": "2"}, {"編號": "n18", "顯示": "是", "類型": "剪報", "日期": "1967-09-25", "日期精確度": "日", "標題": "特教法草案", "完整說明": "中央日報 1967.09.25 的報導。用詞：白痴／低能、智能不足；主要觀點：倡議。", "備註": "", "易讀介紹": "", "資料來源": "中央日報，1967-09-25", "精選理由": "分類為「政策公告及回應—立法」", "剪報序號": "18"}, {"編號": "b1", "顯示": "是", "類型": "適應行為量表", "日期": "1970", "日期精確度": "年代", "標題": "引進文蘭社會成熟量表", "完整說明": "引進文蘭社會成熟量表。", "備註": "未建立國內常模。", "易讀介紹": "1970 年代，臺灣開始用一份美國的評量。\n它看孩子在生活中會做哪些事。\n可是那時候，還沒有用臺灣孩子的資料來比較。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "r0", "顯示": "是", "類型": "研究", "日期": "1971", "日期精確度": "年", "標題": "第一篇研究", "完整說明": "426 篇研究文獻裡，最早的一篇發表於 1971 年，研究設計是量化研究。", "備註": "", "易讀介紹": "1971 年，臺灣有了第一篇關於智能障礙的研究。\n1970 年代的研究很少，只有 7 篇。", "資料來源": "研究文獻編碼表", "精選理由": "資料裡最早的研究", "剪報序號": ""}, {"編號": "n23", "顯示": "是", "類型": "剪報", "日期": "1971-09-21", "日期精確度": "日", "標題": "教局呼籲就學 增班", "完整說明": "聯合報 1971.09.21 的報導。用詞：智能不足；主要觀點：家長拒絕標籤。", "備註": "", "易讀介紹": "", "資料來源": "聯合報，1971-09-21", "精選理由": "主要觀點「家長拒絕標籤」第一次出現", "剪報序號": "23"}, {"編號": "n26", "顯示": "是", "類型": "剪報", "日期": "1973-06-09", "日期精確度": "日", "標題": "展現學生作品", "完整說明": "聯合報 1973.06.09 的報導。用詞：智能不足；主要觀點：肯定障礙者(學習能力、成就)。", "備註": "", "易讀介紹": "", "資料來源": "聯合報，1973-06-09", "精選理由": "主要觀點「肯定障礙者」第一次出現", "剪報序號": "26"}, {"編號": "n37", "顯示": "是", "類型": "剪報", "日期": "1978-10-02", "日期精確度": "日", "標題": "佳音韻療育中心", "完整說明": "中央日報 1978.10.02 的報導。用詞：智能障礙；主要觀點：家人/專業人員犧牲奉獻。", "備註": "", "易讀介紹": "", "資料來源": "中央日報，1978-10-02", "精選理由": "「智能障礙」這個詞第一次出現在剪報裡", "剪報序號": "37"}, {"編號": "q1", "顯示": "是", "類型": "智力測驗", "日期": "1979", "日期精確度": "年", "標題": "WISC-R 修訂完成", "完整說明": "台灣完成魏克斯勒兒童智力量表（WISC-R）的修訂。", "備註": "適逢特教興盛，個別智力測驗列為甄選學生的項目之一（陳美芳，1985）。", "易讀介紹": "1979 年，臺灣完成兒童智力測驗的修訂版。\n學校用它來了解學生。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "l1", "顯示": "是", "類型": "法規與鑑定", "日期": "1981", "日期精確度": "年", "標題": "福利法明定鑑定工具", "完整說明": "殘障福利法施行細則明定智力量表或適應行為量表為鑑定智能不足兒童的工具（張德榮、徐享良，1986）。", "備註": "", "易讀介紹": "1981 年，法律寫清楚：\n要用智力測驗或生活能力的評量，判斷是不是智能障礙。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "rd4", "顯示": "是", "類型": "研究", "日期": "1982", "日期精確度": "年", "標題": "第一篇混合研究", "完整說明": "1982 年出現第一篇混合研究。整份資料共有 17 篇混合研究。", "備註": "", "易讀介紹": "1982 年，第一次有研究同時用數字和訪問來找答案。\n這種研究叫做「混合研究」，一共有 17 篇。", "資料來源": "研究文獻編碼表", "精選理由": "研究設計「混合研究」第一次出現", "剪報序號": ""}, {"編號": "b2", "顯示": "是", "類型": "適應行為量表", "日期": "1984", "日期精確度": "年", "標題": "文蘭適應行為量表", "完整說明": "文蘭社會成熟量表擴展為文蘭適應行為量表（VABS）第一版。", "備註": "", "易讀介紹": "1984 年，這份評量擴充成新的版本。\n它看一個人在生活上會不會做事，叫做「適應行為」。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "rd2", "顯示": "是", "類型": "研究", "日期": "1985", "日期精確度": "年", "標題": "第一篇質性研究", "完整說明": "1985 年出現第一篇質性研究。整份資料共有 63 篇質性研究。", "備註": "", "易讀介紹": "1985 年，第一次有研究去訪問人，聽他們說自己的故事。\n2000 年以後，這種研究才變多。", "資料來源": "研究文獻編碼表", "精選理由": "研究設計「質性研究」第一次出現", "剪報序號": ""}, {"編號": "n60", "顯示": "是", "類型": "剪報", "日期": "1985-02-13", "日期精確度": "日", "標題": "家長陳情", "完整說明": "聯合報 1985.02.13 的報導。用詞：智能不足；主要觀點：倡議。", "備註": "", "易讀介紹": "", "資料來源": "聯合報，1985-02-13", "精選理由": "家長陳情第一次出現在剪報裡", "剪報序號": "60"}, {"編號": "rt5", "顯示": "是", "類型": "研究", "日期": "1986", "日期精確度": "年", "標題": "第一篇權利意識研究", "完整說明": "1986 年出現第一篇以權利意識（包含性與自我倡議）為主題的研究。", "備註": "", "易讀介紹": "1986 年，第一次有研究談智能障礙者的權利。\n也是第一次有研究談「性」。", "資料來源": "研究文獻編碼表", "精選理由": "研究主題「權利意識」第一次出現", "剪報序號": ""}, {"編號": "b3", "顯示": "是", "類型": "適應行為量表", "日期": "1986-02", "日期精確度": "月", "標題": "引進修訂適應行為量表", "完整說明": "引進使用修訂適應行為量表（徐享良，1986）。", "備註": "以美國智能不足協會適應行為量表為藍本。", "易讀介紹": "1986 年，臺灣開始用一份新的評量。\n它看學生在生活中會做哪些事。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "l2", "顯示": "是", "類型": "法規與鑑定", "日期": "1987-03-25", "日期精確度": "日", "標題": "特教法細則分三類", "完整說明": "特殊教育法施行細則訂立。", "備註": "前項智能不足，依個別智力測驗之結果，分為左列三類：\n一、輕度智能不足：個別智力測驗之結果在平均數負三個標準差以上未達平均數負二個標準差。\n二、中度智能不足：個別智力測驗之結果在平均數負四個標準差以上未達平均數負三個標準差。\n三、重度智能不足：個別智力測驗之結果未達平均數負四個標準差。", "易讀介紹": "1987 年，法律依照智力測驗的分數，\n把智能障礙分成輕度、中度、重度三種。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "n87", "顯示": "是", "類型": "剪報", "日期": "1988-04-02", "日期精確度": "日", "標題": "歧視", "完整說明": "中國時報 1988.04.02 的報導。用詞：智能不足、智障、其他用詞；主要觀點：家長拒絕標籤。", "備註": "", "易讀介紹": "", "資料來源": "中國時報，1988-04-02", "精選理由": "「智障」這個詞第一次出現在剪報裡", "剪報序號": "87"}, {"編號": "l3", "顯示": "是", "類型": "法規與鑑定", "日期": "1990-01-12", "日期精確度": "日", "標題": "福利法改稱智能障礙者", "完整說明": "殘障福利法第三條將智能不足改稱為智能障礙者。", "備註": "", "易讀介紹": "1990 年，法律把舊的稱呼「智能不足」，\n改成「智能障礙者」。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "l4", "顯示": "是", "類型": "法規與鑑定", "日期": "1990-06", "日期精確度": "年", "標題": "第二次特殊學生普查", "完整說明": "第二次特殊學生普查。", "備註": "文蘭適應量表發展（簡式，配合普查之需）。", "易讀介紹": "1990 年，教育部第二次調查：\n有多少需要特殊教育的學生。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "q2", "顯示": "是", "類型": "智力測驗", "日期": "1991", "日期精確度": "年", "標題": "WISC-III 出版", "完整說明": "魏氏兒童智力測驗（WISC-III）第三版出版。", "備註": "", "易讀介紹": "1991 年，兒童智力測驗出了第三版。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "n118", "顯示": "是", "類型": "剪報", "日期": "1991-10-13", "日期精確度": "日", "標題": "優生保健法", "完整說明": "中國時報 1991.10.13 的報導。用詞：智障；主要觀點：優生保健。", "備註": "", "易讀介紹": "", "資料來源": "中國時報，1991-10-13", "精選理由": "分類為「政策公告及回應—立法」", "剪報序號": "118"}, {"編號": "l5", "顯示": "是", "類型": "法規與鑑定", "日期": "1997-04-22", "日期精確度": "日", "標題": "特教法改稱智能障礙", "完整說明": "特殊教育法第三條名詞修訂為智能障礙。", "備註": "", "易讀介紹": "1997 年，特殊教育法也改用「智能障礙」這個名稱。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "pm0", "顯示": "是", "類型": "學生人數", "日期": "1999", "日期精確度": "年", "標題": "衛福部統計起點", "完整說明": "1999 年底，全台領有身心障礙證明的智能障礙者 68,044 人。", "備註": "", "易讀介紹": "1999 年，臺灣有 68,044 位智能障礙者。\n之後人數慢慢變多。", "資料來源": "衛福部全台數據", "精選理由": "衛福部數據的第一年", "剪報序號": ""}, {"編號": "n319", "顯示": "是", "類型": "剪報", "日期": "1999-07-07", "日期精確度": "日", "標題": "裝傻免役爭議 倡議修兵役法", "完整說明": "中國時報 1999.07.07 的報導。用詞：智能不足；主要觀點：家長拒絕標籤。", "備註": "", "易讀介紹": "", "資料來源": "中國時報，1999-07-07", "精選理由": "分類為「政策公告及回應—修法」", "剪報序號": "319"}, {"編號": "n348", "顯示": "是", "類型": "剪報", "日期": "2001-04-05", "日期精確度": "日", "標題": "法扶 公設辯護人（智能障礙者也會受惠）", "完整說明": "聯合報 2001.04.05 的報導。用詞：智能障礙；主要觀點：無。", "備註": "", "易讀介紹": "", "資料來源": "聯合報，2001-04-05", "精選理由": "分類為「政策公告及回應—立法」", "剪報序號": "348"}, {"編號": "rd3", "顯示": "是", "類型": "研究", "日期": "2002", "日期精確度": "年", "標題": "第一篇行動研究", "完整說明": "2002 年出現第一篇行動研究。整份資料共有 18 篇行動研究。", "備註": "", "易讀介紹": "2002 年，第一次有老師在自己的教室裡做研究，\n一邊教、一邊改進。\n這種研究叫做「行動研究」。", "資料來源": "研究文獻編碼表", "精選理由": "研究設計「行動研究」第一次出現", "剪報序號": ""}, {"編號": "l6", "顯示": "是", "類型": "法規與鑑定", "日期": "2002-05-09", "日期精確度": "日", "標題": "鑑定標準訂立", "完整說明": "身心障礙及資賦優異學生鑑定標準訂立。", "備註": "本法第三條第二項第一款所稱智能障礙，指個人之智能發展較同年齡者明顯遲緩，且在學習及生活適應能力表現上有嚴重困難者；其鑑定標準如下：\n一、心智功能明顯低下或個別智力測驗結果未達平均數負二個標準差。\n二、學生在自我照顧、動作、溝通、社會情緒或學科學習等表現上較同年齡者有顯著困難情形。", "易讀介紹": "2002 年，政府寫下新的標準，用來判斷學生是不是智能障礙。\n要同時看智力，和學習、生活上的困難。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "q3", "顯示": "是", "類型": "智力測驗", "日期": "2003", "日期精確度": "年", "標題": "WISC-IV 英文版出版", "完整說明": "魏氏兒童智力量表英文第四版（WISC-IV）出版。", "備註": "", "易讀介紹": "2003 年，兒童智力測驗的英文第四版出版。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "b4", "顯示": "是", "類型": "適應行為量表", "日期": "2003", "日期精確度": "年", "標題": "社會適應表現檢核表", "完整說明": "社會適應表現檢核表出版（盧台華等，2003）。", "備註": "國內第一本以 AAMR 五大領域做分量表依據設計的適應行為量表（社會適應表現檢核表之信效度及其相關因素之研究）。", "易讀介紹": "2003 年，臺灣有了自己做的生活能力評量。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "rr3", "顯示": "是", "類型": "研究", "日期": "2003", "日期精確度": "年", "標題": "第一篇性教育介入研究", "完整說明": "2003 年出現第一篇性教育介入的研究。", "備註": "", "易讀介紹": "2003 年，第一次有研究去教智能障礙者認識「性」，\n再看看教得好不好。", "資料來源": "研究文獻編碼表", "精選理由": "權利議題「性教育介入」第一次出現", "剪報序號": ""}, {"編號": "b5", "顯示": "是", "類型": "適應行為量表", "日期": "2004", "日期精確度": "年", "標題": "文蘭中文編譯版出版", "完整說明": "文蘭第一版中文編譯版出版。", "備註": "", "易讀介紹": "2004 年，1984 年那份生活能力評量，出了中文翻譯版。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "rd5", "顯示": "是", "類型": "研究", "日期": "2005", "日期精確度": "年", "標題": "第一篇文獻回顧", "完整說明": "2005 年出現第一篇文獻回顧。整份資料共有 10 篇文獻回顧。", "備註": "", "易讀介紹": "2005 年，第一次有研究整理很多別人的研究。\n這種研究叫做「文獻回顧」。", "資料來源": "研究文獻編碼表", "精選理由": "研究設計「文獻回顧」第一次出現", "剪報序號": ""}, {"編號": "rr2", "顯示": "是", "類型": "研究", "日期": "2005", "日期精確度": "年", "標題": "第一篇自我倡議研究", "完整說明": "2005 年出現第一篇談自我倡議或自我決策的研究。", "備註": "", "易讀介紹": "2005 年，第一次有研究談「自我倡議」。\n意思是：智能障礙者自己說出想要什麼，自己做決定。", "資料來源": "研究文獻編碼表", "精選理由": "權利議題「自我倡議/自我決策」第一次出現", "剪報序號": ""}, {"編號": "rpk", "顯示": "是", "類型": "研究", "日期": "2006", "日期精確度": "年", "標題": "研究篇數最多的一年", "完整說明": "2006 年有 28 篇研究，是整份資料裡最多的一年。", "備註": "", "易讀介紹": "2006 年，是研究最多的一年，有 28 篇。", "資料來源": "研究文獻編碼表", "精選理由": "每年篇數的高峰", "剪報序號": ""}, {"編號": "pn0", "顯示": "是", "類型": "學生人數", "日期": "2008", "日期精確度": "年", "標題": "通報網學生人數起點", "完整說明": "2008 年，全台特教通報網的智能障礙學生 24,945 人。", "備註": "", "易讀介紹": "2008 年，全國學校裡有 24,945 位智能障礙學生。\n這是本站學生人數資料的第一年。", "資料來源": "通報網全台數據", "精選理由": "通報網數據的第一年", "剪報序號": ""}, {"編號": "n524", "顯示": "是", "類型": "剪報", "日期": "2009-05-03", "日期精確度": "日", "標題": "禁治產修法", "完整說明": "聯合晚報 2009.05.03 的報導。用詞：智能不足；主要觀點：倡議。", "備註": "", "易讀介紹": "", "資料來源": "聯合晚報，2009-05-03", "精選理由": "分類為「政策公告及回應—修法」", "剪報序號": "524"}, {"編號": "n537", "顯示": "是", "類型": "剪報", "日期": "2009-12-11", "日期精確度": "日", "標題": "健保給付牙科治療", "完整說明": "聯合報 2009.12.11 的報導。用詞：智能障礙；主要觀點：無。", "備註": "", "易讀介紹": "", "資料來源": "聯合報，2009-12-11", "精選理由": "分類為「政策公告及回應—修法」", "剪報序號": "537"}, {"編號": "pnk", "顯示": "是", "類型": "學生人數", "日期": "2010", "日期精確度": "年", "標題": "智能障礙學生人數最多", "完整說明": "2010 年 26,059 人，之後逐年減少。", "備註": "", "易讀介紹": "2010 年，全國學校裡的智能障礙學生最多，有 26,059 人。\n之後每年慢慢變少。", "資料來源": "通報網全台數據", "精選理由": "智能障礙學生人數的高峰", "剪報序號": ""}, {"編號": "n573", "顯示": "是", "類型": "剪報", "日期": "2011-08-29", "日期精確度": "日", "標題": "資源班飽和拒收輕度智障", "完整說明": "中國時報 2011.08.29 的報導。用詞：智障、智能障礙；主要觀點：無。", "備註": "", "易讀介紹": "", "資料來源": "中國時報，2011-08-29", "精選理由": "2010 年代第一篇招生、安置的報導", "剪報序號": "573"}, {"編號": "l7", "顯示": "是", "類型": "法規與鑑定", "日期": "2012-09-28", "日期精確度": "日", "標題": "鑑定標準修訂", "完整說明": "身心障礙及資賦優異學生鑑定標準修訂（第一次針對智能障礙修訂）。", "備註": "本法第三條第一款所稱智能障礙，指個人之智能發展較同年齡者明顯遲緩，且在學習及生活適應能力表現上有顯著困難者。\n前項所定智能障礙，其鑑定基準依下列各款規定：\n一、心智功能明顯低下或個別智力測驗結果未達平均數負二個標準差。\n二、學生在生活自理、動作與行動能力、語言與溝通、社會人際與情緒行為等任一向度及學科（領域）學習之表現較同年齡者有顯著困難情形。", "易讀介紹": "2012 年，判斷學生是不是智能障礙的標準修改了。\n要看的生活能力項目，寫得更清楚。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "pxl", "顯示": "是", "類型": "學生人數", "日期": "2013", "日期精確度": "年", "標題": "學習障礙學生人數超過智能障礙", "完整說明": "2013 年起，學習障礙學生（26,797 人）多於智能障礙學生（25,088 人）。", "備註": "", "易讀介紹": "2013 年，在全國的學校裡，\n學習障礙的學生，第一次比智能障礙的學生多。", "資料來源": "通報網全台數據", "精選理由": "學習障礙與智能障礙的人數交叉", "剪報序號": ""}, {"編號": "q4", "顯示": "是", "類型": "智力測驗", "日期": "2014", "日期精確度": "年", "標題": "WISC-V 英文版出版", "完整說明": "魏氏兒童智力量表英文第五版（WISC-V）出版。", "備註": "", "易讀介紹": "2014 年，兒童智力測驗的英文第五版出版。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "pm1", "顯示": "是", "類型": "學生人數", "日期": "2014", "日期精確度": "年", "標題": "智能障礙總人數破十萬", "完整說明": "2014 年底 100,588 人，第一次超過十萬人。到 2024 年底是 102,556 人。", "備註": "", "易讀介紹": "2014 年，臺灣的智能障礙者超過十萬人。", "資料來源": "衛福部全台數據", "精選理由": "衛福部數據第一次超過十萬人", "剪報序號": ""}, {"編號": "q5", "顯示": "是", "類型": "智力測驗", "日期": "2018-09", "日期精確度": "月", "標題": "WISC-V 中文版出版", "完整說明": "魏氏兒童智力量表中文第五版（WISC-V）出版。", "備註": "", "易讀介紹": "2018 年，新的兒童智力測驗中文版出版。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "pxa", "顯示": "是", "類型": "學生人數", "日期": "2022", "日期精確度": "年", "標題": "自閉症學生人數超過智能障礙", "完整說明": "2022 年起，自閉症學生（18,853 人）多於智能障礙學生（17,608 人）。", "備註": "", "易讀介紹": "2022 年，在全國的學校裡，\n自閉症的學生，第一次比智能障礙的學生多。", "資料來源": "通報網全台數據", "精選理由": "自閉症與智能障礙的人數交叉", "剪報序號": ""}, {"編號": "n737", "顯示": "是", "類型": "剪報", "日期": "2022-08-12", "日期精確度": "日", "標題": "智障母誤棄嬰", "完整說明": "聯合報 2022.08.12 的報導。用詞：智能障礙；主要觀點：沈重負擔/同情憐憫。", "備註": "", "易讀介紹": "", "資料來源": "聯合報，2022-08-12", "精選理由": "資料裡最晚的一篇剪報", "剪報序號": "737"}, {"編號": "pt", "顯示": "是", "類型": "學生人數", "日期": "2023", "日期精確度": "年", "標題": "台北市特教學校智障學生減少", "完整說明": "台北市四所特教學校的智能障礙學生，從 2003 年 259 人減為 2023 年 83 人。", "備註": "", "易讀介紹": "臺北市有四所特殊教育學校。\n裡面的智能障礙學生，2003 年有 259 人，2023 年只剩 83 人。", "資料來源": "台北市年報", "精選理由": "台北市特教學校數據的頭尾", "剪報序號": ""}, {"編號": "pn1", "顯示": "是", "類型": "學生人數", "日期": "2024", "日期精確度": "年", "標題": "智能障礙學生人數", "完整說明": "2024 年 16,800 人，比高峰的 2010 年減少 36%。", "備註": "", "易讀介紹": "2024 年，全國學校裡的智能障礙學生有 16,800 人，\n比 2010 年少了很多。\n可是全臺灣的智能障礙者，還是有十萬人左右。", "資料來源": "通報網全台數據", "精選理由": "通報網數據的最後一年", "剪報序號": ""}, {"編號": "l8", "顯示": "是", "類型": "法規與鑑定", "日期": "2024-04-29", "日期精確度": "日", "標題": "鑑定辦法再修訂", "完整說明": "特殊教育學生及幼兒鑑定辦法（第二次針對智能障礙修訂）。", "備註": "原因說明：智能發展改成心智功能；修正第一項「學習及生活適應能力」為「適應行為及學業學習」（參考國際上評估工具為適應行為量表（adapted behavior），不僅限於生活適應）。\n本法第三條第一款所稱智能障礙，指個人在發展階段，其心智功能、適應行為及學業學習表現，較同年齡者有顯著困難。\n前項所定智能障礙，其鑑定基準依下列各款規定：\n一、心智功能明顯低下或個別智力測驗結果未達平均數負二個標準差。\n二、學生在生活自理、動作與行動能力、語言與溝通、社會人際與情緒行為等任一向度及學科（領域）學習之表現較同年齡者有顯著困難情形。", "易讀介紹": "2024 年，判斷學生是不是智能障礙的辦法又修改了。\n要看想事情的能力、生活能力和學習表現。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}], "media": []};
+/* Shared by both pages: the sample notice, the skip link and the strip of decades. */
+const SiteMenu = (() => {
+  const strip = document.getElementById('strip'), nav = document.getElementById('decadeNav'), content = document.getElementById('content');
+  let shown = null;
+  document.getElementById('sample').hidden = !SITE_CONFIG.sample;
+  // Plain clicks may be handled in the page; Ctrl, Shift and middle clicks keep opening new tabs.
+  const plain = e => !(e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey);
+  const onLink = (link, act) => link.addEventListener('click', e => { if (plain(e)) { e.preventDefault(); act(e); } });
+  // Keep the address: it says which event or which list is open.
+  onLink(document.querySelector('.skip'), () => { content.focus({preventScroll: true}); content.scrollIntoView(); });
+  // Fade the edge that hides more decades.
+  function edges() {
+    strip.classList.toggle('more-left', nav.scrollLeft > 2);
+    strip.classList.toggle('more-right', nav.scrollLeft < nav.scrollWidth - nav.clientWidth - 2);
+  }
+  function reveal() {
+    const a = nav.querySelector('[aria-current]');
+    if (a) nav.scrollLeft = a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2;
+    edges();
+  }
+  nav.addEventListener('scroll', edges, {passive: true});
+  new ResizeObserver(reveal).observe(nav);
+  // The year digits get wider when their font arrives.
+  document.fonts.addEventListener('loadingdone', reveal);
+  function fill(decades, href) {
+    nav.replaceChildren(...decades.map(d => {
+      const a = document.createElement('a');
+      a.href = href(d); a.dataset.decade = d; a.textContent = d; a.setAttribute('aria-label', d + ' 年代');
+      return a;
+    }));
+    shown = null; edges();
+  }
+  function mark(decade) {
+    if (decade === shown) return;
+    shown = decade;
+    for (const a of nav.children) if (+a.dataset.decade === decade) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    reveal();
+  }
+  return {fill, mark, plain, onLink};
+})();
 /* Pure helpers for the easy timeline; shared with the tests. */
 const EasyModel = (() => {
   const year = e => +e.date.slice(0, 4);
@@ -381,8 +315,10 @@ const EasyModel = (() => {
   const key = e => e.date.slice(0, 4) + (e.date.length > 4 ? e.date.slice(4) : '~');
   const order = events => events.map((e, i) => [e, i]).sort((a, b) => key(a[0]) < key(b[0]) ? -1 : key(a[0]) > key(b[0]) ? 1 : a[1] - b[1]).map(x => x[0]);
   const when = e => e.when || year(e) + ' 年';
-  // Easy text line by line; without it, the first part of the summary, one sentence per line.
+  const title = e => e.plain || e.title;
+  // What happened, line by line: the new column first, then the easy text; without it, the first part of the summary, one sentence per line.
   function lines(e) {
+    if (e.happened) return e.happened.split('\n').map(s => s.trim()).filter(Boolean);
     if (e.easy) return e.easy.split('\n').map(s => s.trim()).filter(Boolean);
     const plain = e.summary.replace(/用詞：[\s\S]*$/, '').trim() || e.summary;
     return (plain.match(/[^。！？\n]+[。！？]?/g) || [plain]).map(s => s.trim()).filter(Boolean);
@@ -391,19 +327,19 @@ const EasyModel = (() => {
   function attachments(event, media) {
     const mine = media.filter(m => m.events.includes(event.id));
     return {
-      photos: mine.filter(m => m.kind === 'photo' || m.kind === 'clip').sort((a, b) => (a.kind === 'clip') - (b.kind === 'clip')),
       voices: SPEAKERS.map(([id, name]) => ({id, name, items: mine.filter(m => m.speaker === id)})).filter(g => g.items.length),
       others: mine.filter(m => !m.speaker && ['audio', 'video', 'text'].includes(m.kind))
     };
   }
-  return {year, decade, order, when, lines, attachments, SPEAKERS};
+  return {year, decade, order, when, title, lines, attachments, SPEAKERS};
 })();
 function boot(SHEET){
 /* Easy timeline: the whole line of years first, then one event per page. */
 const M = EasyModel, $ = id => document.getElementById(id);
 const E = M.order(SHEET.events), MEDIA = SHEET.media, DECADES = [...new Set(E.map(M.decade))];
 const speech = window.speechSynthesis, HOME_TITLE = document.title;
-let current = -1, last = -1, run = 0, pushed = false;
+let current = -1, last = -1, run = 0, pushed = false, chosen = false;
+const address = k => '#event-' + E[k].id;
 const make = (tag, props = {}, ...children) => { const n = Object.assign(document.createElement(tag), props); n.append(...children); return n; };
 
 // "1970年代" → big "1970", small "年代".
@@ -412,53 +348,46 @@ function years(text) {
   return m ? [make('b', {textContent: m[1]}), ...(m[2] ? [make('small', {textContent: m[2]})] : [])] : [text];
 }
 
-$('sample').hidden = !SITE_CONFIG.sample;
-
 /* ---- the timeline ---- */
 const rows = [];
-$('decades').append(...DECADES.map(d => { const b = make('button', {type: 'button', textContent: d}); b.dataset.decade = d; b.setAttribute('aria-label', d + ' 年代'); return b; }));
+SiteMenu.fill(DECADES, d => '#d' + d);
 $('list').append(...DECADES.map(d => {
   const list = make('ol');
   E.forEach((e, k) => {
     if (M.decade(e) !== d) return;
-    const has = M.attachments(e, MEDIA), b = make('button', {type: 'button'});
+    const has = M.attachments(e, MEDIA), b = make('a', {href: address(k)});
     b.dataset.event = k;
-    b.append(make('span', {className: 'when'}, ...years(e.when || String(M.year(e)))), make('span', {className: 'what', textContent: e.title}));
-    if (has.photos.length) b.append(picture(has.photos[0], '', true));
+    b.append(make('span', {className: 'when'}, ...years(e.when || String(M.year(e)))), make('span', {className: 'what', textContent: M.title(e)}));
+    if (e.key) {
+      b.lastChild.prepend(make('span', {className: 'sr-only', textContent: '轉折點：'}));
+      if (e.matters) b.lastChild.append(make('span', {className: 'matters'}, make('b', {textContent: '為什麼重要：'}), e.matters));
+    }
+    if (e.image) b.prepend(picture(e, '', true));
     if (has.voices.length) b.append(make('em', {className: 'voice', textContent: '聽他們說'}));
-    rows[k] = make('li', {}, b); list.append(rows[k]);
+    rows[k] = make('li', {className: e.key ? 'key' : ''}, b); list.append(rows[k]);
   });
-  const say = make('button', {type: 'button', className: 'line icon say', textContent: '唸給我聽', hidden: !speech});
+  const say = make('button', {type: 'button', className: 'btn icon say', textContent: '唸給我聽', hidden: !speech});
   say.setAttribute('aria-describedby', 'name' + d);
-  say.onclick = () => readAloud(say, E.flatMap((e, k) => M.decade(e) === d ? [[M.when(e) + '，' + e.title, rows[k]]] : []));
-  return make('section', {id: 'd' + d}, make('div', {className: 'side'}, make('h2', {id: 'name' + d}, make('b', {textContent: d}), '年代'), say), list);
+  const intro = SHEET.decades[d];
+  say.onclick = () => readAloud(say, [...(intro ? [[intro]] : []), ...E.flatMap((e, k) => M.decade(e) === d ? [[[M.when(e), M.title(e), e.key && e.matters].filter(Boolean).join('，'), rows[k]]] : [])]);
+  return make('section', {id: 'd' + d}, make('div', {className: 'side'}, make('h2', {id: 'name' + d, tabIndex: -1}, make('b', {textContent: d}), '年代'), intro ? make('p', {className: 'intro', textContent: intro}) : '', say), list);
 }));
-$('bar').append(...E.map(() => make('i')));
 
-function markDecade(d) {
-  for (const b of $('decades').children) {
-    if (+b.dataset.decade !== d) { b.removeAttribute('aria-current'); continue; }
-    if (b.hasAttribute('aria-current')) continue;
-    b.setAttribute('aria-current', 'true');
-    $('decades').scrollLeft = b.offsetLeft - ($('decades').clientWidth - b.offsetWidth) / 2;
-  }
-}
 function decadeOnScreen() {
   if (current >= 0) return;
-  const line = $('decades').getBoundingClientRect().bottom + 40;
+  const line = $('strip').getBoundingClientRect().bottom + 40;
   let d = DECADES[0];
   for (const x of DECADES) if ($('d' + x).getBoundingClientRect().top <= line) d = x;
   if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) d = DECADES[DECADES.length - 1];
-  markDecade(d);
+  SiteMenu.mark(d);
 }
 addEventListener('scroll', decadeOnScreen, {passive: true});
 
 /* ---- pictures, sound and words ---- */
-function picture(m, alt, lazy) {
+function picture({image}, alt, lazy) {
   const img = make('img', {alt, loading: lazy ? 'lazy' : 'eager', referrerPolicy: 'no-referrer'});
-  let tried = false;
-  img.onerror = () => { if (m.link.backup && !tried) { tried = true; img.src = m.link.backup; } else (img.closest('figure') || img).hidden = true; };
-  img.src = m.link.src;
+  img.onerror = () => { (img.closest('figure') || img).hidden = true; };
+  img.src = image.src;
   return img;
 }
 function frame(m, sound) {
@@ -483,27 +412,10 @@ function card(m) {
   for (const s of [m.caption, m.credit]) if (s) box.append(make('p', {className: 'small', textContent: s}));
   return box;
 }
-function showPhotos(photos) {
-  const box = $('photos'); box.hidden = !photos.length; box.replaceChildren();
-  box.parentNode.classList.toggle('with-photo', !!photos.length);
-  if (!photos.length) return;
-  let n = 0; const holder = make('div'); holder.setAttribute('aria-live', 'polite');
-  const draw = () => {
-    const m = photos[n], fig = make('figure', {}, picture(m, m.alt, false));
-    if (m.caption || m.credit) fig.append(make('figcaption', {textContent: [m.caption, m.credit].filter(Boolean).join('　')}));
-    holder.replaceChildren(fig);
-  };
-  draw(); box.append(holder);
-  if (photos.length > 1) {
-    const label = () => `看下一張（${n + 1}／${photos.length}）`, b = make('button', {type: 'button', className: 'line', textContent: label()});
-    b.onclick = () => { n = (n + 1) % photos.length; draw(); b.textContent = label(); };
-    box.append(b);
-  }
-}
 function showVoices(groups) {
   $('voices').hidden = !groups.length; $('clip').hidden = true; $('clip').replaceChildren();
   const buttons = groups.map(g => {
-    const b = make('button', {type: 'button', className: 'line icon', textContent: g.name});
+    const b = make('button', {type: 'button', className: 'btn icon', textContent: g.name});
     b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'clip');
     b.onclick = () => {
       stopReading();
@@ -515,7 +427,7 @@ function showVoices(groups) {
     const draw = n => {
       const box = card(g.items[n]);
       if (g.items.length > 1) {
-        const more = make('button', {type: 'button', className: 'line', textContent: `聽下一段（${n + 1}／${g.items.length}）`});
+        const more = make('button', {type: 'button', className: 'btn', textContent: `聽下一段（${n + 1}／${g.items.length}）`});
         more.onclick = () => { draw((n + 1) % g.items.length); $('clip').querySelector('button').focus(); };
         box.append(more);
       }
@@ -538,7 +450,7 @@ function readAloud(button, parts) {
   stopReading(); if (again) return;
   document.querySelectorAll('audio,video').forEach(x => x.pause());
   const id = run;
-  button.textContent = '停止'; button.classList.add('on');
+  button.textContent = '停止朗讀'; button.classList.add('on');
   (function read(k) {
     if (id !== run) return;
     document.querySelectorAll('.reading').forEach(x => x.classList.remove('reading'));
@@ -551,54 +463,65 @@ function readAloud(button, parts) {
   })(0);
 }
 $('say').hidden = !speech;
-$('say').onclick = () => readAloud($('say'), [[$('year').textContent], [$('title').textContent], ...[...$('text').children].map(p => [p.textContent, p])]);
+$('say').onclick = () => readAloud($('say'), [[$('year').textContent], [$('title').textContent],
+  ...[...document.querySelectorAll('.part:not([hidden])')].flatMap(s => [...s.querySelectorAll('h2,p')].map(x => [x.textContent, x.tagName === 'P' ? x : null]))]);
 
 /* ---- moving around ---- */
 function showEvent(k) {
   stopReading(); current = last = k;
   const e = E[k], has = M.attachments(e, MEDIA);
-  $('home').hidden = true; $('one').hidden = false;
+  $('home').hidden = true; $('one').hidden = false; document.body.classList.remove('at-home');
   $('count').textContent = `第 ${k + 1} 件，共 ${E.length} 件` + (k === 0 ? '（第一件）' : k === E.length - 1 ? '（最後一件）' : '');
-  $('year').replaceChildren(...years(M.when(e))); $('title').textContent = e.title;
+  $('year').replaceChildren(...years(M.when(e))); $('title').textContent = M.title(e);
   $('text').replaceChildren(...M.lines(e).map(s => make('p', {className: 't', textContent: s})));
   $('source').textContent = e.source && e.source !== '未註明' ? '資料來源：' + e.source : '';
-  showPhotos(has.photos); showVoices(has.voices);
+  $('why').hidden = !e.matters; $('reason').textContent = e.matters;
+  $('picture').hidden = !e.image; $('picture').replaceChildren(...(e.image ? [picture(e, e.imageAlt, false)] : []));
+  showVoices(has.voices);
   $('others').hidden = !has.others.length; $('others').replaceChildren(...has.others.map(card));
-  [...$('bar').children].forEach((x, n) => x.classList.toggle('on', n <= k));
-  $('prev').disabled = k === 0; $('next').disabled = k === E.length - 1;
-  markDecade(M.decade(e)); document.title = `${M.when(e)} ${e.title}｜${HOME_TITLE}`;
+  $('bar').firstChild.style.width = (k + 1) / E.length * 100 + '%';
+  for (const [id, to] of [['prev', k - 1], ['next', k + 1]]) { $(id).classList.toggle('off', !E[to]); if (E[to]) $(id).href = address(to); }
+  SiteMenu.mark(M.decade(e)); document.title = `${M.when(e)} ${M.title(e)}｜${HOME_TITLE}`;
   scrollTo(0, 0); $('head').focus({preventScroll: true});
 }
 function showHome() {
   const from = current; stopReading(); current = -1;
-  $('one').hidden = true; $('home').hidden = false; document.title = HOME_TITLE;
-  for (const id of ['photos', 'clip', 'others']) $(id).replaceChildren();
+  $('one').hidden = true; $('home').hidden = false; document.body.classList.add('at-home'); document.title = HOME_TITLE;
+  for (const id of ['picture', 'clip', 'others']) $(id).replaceChildren();
   rows.forEach((r, n) => r.classList.toggle('last', n === last));
   if (from >= 0) { rows[from].scrollIntoView({block: 'center'}); rows[from].firstChild.focus({preventScroll: true}); }
   decadeOnScreen();
 }
-const address = k => '#event-' + E[k].id;
 function follow() {
   // Links shared from the earlier version now live on the detailed page.
   if (/^#(read|clippings|filters)\b/.test(location.hash)) return location.replace('more.html' + location.hash);
-  const k = E.findIndex((e, n) => address(n) === location.hash);
-  if (k >= 0) showEvent(k); else { pushed = false; if (location.hash !== '#content') showHome(); }
+  const k = E.findIndex((e, n) => address(n) === location.hash), decade = (/^#d(\d{4})$/.exec(location.hash) || [])[1];
+  if (k >= 0) return showEvent(k);
+  // Going back from an event returns to its row; choosing a decade in the menu goes to that decade.
+  const toDecade = chosen || current < 0; chosen = pushed = false;
+  showHome();
+  if (decade && toDecade && $('d' + decade)) { $('d' + decade).scrollIntoView(); $('name' + decade).focus({preventScroll: true}); decadeOnScreen(); }
 }
 // The phone's own back button returns to the timeline, not to every page read before.
 function open(k) {
   if (current < 0) { history.pushState(null, '', address(k)); pushed = true; } else history.replaceState(null, '', address(k));
   showEvent(k);
 }
-$('list').onclick = e => { const b = e.target.closest('li button'); if (b) open(+b.dataset.event); };
-$('prev').onclick = () => open(current - 1);
-$('next').onclick = () => open(current + 1);
-$('back').onclick = () => { if (pushed) history.back(); else { history.replaceState(null, '', location.pathname + location.search); showHome(); } };
-$('decades').onclick = e => {
-  const b = e.target.closest('button'); if (!b) return;
-  const d = +b.dataset.decade;
-  if (current < 0) $('d' + d).scrollIntoView(); else open(E.findIndex(x => M.decade(x) === d));
-};
-addEventListener('popstate', follow);
+function home() {
+  if (current < 0) scrollTo(0, 0);
+  else if (pushed) history.back();
+  else { history.replaceState(null, '', location.pathname + location.search); showHome(); }
+}
+$('list').onclick = e => { const a = e.target.closest('li a'); if (a && SiteMenu.plain(e)) { e.preventDefault(); open(+a.dataset.event); } };
+SiteMenu.onLink($('prev'), () => open(current - 1));
+SiteMenu.onLink($('next'), () => open(current + 1));
+document.querySelectorAll('#back,.site-header a[href="index.html"]').forEach(a => SiteMenu.onLink(a, home));
+$('decadeNav').addEventListener('click', e => { if (e.target.closest('a') && SiteMenu.plain(e)) { stopReading(); chosen = true; } });
+// Not popstate: the browser clears the focus between popstate and hashchange.
+addEventListener('hashchange', follow);
+history.scrollRestoration = 'manual';
+// Some browsers keep talking after the page is left.
+addEventListener('pagehide', stopReading);
 follow();
 
 }

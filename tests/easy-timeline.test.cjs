@@ -23,7 +23,7 @@ test('speakers group interviews; other or unknown speakers never hide an item',(
     {'種類':'錄音','說的人':'路人'},{'種類':'剪報','連結':'assets/c.png'},{'種類':'照片','連結':'assets/a.png'}].map(row),['l3'],problems);
   const got=plain(M.attachments({id:'l3'},media));
   assert.deepEqual(got.voices.map(g=>[g.name,g.items.length]),[['智能障礙者',2],['教育工作者',1]]);
-  assert.equal(got.others.length,2);assert.deepEqual(got.photos.map(p=>p.kind),['photo','clip']);assert.equal(problems.length,1);
+  assert.equal(got.others.length,2);assert.equal(got.photos,undefined);assert.equal(problems.length,1);
 });
 test('site and Apps Script agree on the speaker names',()=>{
   assert.deepEqual(plain(G.SPEAKERS),Object.keys(S.SPEAKERS));assert.deepEqual(plain(M.SPEAKERS.map(s=>s[1])),plain(G.SPEAKERS));

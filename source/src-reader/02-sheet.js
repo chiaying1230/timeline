@@ -9,6 +9,19 @@ const SheetData = (() => {
   const text = v => String(v ?? '').replace(/\r\n?/g, '\n').trim();
   const hidden = v => /^(否|不|no|n|false|0|隱藏)$/i.test(text(v));
 
+  // Pictures of events live in the images folder of this site; the sheet holds only the file name.
+  function imageFile(value) {
+    const name = text(value).replace(/^images\//, '');
+    return /^[^\\\/:*?"<>|#%]+\.(jpe?g|png|webp|gif)$/i.test(name) ? {src: 'images/' + encodeURIComponent(name)} : null;
+  }
+  // The optional tab 年代: one line under each decade.
+  function toDecades(rows) {
+    const out = {};
+    for (const r of rows) { const m = text(r['年代']).match(/^(\d{3})0/); if (m && text(r['導讀'])) out[m[1] + '0'] = text(r['導讀']); }
+    return out;
+  }
+  const yes = v => /^(是|yes|y|true|1|v|✓|✔)$/i.test(text(v));
+
   function parseCSV(source) {
     const rows = []; let row = [], cell = '', quoted = false;
     const s = String(source).replace(/^﻿/, '');
@@ -47,7 +60,7 @@ const SheetData = (() => {
   }
 
   function toEvents(rows, newsCount, problems = []) {
-    const out = [], seen = new Set();
+    const out = [], seen = new Set(), turning = new Set();
     for (const r of rows) {
       const where = `「事件」第 ${r._row} 列`;
       if (hidden(r['顯示'])) continue;
@@ -73,6 +86,14 @@ const SheetData = (() => {
       const e = {id, type: TRACK_TYPES[track], track, date: d.date, precision, certainty: precision === 'decade' ? 'approx' : 'sure',
         title, summary: text(r['完整說明']) || title, memo: text(r['備註']), easy: text(r['易讀介紹']),
         source: text(r['資料來源']) || '未註明', why: text(r['精選理由']), importance: 2};
+      // Optional columns written for the easy pages. Empty ones are simply not shown.
+      e.plain = text(r['白話標題']); e.happened = text(r['發生了什麼']); e.matters = text(r['為什麼重要']);
+      e.image = imageFile(r['圖片']); e.imageAlt = text(r['圖片替代文字']);
+      if (text(r['圖片']) && !e.image) problems.push(`${where}：圖片「${text(r['圖片'])}」不是檔名，已略過。請填 images 資料夾裡的檔名，例如 1990-law.jpg。`);
+      if (e.image && !e.imageAlt) { problems.push(`${where}：有圖片，但是沒有填圖片替代文字。`); e.imageAlt = (e.plain || title) + '的圖片'; }
+      const decade = Math.floor(+d.date.slice(0, 4) / 10);
+      e.key = yes(r['轉折點']) && !turning.has(decade);
+      if (e.key) turning.add(decade); else if (yes(r['轉折點'])) problems.push(`${where}：同一個年代已經有轉折點，這一件照一般事件顯示。`);
       if (precision === 'decade') e.when = Math.floor(+d.date.slice(0, 4) / 10) * 10 + '年代';
       if (news != null) e.news = news;
       out.push(e);
@@ -155,7 +176,7 @@ const SheetData = (() => {
     const problems = [];
     const events = toEvents(rows.events || [], newsCount, problems);
     const media = toMedia(rows.media || [], events.map(e => e.id), problems);
-    return {events, media, problems, origin};
+    return {events, media, decades: toDecades(rows.decades || []), problems, origin};
   }
 
   const CACHE_KEY = 'history-timeline.sheet.v1', SKIP_KEY = 'history-timeline.sheet.skip';
@@ -171,8 +192,10 @@ const SheetData = (() => {
         if (!rows.length || !required.every(h => rows[0].map(text).includes(h))) throw new Error('unexpected columns in ' + sheet);
         return toObjects(rows);
       };
-      const [events, media] = await Promise.all([get(config.eventsSheet || '事件', ['編號', '日期', '標題']), get(config.mediaSheet || '附件', ['事件編號', '種類'])]);
-      return {events, media};
+      // Without the tab there are no lines; if only this request fails, load() keeps the last ones.
+      const intros = get(config.decadesSheet || '年代', ['年代', '導讀']).catch(e => /^unexpected/.test(e.message) ? [] : null);
+      const [events, media, decades] = await Promise.all([get(config.eventsSheet || '事件', ['編號', '日期', '標題']), get(config.mediaSheet || '附件', ['事件編號', '種類']), intros]);
+      return {events, media, decades};
     } finally { clearTimeout(timer); }
   }
   // Live sheet -> last copy saved in this browser -> snapshot built into the page.
@@ -186,6 +209,7 @@ const SheetData = (() => {
     if (!cached || cached.sheetId !== config.sheetId || !cached.rows) cached = null;
     try {
       const rows = await fetchRows(config, cached ? 3000 : 5000);
+      rows.decades = rows.decades || cached?.rows.decades || snapshot.decades;
       const data = build(rows, newsCount, 'sheet');
       if (!data.events.length) throw new Error('no usable events');
       try { localStorage.setItem(CACHE_KEY, JSON.stringify({sheetId: config.sheetId, saved: Date.now(), rows})); } catch {}

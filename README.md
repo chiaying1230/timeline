@@ -26,7 +26,7 @@ python serve.py --port 8895
 
 - 先選年代與類型，再開始閱讀；設定時即顯示件數、年代範圍與第一件事件。
 - 橫向、等距、按時間排列；事件只先顯示年份、類型與標題。介紹原地展開，可以同時開多件。
-- 首頁把歷史分成五個時代，每個時代列出報紙「怎麼稱呼他們」「怎麼看待他們」（由 738 篇剪報自動計算）；年代與類型篩選收在下方。各時代的說明只寫年表裡已有的事實，在 `source/src-reader/05-model.js` 開頭修改；看法沿用剪報原編碼。
+- 更多資料頁分成七個年代，每個年代列出報紙「怎麼稱呼他們」「怎麼看待他們」（由 738 篇剪報自動計算）；年代與類型篩選收在下方。各時代的說明只寫年表裡已有的事實，在 `source/src-reader/05-model.js` 開頭修改；看法沿用剪報原編碼。
 - 事件類型新增「當事人故事」；試算表有這類事件後，首頁會出現「聽他們說」按鈕。
 - 年表上每件事件先顯示一句話說明；有附件的事件會標出「錄音 1」「照片 2」等數量。
 - 手機預設由上往下讀，電腦預設左右翻閱，可在「閱讀設定」切換。
@@ -71,7 +71,7 @@ node --test tests/*.cjs
 - `source/sheet-snapshot.json`：內建備份（試算表格式的事件與附件）。展前可執行 `python source/sync_sheet.py` 把試算表現況寫入備份，再重新建置。
 - `source/site-config.json`：試算表 ID 與分頁名稱。
 - `source/src-reader/02-sheet.js`：讀取試算表、檢查資料、判讀連結。
-- `source/src-easy/`：首頁（易讀年表）；`source/src-reader/`：更多資料頁。
+- `source/shared/`：兩頁共用的樣式和選單；`source/src-easy/`：首頁（易讀年表）；`source/src-reader/`：更多資料頁。
 - `source/data.json`、`source/data.js`：738 篇剪報、研究與人數資料。
 - `sheet/Code.gs`、`sheet/Form.html`：貼進試算表的 Apps Script；`Code.gs` 內的起始事件由建置自動與內建備份同步。
 
@@ -81,8 +81,12 @@ node --test tests/*.cjs
 
 ## 畫面設計
 
-樣式在 `source/src-easy/style.css`，最上面是色碼和用途，下面的樣式只引用用途。要換顏色、字級、間距，改最上面就好。
+兩頁共用一份樣式 `source/shared/site.css`，選單在同一個資料夾的 `header.html` 和 `menu.js`。CSS 最上面是顏色、字級、間距的變數和對比數字，要換只改那裡。改完要重新執行 `python3 source/build.py`；公開的 `site.css` 是產生出來的，不要直接改。
 
+- 每個年代的一句導讀寫在試算表「年代」分頁，空白就不顯示。
+- 事件的圖片放在 `images/`，試算表「圖片」欄只填檔名。
+- 執行 `python3 source/build.py` 時會檢查試算表，列出重複的轉折點和找不到的圖片。
+- 更多資料頁的研究分類，每一類可以放一句白話解釋，寫在 `source/src-reader/05-model.js` 的 `glosses`。現在是空的，等研究的編碼定義改好再填；空白就不顯示。
 - 藍色是「可以按」，黃色是「你在這裡」（現在的年代、剛才看的事件、正在唸的句子、打開的人）。黃色旁邊都另有粗線、文字或箭頭，不只靠顏色。
 - 每一頁只有一顆實心按鈕：「下一個」。
 - 內文用裝置本身的中文字體。年份數字和網站標題用 `source/fonts/` 的兩個小字型檔（Archivo、Noto Sans TC，SIL OFL 授權），建置時放進網頁裡，不連到其他網站。改網站標題時，要重做 `noto-title.woff2`。

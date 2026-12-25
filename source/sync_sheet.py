@@ -10,9 +10,9 @@ import json
 here = Path(__file__).resolve().parent
 
 
-def fetch(sheet_id, name, required):
+def fetch(sheet_id, name, required, timeout=30):
     url = f"https://docs.google.com/spreadsheets/d/{quote(sheet_id)}/gviz/tq?tqx=out:csv&headers=1&sheet={quote(name)}"
-    with urlopen(url, timeout=30) as response:
+    with urlopen(url, timeout=timeout) as response:
         rows = list(csv.reader(io.StringIO(response.read().decode("utf-8-sig"))))
     head = [h.strip() for h in rows[0]] if rows else []
     missing = [h for h in required if h not in head]
@@ -30,5 +30,9 @@ if __name__ == "__main__":
         "events": fetch(config["sheetId"], config.get("eventsSheet", "事件"), ["編號", "日期", "標題"]),
         "media": fetch(config["sheetId"], config.get("mediaSheet", "附件"), ["事件編號", "種類"]),
     }
+    try:  # The tab with one line per decade is optional.
+        snapshot["decades"] = fetch(config["sheetId"], config.get("decadesSheet", "年代"), ["年代", "導讀"])
+    except SystemExit:
+        print("還沒有「年代」分頁，導讀先略過。")
     (here / "sheet-snapshot.json").write_text(json.dumps(snapshot, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"Snapshot updated: {len(snapshot['events'])} events, {len(snapshot['media'])} attachments.")
