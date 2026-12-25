@@ -49,7 +49,7 @@ html.sheet-slow #page *::before,html.sheet-slow #page *::after,html.sheet-slow #
 html.sheet-slow :is(#page :is(h1,h2,h3,p,.btn,button,.tools a,.when,.what,.chapter-link,.chapter-words li>span,.event-details,.choices label),.strip span){background:var(--surface)!important;border-radius:var(--radius)}
 html.sheet-slow .moves{background:var(--bg)!important}
 html.sheet-slow #page#page :is(#home,.page-head)>h1{background:none!important;color:var(--text)!important}
-html.sheet-slow .strip span{background-clip:content-box!important;padding-block:12px 4px}
+html.sheet-slow #strip#strip span{background-clip:content-box!important;padding-block:12px 4px}
 html.sheet-slow #page#page :is(#home>.note,.page-head+.note){background:none!important;color:var(--text-sub)!important}
 
 /* 按鈕：框線＝一般，實心＝最重要的一個，文字＝次要 */
