@@ -5,9 +5,9 @@ const color=name=>css.match(new RegExp('--'+name+':(#[0-9a-f]{6})'))[1];
 const lum=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0);
 const ratio=(a,b)=>{const [hi,lo]=[lum(color(a)),lum(color(b))].sort((x,y)=>y-x);return (hi+.05)/(lo+.05);};
 test('text colours reach 4.5:1 and lines reach 3:1 on every surface',()=>{
-  for(const bg of ['bg','surface','highlight']){
+  for(const bg of ['bg','surface','card','highlight']){
     for(const t of ['text','text-sub','primary'])assert.ok(ratio(t,bg)>=4.5,`${t} on ${bg}: ${ratio(t,bg).toFixed(2)}`);
-    assert.ok(ratio('line',bg)>=3);
+    if(bg!=='highlight')assert.ok(ratio('line',bg)>=3); // on yellow the lines are --text
   }
 });
 test('colours are written once, as variables',()=>{
@@ -22,4 +22,11 @@ test('both pages use the same stylesheet and the same menu',()=>{
 test('moving between events uses links',()=>{
   for(const id of ['prev','back','next'])assert.match(pages.home,new RegExp(`<a [^>]*id="${id}"`));
   for(const id of ['readAll','navNews','backToTimeline'])assert.match(pages.more,new RegExp(`<a [^>]*id="${id}"`));
+});
+test('no filters, transitions, animations, turned or shadowed pictures',()=>{
+  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g,''),/[;{\s](filter|transition|animation|rotate|mix-blend-mode)\s*:|sepia|@keyframes/);
+  for(const html of Object.values(pages))assert.doesNotMatch(html,/behavior:\s*['"]?smooth/);
+});
+test('the serif is used by one class only, never below 18px',()=>{
+  assert.equal(css.match(/var\(--font-archive\)/g).length,1);assert.match(css,/\.old\{font-family:var\(--font-archive\)[^}]*max\(1em,var\(--fs-18\)\);line-height:var\(--lh\)/);
 });

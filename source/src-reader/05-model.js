@@ -75,14 +75,14 @@ const ReaderData = (() => {
   // Both pages show the title written in the sheet, or its plain version once there is one.
   const title=e=>e.plain||e.title;
   function easy(e) {
-    if(!e.easy&&e.news!=null){const n=NEWS[e.news];return [`${date(e)}，${n.o}刊出一篇報導。`,`整理的標題是「${n.t}」。`,...(n.wg.length?[`報紙當時的用詞：${n.wg.join('、')}。`]:[])];}
+    if(!e.easy&&e.news!=null){const n=NEWS[e.news];return [`${date(e)}，${n.o}刊出一篇報導。`,`整理的標題：${n.t}。`,...(n.wg.length?[`報紙當時的用詞：${OldWords.list(n.wg)}。`]:[])];}
     const lines=(e.easy||e.summary).split('\n').filter(Boolean);
     if(e.type==='lit') return ['以下描述以本站收錄的研究資料為範圍。',...lines];
     return lines;
   }
   // One plain sentence for the closed card, so readers can tell what an event is before opening it.
   function lead(e,plain=true) {
-    if(!e.easy&&e.news!=null){const n=NEWS[e.news];return `${n.o}的報導。`+(n.wg.length?`當時的用詞：${n.wg.join('、')}。`:'');}
+    if(!e.easy&&e.news!=null){const n=NEWS[e.news];return `${n.o}的報導。`+(n.wg.length?`當時的用詞：${OldWords.list(n.wg)}。`:'');}
     const lines=((plain&&e.easy)||e.summary).split('\n').filter(Boolean);let text='';
     for(const line of lines){text+=line;if(/[。！？]$/.test(line))break;}
     return text;

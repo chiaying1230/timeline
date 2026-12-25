@@ -11,6 +11,12 @@ def name(event):
     return f"{event.get('編號', '')}「{event.get('標題', '')}」（{event.get('日期', '')}）"
 
 
+def old_words(news, events):
+    """Everything shown in the serif face: words of the clippings, and quotations in events about clippings and laws."""
+    quotes = [q for e in events if e.get("類型") in ("剪報", "法規與鑑定") for k in ("完整說明", "備註", "易讀介紹", "發生了什麼") for q in re.findall("「[^「」]*」", e.get(k, ""))]
+    return "".join(w for n in news for w in n["w"] + n["wg"]) + "".join(quotes)
+
+
 def warnings(events, image_names):
     out, turning = [], defaultdict(list)
     for event in events:
@@ -32,7 +38,7 @@ def warnings(events, image_names):
     return out
 
 
-def report(here, config, snapshot):
+def report(here, config, snapshot, news):
     """Check the live sheet, because that is what visitors see; without a connection, the built-in copy."""
     from sync_sheet import fetch
     try:
@@ -41,6 +47,10 @@ def report(here, config, snapshot):
         events, origin = snapshot["events"], "內建備份（現在連不上試算表）"
     folder = here.parent / "images"
     found = warnings(events, {p.name for p in folder.iterdir()} if folder.is_dir() else set())
+    have = set((here / "fonts/noto-serif-words.txt").read_text(encoding="utf-8"))
+    missing = "".join(sorted(set(old_words(news, events)) - have - set("/ ")))
+    if missing:
+        found.append(f"明體字體檔缺這些字：{missing}。網站會先用後備字體顯示；要補字，請執行 source/make_serif.py。")
     print(f"檢查{origin}：" + (f"有 {len(found)} 個警告" if found else "沒有警告"))
     for line in found:
         print("  ⚠ " + line)

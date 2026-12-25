@@ -8,7 +8,7 @@ const read=p=>fs.readFileSync(path.join(root,'source',p),'utf8');
 const context=vm.createContext({console,URLSearchParams});
 const source=read('data.js').replace('/*__DATA__*/',read('data.json'))+
   '\nconst PHOTOS=[], INTERVIEWS=[];\n'+read('src-reader/02-sheet.js')+
-  '\nconst SHEET=SheetData.build('+read('sheet-snapshot.json')+',NEWS.length);\n'+read('events-base.js')+
+  '\nconst SHEET=SheetData.build('+read('sheet-snapshot.json')+',NEWS.length);\n'+read('shared/old-words.js')+read('events-base.js')+
   read('src-reader/05-model.js')+'\nglobalThis.data=ReaderData;globalThis.events=EV;globalThis.news=NEWS;globalThis.sheet=SHEET;globalThis.S=SheetData;';
 vm.runInContext(source,context);
 const D=context.data;
@@ -173,4 +173,9 @@ test('first-person stories are a valid sheet type but stay out of the filters un
   assert(!D.types.includes('voice'));
   const problems=[],events=context.S.toEvents([{_row:2,'編號':'v1','類型':'當事人故事','日期':'2020','日期精確度':'年','標題':'我的工作','完整說明':'說明'}],0,problems);
   assert.equal(problems.length,0);assert.equal(events[0].track,'voice');
+});
+test('the home page names the words that the clipping counts put first',()=>{
+  const press=JSON.parse(fs.readFileSync(path.join(root,'index.html'),'utf8').match(/const PRESS = (.*);/)[1]);
+  assert.deepEqual(Object.keys(press),plain(D.chapters.map(c=>String(c.decade))));
+  for(const c of D.chapters){assert.deepEqual([...press[c.decade].words].sort(),plain(D.most(c.words,1).map(w=>w.word)).sort());assert.equal(press[c.decade].few,c.clips<D.FEW);}
 });
