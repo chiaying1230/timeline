@@ -41,7 +41,7 @@ button{cursor:pointer}button:disabled{cursor:default}
 .old{font-family:var(--font-archive);font-weight:600;font-size:max(1em,var(--fs-18));line-height:var(--lh)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .skip{position:absolute;left:-9999px}.skip:focus{left:var(--s-8);top:var(--s-8);z-index:30;padding:var(--s-12) var(--s-16)}
-/* 載入中（shared/waiting.js）：等超過一下子，才出現和內容一樣大小的佔位框。框不會動；大標題和用詞提醒是固定的字，直接顯示 */
+/* 載入中（shared/waiting.js）：等超過一下子，才出現和內容一樣大小的佔位框。框不會動；大標題是固定的字，直接顯示 */
 html.sheet-loading :is(#page,.strip,.foot){visibility:hidden}
 html.sheet-slow :is(#page,.strip){visibility:visible}
 html.sheet-slow :is(#page,.strip a) *{border-color:transparent!important;background:none!important;color:transparent!important;forced-color-adjust:none}
@@ -50,7 +50,6 @@ html.sheet-slow :is(#page :is(h1,h2,h3,p,.btn,button,.tools a,.when,.what,.chapt
 html.sheet-slow .moves{background:var(--bg)!important}
 html.sheet-slow #page#page :is(#home,.page-head)>h1{background:none!important;color:var(--text)!important}
 html.sheet-slow #strip#strip span{background-clip:content-box!important;padding-block:12px 4px}
-html.sheet-slow #page#page :is(#home>.note,.page-head+.note){background:none!important;color:var(--text-sub)!important}
 
 /* 按鈕：框線＝一般，實心＝最重要的一個，文字＝次要 */
 .btn,.detail button,.detail .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-8);min-height:var(--touch);min-width:44px;padding:var(--s-8) var(--s-24);border:3px solid var(--primary);border-radius:var(--radius);background:var(--card);color:var(--primary);font-size:var(--fs-18);font-weight:700;line-height:1.3;text-align:center;text-decoration:none}
@@ -149,7 +148,7 @@ html.sheet-slow #page#page :is(#home>.note,.page-head+.note){background:none!imp
 
 /* ============ 更多資料 ============ */
 .detail main{padding:var(--s-32) var(--edge) var(--s-64)}
-.page-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-8) var(--s-32)}.page-head+.note{margin-bottom:var(--s-32)}
+.page-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-8) var(--s-32);margin-bottom:var(--s-32)}
 .page-head h1{font-size:var(--fs-48);font-weight:900}
 .tools{display:flex;flex-wrap:wrap;gap:0 var(--s-16);margin-right:calc(-1 * var(--s-8))}.tools a{display:inline-flex;align-items:center;min-height:var(--touch);padding-inline:var(--s-8)}.tools a[aria-current]{color:var(--text);font-weight:700}
 .help,.section-index,.draft-label,.event-date,.clip-meta,.media-caption,.transcript-time,.chapter-text small,#appliedSummary,.reading-position p,.directory-meta{color:var(--text-sub);font-size:var(--fs-16)}

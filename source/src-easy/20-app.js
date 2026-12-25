@@ -36,7 +36,7 @@ $('list').append(...DECADES.map(d => {
   say.setAttribute('aria-describedby', 'name' + d);
   const intro = SHEET.decades[d], often = PRESS[d];
   const press = often ? make('p', {className: 'press'}, '這十年的剪報最常這樣寫：', make('span', {}, ...OldWords.nodes(OldWords.list(often.words)), often.few ? make('small', {textContent: '（篇數少）'}) : '')) : '';
-  say.onclick = () => readAloud(say, [...(d === DECADES[0] ? [[$('notice').textContent]] : []), ...(often ? [[press.textContent]] : []), ...(intro ? [[intro]] : []), ...E.flatMap((e, k) => M.decade(e) === d ? [[[M.when(e), M.title(e), e.key && e.matters].filter(Boolean).join('，'), rows[k]]] : [])]);
+  say.onclick = () => readAloud(say, [...(often ? [[press.textContent]] : []), ...(intro ? [[intro]] : []), ...E.flatMap((e, k) => M.decade(e) === d ? [[[M.when(e), M.title(e), e.key && e.matters].filter(Boolean).join('，'), rows[k]]] : [])]);
   return make('section', {id: 'd' + d}, make('div', {className: 'side'}, make('h2', {id: 'name' + d, tabIndex: -1}, make('b', {textContent: d}), '年代'), press, intro ? make('p', {className: 'intro', textContent: intro}) : '', say), list);
 }));
 
@@ -143,7 +143,7 @@ function readAloud(button, parts) {
   })(0);
 }
 $('say').hidden = !speech;
-$('say').onclick = () => readAloud($('say'), [...($('warning').hidden ? [] : [[$('warning').textContent]]), [$('year').textContent], [$('title').textContent],
+$('say').onclick = () => readAloud($('say'), [[$('year').textContent], [$('title').textContent],
   ...[...document.querySelectorAll('.part:not([hidden])')].flatMap(s => [...s.querySelectorAll('h2,p')].map(x => [x.textContent, x.tagName === 'P' ? x : null]))]);
 
 /* ---- moving around ---- */
@@ -152,9 +152,6 @@ function showEvent(k) {
   const e = E[k], has = M.attachments(e, MEDIA);
   $('home').hidden = true; $('one').hidden = false; document.body.classList.remove('at-home');
   $('count').textContent = `第 ${k + 1} 件，共 ${E.length} 件`;
-  $('warning').hidden = !M.hurts(M.shown(e, has), SITE_CONFIG.noticeWords, SITE_CONFIG.noticeNotWords); $('warning').textContent = $('notice').textContent;
-  // The focus goes to the title, below the notice; screen readers then read both.
-  if ($('warning').hidden) $('head').removeAttribute('aria-describedby'); else $('head').setAttribute('aria-describedby', 'warning');
   $('year').replaceChildren(...years(M.when(e))); $('title').textContent = M.title(e);
   $('text').replaceChildren(...M.lines(e).map(s => make('p', {className: 't'}, ...(OldWords.from(e) ? OldWords.nodes(s) : [s]))));
   $('source').textContent = e.source && e.source !== '未註明' ? '資料來源：' + e.source : '';
