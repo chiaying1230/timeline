@@ -32,7 +32,7 @@ $('list').append(...DECADES.map(d => {
   });
   const say = make('button', {type: 'button', className: 'btn icon say', textContent: '唸給我聽', hidden: !speech});
   say.setAttribute('aria-describedby', 'name' + d);
-  const intro = (SITE_CONFIG.decadeIntros || {})[d];
+  const intro = SHEET.decades[d];
   say.onclick = () => readAloud(say, [...(intro ? [[intro]] : []), ...E.flatMap((e, k) => M.decade(e) === d ? [[[M.when(e), M.title(e), e.key && e.matters].filter(Boolean).join('，'), rows[k]]] : [])]);
   return make('section', {id: 'd' + d}, make('div', {className: 'side'}, make('h2', {id: 'name' + d, tabIndex: -1}, make('b', {textContent: d}), '年代'), intro ? make('p', {className: 'intro', textContent: intro}) : '', say), list);
 }));
@@ -50,8 +50,7 @@ addEventListener('scroll', decadeOnScreen, {passive: true});
 /* ---- pictures, sound and words ---- */
 function picture({image}, alt, lazy) {
   const img = make('img', {alt, loading: lazy ? 'lazy' : 'eager', referrerPolicy: 'no-referrer'});
-  let tried = false;
-  img.onerror = () => { if (image.backup && !tried) { tried = true; img.src = image.backup; } else (img.closest('figure') || img).hidden = true; };
+  img.onerror = () => { (img.closest('figure') || img).hidden = true; };
   img.src = image.src;
   return img;
 }

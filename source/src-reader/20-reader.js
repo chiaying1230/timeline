@@ -133,10 +133,14 @@
   // Every research category is followed by one plain sentence, in the text itself.
   const glossOf=(term,seen)=>{const g=seen?.has(term)?'':D.gloss(term);seen?.add(term);return g;};
   function codesHtml(n){
-    const line=(name,value,terms)=>`<div><dt>${name}：${esc(value||'未編')}</dt>${terms.map(t=>[t,D.gloss(t)]).filter(x=>x[1]).map(([t,g])=>`<dd class="gloss">${terms.length>1?esc(t)+'：':''}${esc(g)}</dd>`).join('')}</div>`;
-    return `<dl class="clip-codes codes">${line('用詞',n.w.join('、'),[])}${line('觀點',n.v,[n.v])}${n.v2&&n.v2!=='無'?line('次要觀點',n.v2,[n.v2]):''}${line('主題',n.p.join('、'),[...new Set(n.pg)])}${n.x?'<div><dt>原資料標記：主體非智能障礙者</dt></div>':''}</dl>`;
+    const line=(name,value,terms)=>`<p>${name}：${esc(value||'未編')}</p>`+terms.map(t=>[t,D.gloss(t)]).filter(x=>x[1]).map(([t,g])=>`<p class="gloss">${terms.length>1?esc(t)+'：':''}${esc(g)}</p>`).join('');
+    return `<div class="clip-codes">${line('用詞',n.w.join('、'),[])}${line('觀點',n.v,[n.v])}${n.v2&&n.v2!=='無'?line('次要觀點',n.v2,[n.v2]):''}${line('主題',n.p.join('、'),[...new Set(n.pg)])}${n.x?'<p>原資料標記：主體非智能障礙者</p>':''}</div>`;
   }
-  const chapterHtml=(c,seen=new Set())=>`<strong>${c.years}</strong> ${esc(c.intro)}<span class="chapter-press">${[['報紙常用的稱呼',c.words],['報紙常見的看法',c.views]].filter(x=>x[1].length).map(([k,l])=>`<span><b>${k}</b>${l.slice(0,2).map(w=>esc(w.word)+' '+w.share+'%').join('、')}${l.slice(0,2).map(w=>[w.word,glossOf(w.word,seen)]).filter(x=>x[1]).map(([t,g])=>`<small class="gloss">${esc(t)}：${esc(g)}</small>`).join('')}</span>`).join('')}</span>`;
+  // Every percentage is followed by its number of clippings; small totals say so.
+  const amount=w=>`<span class="amount">${w.share}%（${w.count} 篇）</span>`;
+  const few=total=>total<D.FEW?'<span class="few">篇數少，僅供參考</span>':'';
+  const groups=c=>[['怎麼稱呼他們',`這十年 ${c.clips} 篇剪報`,c.words,c.clips],['怎麼看待他們',`有寫出看法的 ${c.judged} 篇`,c.views,c.judged]].filter(g=>g[2].length);
+  const chapterHtml=(c,seen=new Set())=>`<strong>${c.years}</strong> ${esc(c.intro)}<span class="chapter-press">${groups(c).map(([k,note,l,total])=>{const top=D.most(l,2);return `<span><b>${k}</b>（${note}）${few(total)}<br>${top.map(w=>esc(w.word)+' '+amount(w)).join('、')}${top.map(w=>[w.word,glossOf(w.word,seen)]).filter(x=>x[1]).map(([t,g])=>`<small class="gloss">${esc(t)}：${esc(g)}</small>`).join('')}</span>`;}).join('')}</span>`;
   function renderTimeline(list){
     pauseAudio(el('timeline'));let decade=null,chapter=null;const seen=new Set();
     el('timeline').innerHTML=list.map(e=>{const name=decade!==e.dec?e.dec+' 年代':'';decade=e.dec;const c=D.chapterOf(e),head=chapter!==c?`<div class="chapter-head">${chapterHtml(c,seen)}</div>`:'';chapter=c;return `<li data-event="${esc(e.id)}">${head}<div class="decade-label">${name}</div>${eventHtml(e)}</li>`;}).join('');
@@ -435,7 +439,7 @@
     }else{
       tourSteps=[
         {target:el('readAll'),title:'直接開始閱讀',text:`按「從頭開始讀」會從最早的事件開始，一共 ${EV.length} 件。進入年表後，仍可隨時搜尋或篩選。`},
-        {target:el('overviewChapters').querySelector('a'),title:'從一個時代開始',text:'點一個時代，就從那裡讀起。'},
+        {target:el('overviewChapters').querySelector('a'),title:'從一個年代開始',text:'點一個年代，就從那裡讀起。'},
         {target:el('rangeDetails').querySelector('summary'),title:'只看一部分',text:'展開後可以勾選想看的年代和類型，選好後按「開始閱讀」。'}
       ];
     }
@@ -469,9 +473,9 @@
   window.addEventListener('popstate',restoreRoute);
   // Start page: one row per period, with the words newspapers used for the group.
   const explained=new Set();
-  const bars=(title,kind,list)=>`<span class="chapter-words ${kind}"><em>${title}</em>${list.map(w=>`<span class="word"><span>${esc(w.word)}</span><b>${w.share}%</b><i style="width:${w.share}%"></i>${(g=>g?`<small class="gloss">${esc(g)}</small>`:'')(glossOf(w.word,explained))}</span>`).join('')}</span>`;
+  const bars=([title,note,list,total])=>`<div class="chapter-words"><p><b>${title}</b>（${note}）${few(total)}</p><ul>${list.map(w=>`<li><span>${esc(w.word)} ${amount(w)}</span><span class="scale" aria-hidden="true"><i style="width:${w.share}%"></i></span>${(g=>g?`<small class="gloss">${esc(g)}</small>`:'')(glossOf(w.word,explained))}</li>`).join('')}</ul></div>`;
   const startOf=c=>firstOf(e=>D.chapterOf(e).index===c.index);
-  el('overviewChapters').innerHTML=D.chapters.filter(c=>c.events).map(c=>`<li><a class="chapter-link" href="#read?at=${esc(startOf(c))}" data-chapter="${c.index}"><span class="chapter-years">${c.years}</span><span class="chapter-text"><span>${esc(c.intro)}</span><small>${c.events} 件事件</small></span></a>${bars('怎麼稱呼他們','words',c.words)}${bars('怎麼看待他們','views',c.views)}</li>`).join('');
+  el('overviewChapters').innerHTML=D.chapters.filter(c=>c.events).map(c=>`<li><a class="chapter-link" href="#read?at=${esc(startOf(c))}" data-chapter="${c.index}"><span class="chapter-years">${c.years}</span><span class="chapter-text">${c.intro?`<span>${esc(c.intro)}</span>`:''}<small>${c.events} 件事件</small></span></a><div class="chapter-groups">${groups(c).map(bars).join('')}</div></li>`).join('');
   el('overviewChapters').addEventListener('click',e=>{
     const a=e.target.closest('[data-chapter]');if(!a||!SiteMenu.plain(e))return;
     e.preventDefault();openAt(startOf(D.chapters[a.dataset.chapter]));

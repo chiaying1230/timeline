@@ -129,14 +129,18 @@ html.sheet-loading body::after{content:"年表正在打開，請等一下";posit
 .start-actions,.form-actions,.tour-actions,.choice-actions{display:flex;flex-wrap:wrap;gap:var(--s-12);margin-top:var(--s-24)}
 .overview{margin-top:var(--s-48)}
 .overview-chapters{list-style:none;margin:var(--s-16) 0;border-top:2px solid var(--text)}
-.overview-chapters li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,3fr) minmax(0,4fr);gap:var(--s-16) var(--s-32);padding:var(--s-24) 0;border-bottom:1px solid var(--line)}
+.overview-chapters>li{padding:var(--s-24) 0;border-bottom:1px solid var(--line)}
 .chapter-link{display:block;min-height:44px;color:var(--text);text-decoration:none}
 .chapter-years{display:block;font:800 var(--fs-24)/1.4 var(--font-year);color:var(--primary);text-decoration:underline;text-underline-offset:.25em}
 .chapter-text>span,.chapter-text small{display:block;margin-top:var(--s-4)}
-.chapter-words{display:grid;gap:var(--s-8);align-content:start;font-size:var(--fs-16)}.chapter-words em{font-style:normal;font-weight:700}
-.word{display:grid;grid-template-columns:1fr auto;gap:0 var(--s-8);line-height:1.5}.word b{font-weight:400}.word i{grid-column:1/-1;height:6px;background:var(--text-sub)}.word small{grid-column:1/-1;margin-bottom:var(--s-4)}
+.chapter-groups{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s-16) var(--s-32);margin-top:var(--s-16)}
+/* 長條在文字右邊，隔 8px，每一條都從同一個位置開始，外框就是 0–100% */
+.chapter-words ul{display:grid;grid-template-columns:fit-content(66%) minmax(0,1fr);gap:var(--s-8);margin:var(--s-8) 0 0;padding:0;list-style:none}.chapter-words li{display:contents}
+.scale{align-self:center;height:14px;border:1px solid var(--line);background:var(--surface)}.scale i{display:block;height:100%;background:var(--text-sub)}.chapter-words .gloss{grid-column:1/-1}
+.amount{white-space:nowrap}
+.few{display:inline-block;margin-right:var(--s-8);padding:0 var(--s-8);border:1px solid var(--line);font-size:var(--fs-16)}
 .gloss{color:var(--text-sub);font-size:var(--fs-16);line-height:1.5}.chapter-press .gloss{display:block}
-.codes div{margin-top:var(--s-8)}.codes dt{font-weight:400}.codes .gloss{margin-left:0}
+.clip-codes p:not(.gloss)+p:not(.gloss),.clip-codes .gloss+p:not(.gloss){margin-top:var(--s-4)}
 .detail .voices{margin-top:var(--s-32);padding:var(--s-24);background:var(--surface)}.detail .voices button{margin-top:var(--s-12)}
 .detail summary{cursor:pointer;min-height:44px}
 .range-details{margin-top:var(--s-32)}
@@ -157,7 +161,7 @@ html.sheet-loading body::after{content:"年表正在打開，請等一下";posit
 .active-filters{display:flex;flex-wrap:wrap;gap:var(--s-8);margin-top:var(--s-12)}.active-filters button{padding-inline:var(--s-12);border-width:2px}
 .chapter-band,.chapter-head{margin-top:var(--s-16);padding:var(--s-16) var(--s-24);background:var(--surface)}
 .chapter-band strong,.chapter-head strong{display:block;font:800 var(--fs-24)/1.4 var(--font-year)}
-.chapter-press{display:flex;flex-wrap:wrap;gap:0 var(--s-24);margin-top:var(--s-4);font-size:var(--fs-16)}.chapter-press b{margin-right:var(--s-8);font-weight:700}
+.chapter-press{display:flex;flex-wrap:wrap;gap:var(--s-8) var(--s-32);margin-top:var(--s-4);font-size:var(--fs-16)}.chapter-press b{font-weight:700}
 .chapter-head,.list-view .chapter-band,.list-view .move-controls,.list-view .decade-label{display:none}.list-view .chapter-head{display:block;margin:var(--s-32) 0 var(--s-16)}
 .reading-position{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-8) var(--s-16);margin:var(--s-16) 0}.move-controls{display:flex;gap:var(--s-12)}
 .timeline{list-style:none}
@@ -217,7 +221,7 @@ html.large-text{font-size:125%}
 @media(prefers-reduced-motion:no-preference){.btn,.detail button,#list li a,.strip a{transition:background-color .15s ease-out}}
 
 /* ============ 窄畫面與大字 ============ */
-@media(max-width:62.5em){:root{--fs-decade:5.5rem;--fs-year:5.5rem}#list li.key img{width:120px}#list li.key a:has(img:not([hidden])){padding-left:136px}.overview-chapters li{grid-template-columns:repeat(2,minmax(0,1fr))}.chapter-link{grid-column:1/-1}}
+@media(max-width:62.5em){:root{--fs-decade:5.5rem;--fs-year:5.5rem}#list li.key img{width:120px}#list li.key a:has(img:not([hidden])){padding-left:136px}.chapter-groups{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:43.75em){
 :root{--fs-48:2rem;--fs-32:1.75rem;--fs-decade:min(5rem,28vw);--fs-year:min(4.5rem,28vw);--s-48:32px;--s-64:48px}
 .menu{padding-inline:var(--s-8)}.brand{padding-left:var(--s-8)}.menu nav a{padding-inline:var(--s-8)}
@@ -237,7 +241,7 @@ html.large-text{font-size:125%}
 .list-view .timeline>li{padding-left:var(--s-24)}.list-view .event-details>summary::before{left:-40px}.event-details>summary{padding-right:40px}
 .reader-actions{position:static}.reader-heading{position:relative}.quick-filter-fields{left:0;right:auto;width:100%}
 }
-@media(max-width:22.5em){.strip a{font-size:var(--fs-18)}.menu nav{margin-left:0}.moves .icon::before{display:none}.overview-chapters li{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:22.5em){.strip a{font-size:var(--fs-18)}.menu nav{margin-left:0}.moves .icon::before{display:none}}
 /* 使用者把字放很大：按鈕一排一個，不擋住內文 */
 @media(max-width:19em){#home h1{font-size:min(2rem,12vw)}.moves{position:static;grid-template-columns:minmax(0,1fr)}.moves .btn{grid-column:1}#list li img{display:none!important}#list li.key a:has(img:not([hidden])){padding-left:var(--s-8)}.progress{flex-wrap:wrap}#bar{flex-basis:100%}}
 @media(max-height:35em){.strip,.moves,#home .side{position:static}html{scroll-padding:16px 0}}
@@ -248,6 +252,6 @@ html.large-text{font-size:125%}
 .strip a,.menu nav a{border-bottom-color:Canvas}.menu nav a[aria-current]{border-bottom-color:CanvasText}
 .strip a[aria-current],#home li:is(.last,.reading) a,:is(.row,.media-switch) button:is([aria-expanded=true],[aria-pressed=true]),.part .reading,.transcript li.current{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:HighlightText}
 .row button[aria-expanded=true]::before,#home li.last a::after{background:HighlightText}
-#bar i,.word i{forced-color-adjust:none;background:CanvasText}
+#bar i,.scale i{forced-color-adjust:none;background:CanvasText}
 }
 @media print{.site-header,.strip,.moves,.say,.tools,.reader-actions,.reading-position,.event-actions,dialog{display:none!important}#home .side{position:static}}

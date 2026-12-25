@@ -1,0 +1,46 @@
+"""Look through the sheet while building and say, in plain words, what will not show as intended."""
+import re
+from collections import defaultdict
+
+YES = re.compile(r"^(是|yes|y|true|1|v|✓|✔)$", re.I)
+NO = re.compile(r"^(否|不|no|n|false|0|隱藏)$", re.I)
+FILE = re.compile(r'^[^\\/:*?"<>|#%]+\.(jpe?g|png|webp|gif)$', re.I)
+
+
+def name(event):
+    return f"{event.get('編號', '')}「{event.get('標題', '')}」（{event.get('日期', '')}）"
+
+
+def warnings(events, image_names):
+    out, turning = [], defaultdict(list)
+    for event in events:
+        if NO.match(event.get("顯示", "")):
+            continue
+        if YES.match(event.get("轉折點", "")) and re.match(r"\d{4}", event.get("日期", "")):
+            turning[event["日期"][:3] + "0"].append(event)
+        picture = re.sub(r"^images/", "", event.get("圖片", ""))
+        if picture:
+            if not FILE.match(picture):
+                out.append(f"{name(event)}的「圖片」要填檔名，不是「{picture}」。這張圖不會顯示。")
+            elif picture not in image_names:
+                out.append(f"{name(event)}的圖片 {picture} 不在 images 資料夾裡（大小寫也要一樣）。這張圖不會顯示。")
+            if not event.get("圖片替代文字"):
+                out.append(f"{name(event)}有圖片，但是沒有填「圖片替代文字」。")
+    for decade, found in sorted(turning.items()):
+        if len(found) > 1:
+            out.append(f"{decade} 年代填了 {len(found)} 件轉折點，只有第一件會變成大卡片：" + "".join(f"\n    {i}. {name(e)}" for i, e in enumerate(found, 1)))
+    return out
+
+
+def report(here, config, snapshot):
+    """Check the live sheet, because that is what visitors see; without a connection, the built-in copy."""
+    from sync_sheet import fetch
+    try:
+        events, origin = fetch(config["sheetId"], config.get("eventsSheet", "事件"), ["編號", "日期", "標題"], timeout=10), "Google 試算表"
+    except (Exception, SystemExit):
+        events, origin = snapshot["events"], "內建備份（現在連不上試算表）"
+    folder = here.parent / "images"
+    found = warnings(events, {p.name for p in folder.iterdir()} if folder.is_dir() else set())
+    print(f"檢查{origin}：" + (f"有 {len(found)} 個警告" if found else "沒有警告"))
+    for line in found:
+        print("  ⚠ " + line)

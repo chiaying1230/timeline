@@ -2,14 +2,6 @@
   "sheetId": "1epfZo0bWhy4XogVuadZny3zy7Yt11Wrish0nwKrA_L4",
   "eventsSheet": "事件",
   "mediaSheet": "附件",
-  "sample": true,
-  "decadeIntros": {
-    "1960": "",
-    "1970": "",
-    "1980": "",
-    "1990": "",
-    "2000": "",
-    "2010": "",
-    "2020": ""
-  }
+  "decadesSheet": "年代",
+  "sample": true
 }

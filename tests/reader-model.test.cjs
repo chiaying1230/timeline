@@ -161,12 +161,13 @@ test('every event has a one-line lead for the closed card',()=>{
   assert.equal(D.lead({easy:'第一行，\n接著說完。\n第二句。',summary:'原文。'}),'第一行，接著說完。');
   assert.equal(D.lead({easy:'易讀。',summary:'原文。'},false),'原文。');
 });
-test('five periods cover every event and clipping, with the words of the time',()=>{
-  const C=D.chapters;assert.equal(C.length,5);
-  assert.equal(C.reduce((n,c)=>n+c.events,0),50);assert.equal(C.reduce((n,c)=>n+c.clips,0),738);
-  assert.equal(D.chapterOf({y:1950}).index,0);assert.equal(D.chapterOf({y:1989}).index,1);assert.equal(D.chapterOf({y:1990}).index,2);assert.equal(D.chapterOf({y:2030}).index,4);
-  assert.equal(C[2].words[0].word,'智能不足');assert.equal(C[4].words[0].word,'智能障礙');
-  assert.equal(C[0].views[0].word,'期待正常化/健全主義');assert.equal(C[4].views[0].word,'沈重負擔/同情憐憫');assert.equal(C[4].views[0].share,44);
+test('seven decades cover every event and clipping, with counts next to the shares',()=>{
+  const C=D.chapters,sum=k=>C.reduce((n,c)=>n+c[k],0);assert.equal(C.map(c=>c.decade).join(),'1960,1970,1980,1990,2000,2010,2020');
+  assert.equal(sum('events'),50);assert.equal(sum('clips'),738);assert.equal(D.chapterOf({y:1989}).decade,1980);
+  assert.deepEqual(plain(C.map(c=>c.clips)),[21,18,58,247,194,181,19]);assert.deepEqual(plain(C.map(c=>c.judged)),[15,13,34,162,163,153,17]);
+  assert.deepEqual(plain(C[0].words[0]),{word:'白痴／低能',count:13,share:62});assert.deepEqual(plain(C[6].views[0]),{word:'沈重負擔/同情憐憫',count:8,share:47});
+  // Everything tied for third place is listed, not an arbitrary one.
+  assert.deepEqual(plain(C[1].views.map(v=>v.count)),[4,2,2,2]);
 });
 test('first-person stories are a valid sheet type but stay out of the filters until one exists',()=>{
   assert(!D.types.includes('voice'));

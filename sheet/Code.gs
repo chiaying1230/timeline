@@ -193,7 +193,7 @@ function validateAttachment(form) {
 }
 
 function findProblems(events, media) {
-  var problems = [], ids = {};
+  var problems = [], ids = {}, turning = {};
   events.forEach(function (e) {
     var where = '「事件」第 ' + e._row + ' 列：';
     if (!/^[\w-]+$/.test(e['編號'] || '')) problems.push(where + '編號空白，或含有英文字母、數字、- 、_ 以外的字。');
@@ -202,6 +202,14 @@ function findProblems(events, media) {
     if (TRACKS.indexOf(e['類型']) < 0) problems.push(where + '類型「' + (e['類型'] || '') + '」不在清單內。');
     if (!validDate(e['日期'] || '')) problems.push(where + '日期「' + (e['日期'] || '') + '」格式不對（例：1984-12-17、1984-12、1984）。');
     if (!e['標題']) problems.push(where + '沒有標題。');
+    if (/^(是|TRUE)$/i.test(e['轉折點'] || '') && e['顯示'] !== '否') {
+      var decade = String(e['日期'] || '').slice(0, 3) + '0';
+      (turning[decade] = turning[decade] || []).push('第 ' + e._row + ' 列「' + (e['標題'] || '') + '」');
+    }
+    if (/[\/\\:]/.test(String(e['圖片'] || '').replace(/^images\//, ''))) problems.push(where + '「圖片」要填 images 資料夾裡的檔名，不是連結。');
+  });
+  Object.keys(turning).forEach(function (d) {
+    if (turning[d].length > 1) problems.push(d + ' 年代填了 ' + turning[d].length + ' 件轉折點，只有第一件會變成大卡片：' + turning[d].join('、') + '。');
   });
   media.forEach(function (m) {
     var where = '「附件」第 ' + m._row + ' 列：';

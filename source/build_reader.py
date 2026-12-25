@@ -6,6 +6,8 @@ import json
 import re
 import shutil
 
+from check_sheet import report
+
 
 def seed_apps_script(here, snapshot):
     """Keep the starter events inside sheet/Code.gs identical to the built-in snapshot."""
@@ -120,6 +122,8 @@ def build_reader(out):
     icon = here.parent / 'icon.svg'
     if icon.resolve() != (out / 'icon.svg').resolve():
         shutil.copyfile(icon, out / 'icon.svg')
+    if out.resolve() == here.parent.resolve():
+        report(here, config, snapshot)
     print(f"Reader: {len(snapshot['events'])} built-in events, {len(raw['news'])} clippings.")
 
 
