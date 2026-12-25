@@ -30,3 +30,7 @@ test('no filters, transitions, animations, turned or shadowed pictures',()=>{
 test('the serif is used by one class only, never below 18px',()=>{
   assert.equal(css.match(/var\(--font-archive\)/g).length,1);assert.match(css,/\.old\{font-family:var\(--font-archive\)[^}]*max\(1em,var\(--fs-18\)\);line-height:var\(--lh\)/);
 });
+test('both pages open with the same notice about words of the time',()=>{
+  const note=html=>html.match(/<p class="note" id="notice">([^<]+)<\/p>/)[1];
+  assert.equal(note(pages.home),'年表會引用當年報紙的用詞，有些詞今天聽起來很傷人。');assert.equal(note(pages.more),note(pages.home));
+});

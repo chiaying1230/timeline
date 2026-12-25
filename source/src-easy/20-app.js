@@ -34,7 +34,7 @@ $('list').append(...DECADES.map(d => {
   say.setAttribute('aria-describedby', 'name' + d);
   const intro = SHEET.decades[d], often = PRESS[d];
   const press = often ? make('p', {className: 'press'}, '這十年的剪報最常這樣寫：', make('span', {}, ...OldWords.nodes(OldWords.list(often.words)), often.few ? make('small', {textContent: '（篇數少）'}) : '')) : '';
-  say.onclick = () => readAloud(say, [...(often ? [[press.textContent]] : []), ...(intro ? [[intro]] : []), ...E.flatMap((e, k) => M.decade(e) === d ? [[[M.when(e), M.title(e), e.key && e.matters].filter(Boolean).join('，'), rows[k]]] : [])]);
+  say.onclick = () => readAloud(say, [...(d === DECADES[0] ? [[$('notice').textContent]] : []), ...(often ? [[press.textContent]] : []), ...(intro ? [[intro]] : []), ...E.flatMap((e, k) => M.decade(e) === d ? [[[M.when(e), M.title(e), e.key && e.matters].filter(Boolean).join('，'), rows[k]]] : [])]);
   return make('section', {id: 'd' + d}, make('div', {className: 'side'}, make('h2', {id: 'name' + d, tabIndex: -1}, make('b', {textContent: d}), '年代'), press, intro ? make('p', {className: 'intro', textContent: intro}) : '', say), list);
 }));
 

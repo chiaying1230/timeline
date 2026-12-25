@@ -138,7 +138,7 @@ html.sheet-loading body.detail::after{content:"資料正在打開，請等一下
 
 /* ============ 更多資料 ============ */
 .detail main{padding:var(--s-32) var(--edge) var(--s-64)}
-.page-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-8) var(--s-32);margin-bottom:var(--s-32)}
+.page-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-8) var(--s-32)}.page-head+.note{margin-bottom:var(--s-32)}
 .page-head h1{font-size:var(--fs-48);font-weight:900}
 .tools{display:flex;flex-wrap:wrap;gap:0 var(--s-16);margin-right:calc(-1 * var(--s-8))}.tools a{display:inline-flex;align-items:center;min-height:var(--touch);padding-inline:var(--s-8)}.tools a[aria-current]{color:var(--text);font-weight:700}
 .help,.section-index,.draft-label,.event-date,.clip-meta,.media-caption,.transcript-time,.chapter-text small,#appliedSummary,.reading-position p,.directory-meta{color:var(--text-sub);font-size:var(--fs-16)}
