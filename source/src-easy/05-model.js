@@ -14,6 +14,11 @@ const EasyModel = (() => {
     const plain = e.summary.replace(/用詞：[\s\S]*$/, '').trim() || e.summary;
     return (plain.match(/[^。！？\n]+[。！？]?/g) || [plain]).map(s => s.trim()).filter(Boolean);
   }
+  // Does the title, the text or the list of words used hold a word that hurts today? The lists are in site-config.json.
+  const hurts = (e, words, notWords = []) => {
+    const all = notWords.reduce((s, w) => s.split(w).join(' '), [e.title, e.plain, e.easy, e.happened, e.matters, e.summary].join('\n'));
+    return words.some(w => all.includes(w));
+  };
   // Under a picture: the newspaper and the date in words; for anything else, what the sheet gives as its source.
   function caption(e) {
     const m = e.track === 'news' && /^(.+?)[，,]\s*(\d{4})-(\d\d)-(\d\d)$/.exec(e.source);
@@ -27,5 +32,5 @@ const EasyModel = (() => {
       others: mine.filter(m => !m.speaker && ['audio', 'video', 'text'].includes(m.kind))
     };
   }
-  return {year, decade, order, when, title, lines, caption, attachments, SPEAKERS};
+  return {year, decade, order, when, title, lines, hurts, caption, attachments, SPEAKERS};
 })();
