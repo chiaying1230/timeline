@@ -1,8 +1,29 @@
 /* Pure reading/filtering rules. Shared with the dependency-free model tests. */
 const ReaderData = (() => {
-  const types = Object.keys(TRACKS);
+  // First-person stories are offered as a type once the sheet has one.
+  const types = Object.keys(TRACKS).filter(t => t !== 'voice' || EV.some(e => e.track === t));
   const decades = [...new Set(EV.map(e => e.dec))].sort((a,b) => a-b);
   const terms = [...new Set(NEWS.flatMap(n => n.wg))].sort((a,b) => a.localeCompare(b,'zh-Hant'));
+  // Five periods. Each line restates dated events or figures already in the timeline.
+  const chapterList = [
+    {from:1962, intro:'1967 年，報紙報導特殊教育法草案。'},
+    {from:1981, intro:'1981 年，法規寫明用智力測驗或適應行為量表來鑑定。1987 年，特殊教育法施行細則把智能障礙分成三類。'},
+    {from:1990, intro:'1990 年，殘障福利法把「智能不足」改稱「智能障礙者」。1997 年，特殊教育法改稱「智能障礙」。'},
+    {from:2002, intro:'2002 年，訂立學生的鑑定標準。2010 年，智能障礙學生有 26,059 人，是最多的一年。'},
+    {from:2011, intro:'2014 年底，全臺灣的智能障礙者有 100,588 人。2024 年，智能障礙學生有 16,800 人。'}
+  ];
+  const chapterAt = year => Math.max(0, chapterList.findLastIndex(c => c.from <= year));
+  // How newspapers named and saw the group in each period: top three by share of clippings.
+  const topShares = (keys,count,total) => keys.map(key => ({key, share: total ? Math.round(100*count(key)/total) : 0}))
+    .sort((a,b) => b.share-a.share).slice(0,3).filter(x => x.share >= 5);
+  const chapters = chapterList.map((c,i) => {
+    const clips = NEWS.filter(n => chapterAt(n.y) === i), next = chapterList[i+1];
+    const words = topShares(terms.filter(w => w !== '其他用詞'), w => clips.filter(n => n.wg.includes(w)).length, clips.length).map(x => ({word:x.key, share:x.share}));
+    const judged = clips.filter(n => n.v && n.v !== '無');
+    const views = topShares([...new Set(judged.map(n => n.v))], v => judged.filter(n => n.v === v).length, judged.length).map(x => ({word:x.key, share:x.share}));
+    return {...c, index:i, years:`${c.from}–${next ? next.from-1 : '今天'}`, clips:clips.length, words, views, events:EV.filter(e => chapterAt(e.y) === i).length};
+  });
+  const chapterOf = e => chapters[chapterAt(e.y)];
   const defaults = () => ({decades:[], types:[...types], terms:[]});
   const clone = f => ({decades:[...f.decades],types:[...f.types],terms:[...f.terms]});
   const onlyNews = f => f.types.length===1 && f.types[0]==='news';
@@ -25,10 +46,17 @@ const ReaderData = (() => {
   const names={n0:'本站最早收錄的剪報',n2:'教育局設班告家長書的報導',n60:'家長陳情的相關報導',n87:'使用「智障」用語的剪報',n737:'本站最後收錄的剪報（2022）'};
   function title(e) {if(names[e.id])return names[e.id];if(e.type==='lit'&&e.title.startsWith('第一篇'))return '本站收錄的'+e.title.replace('第一篇','首篇');return e.title;}
   function easy(e) {
-    if(!e.easy&&e.news!=null){const n=NEWS[e.news];return [`${n.d.replace(/-/g,'．')}，${n.o}刊出一篇報導。`,`整理標題是「${n.t}」。`,`這篇剪報編到的用語：${n.wg.join('、')||'未編碼'}。`];}
+    if(!e.easy&&e.news!=null){const n=NEWS[e.news];return [`${date(e)}，${n.o}刊出一篇報導。`,`整理的標題是「${n.t}」。`,...(n.wg.length?[`報紙當時的用詞：${n.wg.join('、')}。`]:[])];}
     const lines=(e.easy||e.summary).split('\n').filter(Boolean);
     if(e.type==='lit') return ['以下描述以本站收錄的研究資料為範圍。',...lines];
     return lines;
+  }
+  // One plain sentence for the closed card, so readers can tell what an event is before opening it.
+  function lead(e,plain=true) {
+    if(!e.easy&&e.news!=null){const n=NEWS[e.news];return `${n.o}的報導。`+(n.wg.length?`當時的用詞：${n.wg.join('、')}。`:'');}
+    const lines=((plain&&e.easy)||e.summary).split('\n').filter(Boolean);let text='';
+    for(const line of lines){text+=line;if(/[。！？]$/.test(line))break;}
+    return text;
   }
   function date(e) {if(e.precision==='decade')return '約 '+(e.when||e.y+' 年代');if(e.precision==='year')return e.y+' 年（月日未詳）';if(e.precision==='month')return e.y+' 年 '+e.mo+' 月（日未詳）';return `${e.y} 年 ${e.mo} 月 ${e.dd} 日`;}
   function summary(f) {
@@ -61,5 +89,5 @@ const ReaderData = (() => {
     try{terms=JSON.parse(p.get('w')||'[]');}catch{}
     return readingState({filters:{decades:(p.get('d')||'').split(',').filter(Boolean),types:p.has('t')?p.get('t').split(','):types,terms},anchor:p.get('at'),open:(p.get('open')||'').split(','),view:p.get('view')});
   }
-  return {types,decades,terms,defaults,clone,onlyNews,normalize,order,ordered,acceptsNews,filterEvents,filterNews,nearest,title,easy,date,summary,searchEvents,readingState,encodeReading,decodeReading};
+  return {types,chapters,chapterOf,decades,terms,defaults,clone,onlyNews,normalize,order,ordered,acceptsNews,filterEvents,filterNews,nearest,title,easy,lead,date,summary,searchEvents,readingState,encodeReading,decodeReading};
 })();

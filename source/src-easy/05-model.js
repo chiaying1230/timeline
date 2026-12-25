@@ -1,0 +1,25 @@
+/* Pure helpers for the easy timeline; shared with the tests. */
+const EasyModel = (() => {
+  const year = e => +e.date.slice(0, 4);
+  const decade = e => Math.floor(year(e) / 10) * 10;
+  // Known dates first; events with only a year go last within that year.
+  const key = e => e.date.slice(0, 4) + (e.date.length > 4 ? e.date.slice(4) : '~');
+  const order = events => events.map((e, i) => [e, i]).sort((a, b) => key(a[0]) < key(b[0]) ? -1 : key(a[0]) > key(b[0]) ? 1 : a[1] - b[1]).map(x => x[0]);
+  const when = e => e.when || year(e) + ' 年';
+  // Easy text line by line; without it, the first part of the summary, one sentence per line.
+  function lines(e) {
+    if (e.easy) return e.easy.split('\n').map(s => s.trim()).filter(Boolean);
+    const plain = e.summary.replace(/用詞：[\s\S]*$/, '').trim() || e.summary;
+    return (plain.match(/[^。！？\n]+[。！？]?/g) || [plain]).map(s => s.trim()).filter(Boolean);
+  }
+  const SPEAKERS = [['self', '智能障礙者'], ['teacher', '教育工作者']];
+  function attachments(event, media) {
+    const mine = media.filter(m => m.events.includes(event.id));
+    return {
+      photos: mine.filter(m => m.kind === 'photo' || m.kind === 'clip').sort((a, b) => (a.kind === 'clip') - (b.kind === 'clip')),
+      voices: SPEAKERS.map(([id, name]) => ({id, name, items: mine.filter(m => m.speaker === id)})).filter(g => g.items.length),
+      others: mine.filter(m => !m.speaker && ['audio', 'video', 'text'].includes(m.kind))
+    };
+  }
+  return {year, decade, order, when, lines, attachments, SPEAKERS};
+})();

@@ -98,6 +98,10 @@
   <div class="kinds" id="kinds" role="radiogroup" aria-label="種類"></div>
 
   <h2><span class="step">3</span>內容</h2>
+  <div data-for="錄音 影片 文字">
+    <label for="speaker">說的人 <small>訪談才要選，會放在「聽他們說」</small></label>
+    <select id="speaker"><option value="">不是訪談</option></select>
+  </div>
   <label for="title">標題</label>
   <input type="text" id="title" maxlength="120" placeholder="例：家長會理事長口述訪談" required>
 
@@ -218,7 +222,7 @@
   function collect() {
     var k = kind(), file = $('file').files[0], who = identity();
     var form = {eventId: $('eventId').value, kind: k, title: $('title').value.trim(), caption: $('caption').value.trim(), credit: $('credit').value.trim(),
-      alt: '', text: '', transcript: '', link: ''};
+      speaker: '', alt: '', text: '', transcript: '', link: ''};
     if (who.error) return who;
     form.passcode = who.passcode; form.author = who.author;
     if (!form.eventId) return {error: '請先選擇事件。', focus: 'eventSearch'};
@@ -234,6 +238,7 @@
     }
     if (form.link && !/^https:\/\//i.test(form.link)) return {error: '連結請以 https:// 開頭。', focus: k === '影片' ? 'videoLink' : 'fileLink'};
     if (k === '照片' || k === '剪報') form.alt = $('alt').value.trim();
+    if (k === '錄音' || k === '影片' || k === '文字') form.speaker = $('speaker').value;
     if (k === '剪報') form.text = $('clipText').value.trim();
     if (k === '錄音' || k === '影片') form.transcript = $('transcript').value.trim();
     return {form: form, file: k === '文字' || k === '影片' || form.link ? null : file};
@@ -312,6 +317,7 @@
       events = data.events; maxBytes = data.maxBytes || maxBytes;
       $('kinds').innerHTML = data.kinds.map(function (k) { return '<label><input type="radio" name="kind" value="' + k + '">' + k + '</label>'; }).join('');
       $('kinds').addEventListener('change', showKind);
+      (data.speakers || []).forEach(function (s) { $('speaker').add(new Option(s, s)); });
       data.tracks.forEach(function (t) { $('evTrack').add(new Option(t, t)); });
       renderEvents(); showKind();
       if (!data.ready) status('這份表單還沒有設定通關密語，暫時無法送出。請試算表擁有者用選單「年表 → 設定表單密語」。', 'bad');

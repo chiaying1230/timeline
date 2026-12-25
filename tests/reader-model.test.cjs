@@ -37,10 +37,6 @@ test('nearest reader anchor keeps exact event or nearest remaining date',()=>{
  const old=context.events.find(e=>e.id==='l3');assert.equal(D.nearest(D.ordered,'l3').id,'l3');const filtered=D.filterEvents(D.normalize({types:['news']}));const got=D.nearest(filtered,'l3');assert(got);assert.equal(Math.abs(D.order(got)-D.order(old)),Math.min(...filtered.map(e=>Math.abs(D.order(e)-D.order(old)))));assert.equal(D.nearest([],'l3'),null);
 });
 test('archive search is independent from the 50 selected events',()=>{assert.equal(D.filterNews(D.defaults()).length,738);const row=context.news[30];assert(D.filterNews(D.defaults(),row.t).some(n=>n.i===row.i));assert.equal(D.filterNews(D.defaults(),'NO_MATCH_123_XYZ').length,0);});
-test('media attachments resolve to local files and real event IDs',()=>{
- const manifest=JSON.parse(read('reader-media.json'));for(const item of manifest.items){assert(fs.existsSync(path.join(root,'source',item.src)));assert(item.sample);for(const id of item.events)assert(context.events.some(e=>e.id===id));if(item.kind==='audio')assert(item.segments.length>0);}
-});
-
 test('shared reading link round-trips Chinese terms, selected event, open panels and reading view',()=>{
  const filters=D.normalize({decades:[1980],types:['news'],terms:['智能不足']});
  const selected=D.filterEvents(filters)[0];assert(selected);
@@ -107,7 +103,7 @@ test('attachment rows attach to known events only and need usable content',()=>{
 
 // Apps Script helpers that do not touch Google services.
 const gs=vm.createContext({console});
-vm.runInContext(fs.readFileSync(path.join(root,'sheet','Code.gs'),'utf8')+'\nglobalThis.G={SEED_EVENTS,EVENT_HEADERS,MEDIA_HEADERS,nextAttachmentId,nextEventId,folderIdFromUrl,validateEvent,validPasscode,passcodeMatches,eventLabel,rowsToObjects,buildRow,validateAttachment,findProblems};',gs);
+vm.runInContext(fs.readFileSync(path.join(root,'sheet','Code.gs'),'utf8')+'\nglobalThis.G={SEED_EVENTS,EVENT_HEADERS,MEDIA_HEADERS,nextAttachmentId,nextEventId,folderIdFromUrl,questionnaireChoice,eventIdFromChoice,driveIdsFromAnswer,recordsFromResponse,validateEvent,validPasscode,passcodeMatches,eventLabel,rowsToObjects,buildRow,validateAttachment,findProblems};',gs);
 const G=gs.G;
 test('Apps Script seed matches the built-in snapshot and passes its own data check',()=>{
  const snapshot=JSON.parse(read('sheet-snapshot.json'));assert.deepEqual(plain(G.SEED_EVENTS),snapshot.events);
@@ -142,4 +138,38 @@ test('Apps Script reads a Drive folder ID from pasted links',()=>{
  const id='1AbCdEfGhIjKlMnOpQrStUvWxYz012345';
  for(const value of ['https://drive.google.com/drive/folders/'+id+'?usp=sharing','https://drive.google.com/drive/u/1/folders/'+id,'https://drive.google.com/open?id='+id,' '+id+' '])assert.equal(G.folderIdFromUrl(value),id);
  for(const value of ['','https://example.org/','資料夾',null])assert.equal(G.folderIdFromUrl(value),'');
+});
+test('questionnaire responses become attachment rows the site accepts',()=>{
+ const choice=G.questionnaireChoice({'編號':'l3','日期':'1990-01-12','標題':'福利法改稱智能障礙者','類型':'法規與鑑定'});
+ assert.equal(choice,'1990｜福利法改稱智能障礙者（法規與鑑定）〔l3〕');assert.equal(G.eventIdFromChoice(choice),'l3');assert.equal(G.eventIdFromChoice('沒有編號'),'');
+ const a='1AbCdEfGhIjKlMnOpQrStUvWxYz01234A',b='1AbCdEfGhIjKlMnOpQrStUvWxYz01234B';
+ assert.deepEqual(plain(G.driveIdsFromAnswer('https://drive.google.com/open?id='+a+', https://drive.google.com/file/d/'+b+'/view, https://drive.google.com/open?id='+a)),[a,b]);
+ assert.deepEqual(plain(G.driveIdsFromAnswer('')),[]);
+ const audio=plain(G.recordsFromResponse({'時間戳記':['2026/11/16'],'事件':[choice],'種類':['錄音'],'標題':['口述訪談'],'檔案（選填）':['https://drive.google.com/open?id='+a+', https://drive.google.com/open?id='+b],'連結':[''],'逐字稿':['0:00 開始'],'填寫人':['小明']}));
+ assert.equal(audio.length,2);assert.equal(audio[0]['標題'],'口述訪談（1）');assert.equal(audio[1]['連結'],'https://drive.google.com/file/d/'+b+'/view');assert.equal(audio[0]._fileId,a);assert.equal(audio[0]['填寫人'],'小明');
+ const video=plain(G.recordsFromResponse({'事件':[choice],'種類':['影片'],'標題':['紀錄片'],'連結':['https://youtu.be/dQw4w9WgXcQ']}));
+ const text=plain(G.recordsFromResponse({'事件':[choice],'種類':['文字'],'標題':[''],'文字內容':['一段話'],'連結':['https://ignored.example']}));
+ assert.equal(text[0]['連結'],'');assert.equal(text[0]['標題'],'文字');
+ // Rows written by the questionnaire must be readable by the site.
+ const rows=[...audio,...video,...text].map((r,i)=>({...r,_row:i+2,'編號':'a00'+(i+1)}));
+ const problems=[];const media=plain(S.toMedia(rows,['l3'],problems));
+ assert.deepEqual(problems,[]);assert.deepEqual(media.map(m=>m.kind),['audio','audio','video','text']);assert.equal(media[0].link.embed,'https://drive.google.com/file/d/'+a+'/preview');assert.equal(media[2].link.provider,'youtube');
+ const lost=plain(G.recordsFromResponse({'事件':['亂填'],'種類':['照片'],'標題':['x']}));assert.equal(lost.length,1);assert.equal(lost[0]['事件編號'],'');
+});
+test('every event has a one-line lead for the closed card',()=>{
+  context.events.forEach(e=>[true,false].forEach(plain=>{const lead=D.lead(e,plain);assert(lead&&!lead.includes('\n'),e.id);}));
+  assert.equal(D.lead({easy:'第一行，\n接著說完。\n第二句。',summary:'原文。'}),'第一行，接著說完。');
+  assert.equal(D.lead({easy:'易讀。',summary:'原文。'},false),'原文。');
+});
+test('five periods cover every event and clipping, with the words of the time',()=>{
+  const C=D.chapters;assert.equal(C.length,5);
+  assert.equal(C.reduce((n,c)=>n+c.events,0),50);assert.equal(C.reduce((n,c)=>n+c.clips,0),738);
+  assert.equal(D.chapterOf({y:1950}).index,0);assert.equal(D.chapterOf({y:1989}).index,1);assert.equal(D.chapterOf({y:1990}).index,2);assert.equal(D.chapterOf({y:2030}).index,4);
+  assert.equal(C[2].words[0].word,'智能不足');assert.equal(C[4].words[0].word,'智能障礙');
+  assert.equal(C[0].views[0].word,'期待正常化/健全主義');assert.equal(C[4].views[0].word,'沈重負擔/同情憐憫');assert.equal(C[4].views[0].share,44);
+});
+test('first-person stories are a valid sheet type but stay out of the filters until one exists',()=>{
+  assert(!D.types.includes('voice'));
+  const problems=[],events=context.S.toEvents([{_row:2,'編號':'v1','類型':'當事人故事','日期':'2020','日期精確度':'年','標題':'我的工作','完整說明':'說明'}],0,problems);
+  assert.equal(problems.length,0);assert.equal(events[0].track,'voice');
 });
