@@ -351,11 +351,6 @@ const EasyModel = (() => {
     const plain = e.summary.replace(/用詞：[\s\S]*$/, '').trim() || e.summary;
     return (plain.match(/[^。！？\n]+[。！？]?/g) || [plain]).map(s => s.trim()).filter(Boolean);
   }
-  // Does the title, the text or the list of words used hold a word that hurts today? The lists are in site-config.json.
-  const hurts = (e, words, notWords = []) => {
-    const all = notWords.reduce((s, w) => s.split(w).join(' '), [e.title, e.plain, e.easy, e.happened, e.matters, e.summary].join('\n'));
-    return words.some(w => all.includes(w));
-  };
   // Under a picture: the newspaper and the date in words; for anything else, what the sheet gives as its source.
   function caption(e) {
     const m = e.track === 'news' && /^(.+?)[，,]\s*(\d{4})-(\d\d)-(\d\d)$/.exec(e.source);
@@ -369,7 +364,15 @@ const EasyModel = (() => {
       others: mine.filter(m => !m.speaker && ['audio', 'video', 'text'].includes(m.kind))
     };
   }
-  return {year, decade, order, when, title, lines, hurts, caption, attachments, SPEAKERS};
+  // Every text the event's page shows, including recordings and words that open with a button. Codes that are not shown do not count.
+  const shown = (e, {voices, others}) => [title(e), ...lines(e), e.matters, e.source, ...(e.image ? [e.imageAlt] : []),
+    ...[...voices.flatMap(g => g.items), ...others].flatMap(m => [m.title, m.text, m.caption, m.credit, ...m.segments.flatMap(s => [s.text, s.translation])])].filter(Boolean);
+  // Do they hold a word that hurts today? The lists are in site-config.json.
+  const hurts = (texts, words, notWords = []) => {
+    const all = notWords.reduce((s, w) => s.split(w).join(' '), texts.join('\n'));
+    return words.some(w => all.includes(w));
+  };
+  return {year, decade, order, when, title, lines, caption, attachments, shown, hurts, SPEAKERS};
 })();
 /* While the sheet loads: pale boxes of the same size as the page, laid out from the last known data.
    They appear only when loading takes a moment, and then stay long enough to be seen. Nothing moves. */
@@ -554,7 +557,7 @@ function showEvent(k) {
   const e = E[k], has = M.attachments(e, MEDIA);
   $('home').hidden = true; $('one').hidden = false; document.body.classList.remove('at-home');
   $('count').textContent = `第 ${k + 1} 件，共 ${E.length} 件`;
-  $('warning').hidden = !M.hurts(e, SITE_CONFIG.noticeWords, SITE_CONFIG.noticeNotWords); $('warning').textContent = $('notice').textContent;
+  $('warning').hidden = !M.hurts(M.shown(e, has), SITE_CONFIG.noticeWords, SITE_CONFIG.noticeNotWords); $('warning').textContent = $('notice').textContent;
   // The focus goes to the title, below the notice; screen readers then read both.
   if ($('warning').hidden) $('head').removeAttribute('aria-describedby'); else $('head').setAttribute('aria-describedby', 'warning');
   $('year').replaceChildren(...years(M.when(e))); $('title').textContent = M.title(e);

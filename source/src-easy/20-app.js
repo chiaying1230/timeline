@@ -152,7 +152,7 @@ function showEvent(k) {
   const e = E[k], has = M.attachments(e, MEDIA);
   $('home').hidden = true; $('one').hidden = false; document.body.classList.remove('at-home');
   $('count').textContent = `第 ${k + 1} 件，共 ${E.length} 件`;
-  $('warning').hidden = !M.hurts(e, SITE_CONFIG.noticeWords, SITE_CONFIG.noticeNotWords); $('warning').textContent = $('notice').textContent;
+  $('warning').hidden = !M.hurts(M.shown(e, has), SITE_CONFIG.noticeWords, SITE_CONFIG.noticeNotWords); $('warning').textContent = $('notice').textContent;
   // The focus goes to the title, below the notice; screen readers then read both.
   if ($('warning').hidden) $('head').removeAttribute('aria-describedby'); else $('head').setAttribute('aria-describedby', 'warning');
   $('year').replaceChildren(...years(M.when(e))); $('title').textContent = M.title(e);
