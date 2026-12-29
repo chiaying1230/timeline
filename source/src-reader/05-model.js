@@ -4,16 +4,7 @@ const ReaderData = (() => {
   const types = Object.keys(TRACKS).filter(t => t !== 'voice' || EV.some(e => e.track === t));
   const decades = [...new Set(EV.map(e => e.dec))].sort((a,b) => a-b);
   const terms = [...new Set(NEWS.flatMap(n => n.wg))].sort((a,b) => a.localeCompare(b,'zh-Hant'));
-  // One chapter per decade. The line under it comes from the sheet (tab 年代); until it is written there,
-  // these restate dated events or figures already in the timeline.
-  const introList = {
-    1960:'1967 年，報紙報導特殊教育法草案。',
-    1980:'1981 年，法規寫明用智力測驗或適應行為量表來鑑定。1987 年，特殊教育法施行細則把智能障礙分成三類。',
-    1990:'1990 年，殘障福利法把「智能不足」改稱「智能障礙者」。1997 年，特殊教育法改稱「智能障礙」。',
-    2000:'2002 年，訂立學生的鑑定標準。',
-    2010:'2010 年，智能障礙學生有 26,059 人，是最多的一年。2014 年底，全臺灣的智能障礙者有 100,588 人。',
-    2020:'2024 年，智能障礙學生有 16,800 人。'
-  };
+  // One chapter per decade.
   // The n most frequent words or views, with everything tied for the last place; under 5% is left out.
   const most = (list,n) => list.filter(x => x.count >= (list[n-1]?.count ?? 0));
   const shares = (keys,count,total) => most(keys.map(key => ({word:key, count:count(key), share: total ? Math.round(100*count(key)/total) : 0}))
@@ -23,7 +14,7 @@ const ReaderData = (() => {
     const clips = NEWS.filter(n => n.dec === decade), judged = clips.filter(n => n.v && n.v !== '無');
     const words = shares(terms.filter(w => w !== '其他用詞'), w => clips.filter(n => n.wg.includes(w)).length, clips.length);
     const views = shares([...new Set(judged.map(n => n.v))], v => judged.filter(n => n.v === v).length, judged.length);
-    return {decade, index, years:decade+' 年代', intro:SHEET.decades?.[decade] || introList[decade] || '', clips:clips.length, judged:judged.length, words, views, events:EV.filter(e => e.dec === decade).length};
+    return {decade, index, years:decade+' 年代', clips:clips.length, judged:judged.length, words, views, events:EV.filter(e => e.dec === decade).length};
   });
   // One plain sentence per research category, shown next to it. Empty until the wording that follows
   // the study's coding definitions is ready; an empty one shows nothing.

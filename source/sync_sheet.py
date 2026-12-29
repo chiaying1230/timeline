@@ -30,9 +30,5 @@ if __name__ == "__main__":
         "events": fetch(config["sheetId"], config.get("eventsSheet", "事件"), ["編號", "日期", "標題"]),
         "media": fetch(config["sheetId"], config.get("mediaSheet", "附件"), ["事件編號", "種類"]),
     }
-    try:  # The tab with one line per decade is optional.
-        snapshot["decades"] = fetch(config["sheetId"], config.get("decadesSheet", "年代"), ["年代", "導讀"])
-    except SystemExit:
-        print("還沒有「年代」分頁，導讀先略過。")
     (here / "sheet-snapshot.json").write_text(json.dumps(snapshot, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"Snapshot updated: {len(snapshot['events'])} events, {len(snapshot['media'])} attachments.")

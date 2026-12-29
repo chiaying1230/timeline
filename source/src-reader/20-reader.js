@@ -144,7 +144,7 @@
   const amount=w=>`<span class="amount">${w.share}%（${w.count} 篇）</span>`;
   const few=total=>total<D.FEW?' <span class="few">篇數少，僅供參考</span>':'';
   const groups=c=>[['報紙怎麼稱呼智能障礙者',`這十年 ${c.clips} 篇剪報`,c.words,c.clips,w=>OldWords.html(esc(OldWords.quote(w)))],['報紙怎麼看待智能障礙者',`有寫出看法的 ${c.judged} 篇`,c.views,c.judged,esc]].filter(g=>g[2].length);
-  const chapterHtml=(c,seen=new Set())=>`<strong>${c.years}</strong> ${esc(c.intro)}<span class="chapter-press">${groups(c).map(([k,note,l,total,show])=>{const top=D.most(l,2);return `<span><b>${k}</b>（${note}）${few(total)}<br>${top.map(w=>show(w.word)+' '+amount(w)).join('、')}${top.map(w=>[w.word,glossOf(w.word,seen)]).filter(x=>x[1]).map(([t,g])=>`<small class="gloss">${esc(t)}：${esc(g)}</small>`).join('')}</span>`;}).join('')}</span>`;
+  const chapterHtml=(c,seen=new Set())=>`<strong>${c.years}</strong><span class="chapter-press">${groups(c).map(([k,note,l,total,show])=>{const top=D.most(l,2);return `<span><b>${k}</b>（${note}）${few(total)}<br>${top.map(w=>show(w.word)+' '+amount(w)).join('、')}${top.map(w=>[w.word,glossOf(w.word,seen)]).filter(x=>x[1]).map(([t,g])=>`<small class="gloss">${esc(t)}：${esc(g)}</small>`).join('')}</span>`;}).join('')}</span>`;
   function renderTimeline(list){
     pauseAudio(el('timeline'));let decade=null,chapter=null;const seen=new Set();
     el('timeline').innerHTML=list.map(e=>{const name=decade!==e.dec?e.dec+' 年代':'';decade=e.dec;const c=D.chapterOf(e),head=chapter!==c?`<div class="chapter-head">${chapterHtml(c,seen)}</div>`:'';chapter=c;return `<li data-event="${esc(e.id)}">${head}<div class="decade-label">${name}</div>${eventHtml(e)}</li>`;}).join('');
@@ -486,7 +486,7 @@
   const explained=new Set();
   const bars=([title,note,list,total,show])=>`<div class="chapter-words"><p><b>${title}</b>（${note}）${few(total)}</p><ul>${list.map(w=>`<li><span>${show(w.word)} ${amount(w)}</span><span class="scale" aria-hidden="true"><i style="width:${w.share}%"></i></span>${(g=>g?`<small class="gloss">${esc(g)}</small>`:'')(glossOf(w.word,explained))}</li>`).join('')}</ul></div>`;
   const startOf=c=>firstOf(e=>D.chapterOf(e).index===c.index);
-  el('overviewChapters').innerHTML=D.chapters.filter(c=>c.events).map(c=>`<li><a class="chapter-link" href="#read?at=${esc(startOf(c))}" data-chapter="${c.index}"><span class="chapter-years">${c.years}</span><span class="chapter-text">${c.intro?`<span>${esc(c.intro)}</span>`:''}<small>${c.events} 件事件</small></span></a><div class="chapter-groups">${groups(c).map(bars).join('')}</div></li>`).join('');
+  el('overviewChapters').innerHTML=D.chapters.filter(c=>c.events).map(c=>`<li><a class="chapter-link" href="#read?at=${esc(startOf(c))}" data-chapter="${c.index}"><span class="chapter-years">${c.years}</span><span class="chapter-text"><small>${c.events} 件事件</small></span></a><div class="chapter-groups">${groups(c).map(bars).join('')}</div></li>`).join('');
   el('overviewChapters').addEventListener('click',e=>{
     const a=e.target.closest('[data-chapter]');if(!a||!SiteMenu.plain(e))return;
     e.preventDefault();openAt(startOf(D.chapters[a.dataset.chapter]));

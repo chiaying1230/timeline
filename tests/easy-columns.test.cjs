@@ -16,10 +16,6 @@ test('a picture always has words, and anything but a file name shows no picture'
   const {events:[a,...rest],problems}=build([row('a','1990',{圖片:'images/a.PNG'}),...['javascript:x.jpg','https://drive.google.com/file/d/1234567890abcdefghijk/view','https://a.example/b.jpg','../b.jpg','b.txt'].map((v,i)=>row('b'+i,'1991',{圖片:v,圖片替代文字:'x'}))]);
   assert.equal(a.image.src,'images/a.PNG');assert.equal(a.imageAlt,'原標題的圖片');assert.ok(rest.every(e=>e.image===null));assert.equal(problems.length,6);
 });
-test('lines for the decades come from the sheet; empty and unreadable rows are skipped',()=>{
-  const {decades}=box.S.build({events:[],media:[],decades:[{年代:'1960',導讀:'甲'},{年代:'1970 年代',導讀:' 乙 '},{年代:'1980',導讀:''},{年代:'x',導讀:'丙'}]},0);
-  assert.deepEqual({...decades},{1960:'甲',1970:'乙'});assert.deepEqual({...box.S.build({events:[],media:[]},0).decades},{});
-});
 test('the sheet menu names every event of a decade with two turning points',()=>{
   const gs=vm.createContext({});vm.runInContext(read('sheet/Code.gs')+'\nglobalThis.f=findProblems;',gs);
   const r=(id,date,more)=>({_row:+id.slice(1),編號:id,類型:'剪報',日期:date,標題:'題'+id,轉折點:'是',...more});

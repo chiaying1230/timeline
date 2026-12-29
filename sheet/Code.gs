@@ -10,7 +10,7 @@ var EVENT_SHEET = '事件';
 var MEDIA_SHEET = '附件';
 var EVENT_HEADERS = ['編號', '顯示', '類型', '日期', '日期精確度', '標題', '完整說明', '備註', '易讀介紹', '資料來源', '精選理由', '剪報序號', '填寫人',
   '轉折點', '發生了什麼', '為什麼重要', '圖片', '圖片替代文字', '白話標題'];
-var MEDIA_HEADERS = ['編號', '顯示', '事件編號', '種類', '標題', '連結', '圖說', '替代文字', '內文', '逐字稿', '來源與授權', '填寫人', '新增時間', '說的人'];
+var MEDIA_HEADERS = ['編號', '顯示', '事件編號', '種類', '標題', '連結', '圖說', '替代文字', '內文', '逐字稿', '來源與授權', '填寫人', '新增時間', '說的人', '長度', '縮圖', '手語影片'];
 var TRACKS = ['當事人故事', '智力測驗', '適應行為量表', '法規與鑑定', '剪報', '研究', '學生人數'];
 var PRECISIONS = ['日', '月', '年', '年代'];
 var SPEAKERS = ['智能障礙者', '教育工作者'];
@@ -518,7 +518,7 @@ function setup() {
   dropdown_(events, '轉折點', ['是']);
   dropdown_(events, '日期精確度', PRECISIONS);
 
-  var media = prepareSheet_(ss, MEDIA_SHEET, MEDIA_HEADERS, [70, 50, 90, 70, 200, 260, 240, 200, 320, 320, 180, 90, 130, 110]);
+  var media = prepareSheet_(ss, MEDIA_SHEET, MEDIA_HEADERS, [70, 50, 90, 70, 200, 260, 240, 200, 320, 320, 180, 90, 130, 110, 70, 180, 200]);
   dropdown_(media, '顯示', ['是', '否']);
   dropdown_(media, '種類', KINDS);
   dropdown_(media, '說的人', SPEAKERS);

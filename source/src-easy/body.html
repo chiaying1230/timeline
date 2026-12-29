@@ -1,20 +1,33 @@
 <main id="content" tabindex="-1">
-<div id="home">
-  <h1>智能障礙歷史年表</h1>
-  <div id="list"></div>
-  <p class="to-more"><a href="more.html">更多資料（給老師和研究者）</a></p>
+<section class="open">
+  <div><p class="kicker" id="kicker">{kicker}</p><h1>智能障礙者在臺灣的歷史</h1></div>
+  <div class="lead">
+    <div id="lead"><p id="leadCount">{lead}</p><p>你可以看，也可以聽。</p></div>
+    <div class="open-actions"><button type="button" class="btn say" id="sayOpen">唸給我聽</button><a class="btn primary" id="start" href="#d{first}">開始看年表</a><button type="button" class="btn" id="openFind">找事件</button></div>
+  </div>
+</section>
+<section class="cover" aria-labelledby="coverTitle">
+  <h2 id="coverTitle">報紙怎麼稱呼智能障礙者</h2>
+  <div class="cover-stage" aria-hidden="true"><p class="cover-when"><b id="coverYear"></b>年代，剪報最常這樣寫</p><ul id="coverWords"></ul></div>
+  <p class="cover-say" id="coverSay"></p>
+  <div class="cover-controls"><button type="button" class="btn icon play" id="coverPlay">播放</button><div class="cover-years" id="coverYears" role="group" aria-label="選一個年代"></div></div>
+  <details class="numbers"><summary>看全部數字</summary><div class="table"><table id="coverTable"></table></div><p class="small" id="coverNote"></p></details>
+</section>
+<div id="page">
+<div class="bar" id="bar">
+  <div class="bar-row"><div class="strip" id="strip"><nav id="decadeNav" aria-label="選擇年代"></nav></div><button type="button" class="btn" id="findButton" aria-expanded="false" aria-controls="find">找事件</button></div>
+  <div id="find" role="search" aria-label="找事件" hidden>
+    <div class="find-row"><label class="field" for="query">找事件<input type="search" id="query" autocomplete="off" aria-describedby="queryHint"></label><label class="field short" for="decade">年代<select id="decade"></select></label></div>
+    <p class="small" id="queryHint">打年份、名稱或一個詞，例如：1990、特殊教育法、鑑定</p>
+    <div class="chips" id="kinds" role="group" aria-label="種類，可以選好幾個"></div>
+    <div class="result"><p id="found" role="status"></p><p class="small" id="conditions"></p><button type="button" class="btn clear" id="clear" hidden>清除全部條件</button></div>
+  </div>
 </div>
-<article id="one" hidden aria-labelledby="head">
-  <div class="progress"><div id="bar" aria-hidden="true"><i></i></div><p class="count" id="count"></p></div>
-  <h1 id="head" tabindex="-1"><span id="year"></span> <span id="title"></span></h1>
-  <section class="part"><h2>發生了什麼</h2><div id="text"></div></section>
-  <section class="part" id="why" hidden><h2>為什麼重要</h2><p id="reason"></p></section>
-  <figure id="picture" hidden></figure>
-  <button type="button" class="btn icon say" id="say">唸給我聽</button>
-  <section id="voices" hidden><h2>聽親身經歷的人說</h2><div class="row" id="speakers"></div><div id="clip" hidden></div></section>
-  <section id="others" hidden></section>
-  <p class="source" id="source"></p>
-  <nav class="moves" aria-label="換一件事"><a class="btn icon" id="prev" href="#">上一個</a><a class="btn icon" id="back" href="index.html">回到年表</a><a class="btn primary icon" id="next" href="#">下一個</a></nav>
-</article>
-<dialog id="big" aria-labelledby="bigNote"><form method="dialog"><button class="btn">關閉</button></form><img id="bigImage" alt=""><p id="bigNote" class="note"></p></dialog>
+<div id="list" tabindex="-1" aria-label="年表" role="region">
+  <p class="small draft" id="draft">易讀句是草稿，待審閱。</p>
+  <div id="none" hidden><h2 id="noneTitle"></h2><p>可以換一個詞，或少選一些條件。</p><button type="button" class="btn primary clear">清除全部條件</button></div>
+  <div id="decades"></div>
+</div>
+<dialog id="big" aria-labelledby="bigNote"><form method="dialog"><button class="btn">關閉</button></form><img id="bigImage" alt=""><p id="bigNote"></p></dialog>
+</div>
 </main>

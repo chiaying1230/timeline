@@ -1,46 +1,56 @@
 <!doctype html>
 <html lang="zh-Hant-TW" class="sheet-loading"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="智能障礙者在臺灣的歷史。照年份看，一次看一件事，也可以聽。">
+<meta name="description" content="智能障礙者在臺灣的歷史。從 1962 年到現在，照年份看，也可以聽。">
 <title>智能障礙歷史年表</title>
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="site.css?v=9346c33d">
-</head><body class="easy at-home">
+<link rel="stylesheet" href="site.css?v=5c128c87">
+</head><body class="easy">
 <noscript><p>請開啟 JavaScript 才能看年表。</p></noscript>
-<a class="skip" href="#content">跳到主要內容</a>
+<a class="skip" href="#list">跳到年表</a>
 <header class="site-header">
   <p class="sample" id="sample" hidden>內容還在整理，現在放的是示範資料</p>
   <div class="menu">
-    <a class="brand" href="index.html">智能障礙歷史年表</a>
-    <nav aria-label="網站"><a href="index.html" aria-current="page">年表</a><a href="more.html">更多資料</a></nav>
+    <a class="brand" href="index.html"><span class="logo" aria-hidden="true">年</span>智能障礙歷史年表</a>
+    <div class="toggle" role="group" aria-labelledby="detailName"><span id="detailName">說明：</span><div id="details"><button type="button" data-detail="simple">簡單</button><button type="button" data-detail="full">完整</button></div></div>
+    <div class="toggle" role="group" aria-labelledby="sizeName"><span id="sizeName">字的大小：</span><div id="sizes"><button type="button" data-size="1">小</button><button type="button" data-size="1.2">中</button><button type="button" data-size="1.4">大</button></div></div>
   </div>
 </header>
-<div class="strip" id="strip"><nav id="decadeNav" aria-label="選擇年代"></nav></div>
 <p class="sr-only" id="waiting" role="status"></p>
-<div id="page">
 <main id="content" tabindex="-1">
-<div id="home">
-  <h1>智能障礙歷史年表</h1>
-  <div id="list"></div>
-  <p class="to-more"><a href="more.html">更多資料（給老師和研究者）</a></p>
+<section class="open">
+  <div><p class="kicker" id="kicker">臺灣・1962–2024・50 件事</p><h1>智能障礙者在臺灣的歷史</h1></div>
+  <div class="lead">
+    <div id="lead"><p id="leadCount">這裡有 50 件事，從 1962 年到 2024 年。</p><p>你可以看，也可以聽。</p></div>
+    <div class="open-actions"><button type="button" class="btn say" id="sayOpen">唸給我聽</button><a class="btn primary" id="start" href="#d1960">開始看年表</a><button type="button" class="btn" id="openFind">找事件</button></div>
+  </div>
+</section>
+<section class="cover" aria-labelledby="coverTitle">
+  <h2 id="coverTitle">報紙怎麼稱呼智能障礙者</h2>
+  <div class="cover-stage" aria-hidden="true"><p class="cover-when"><b id="coverYear"></b>年代，剪報最常這樣寫</p><ul id="coverWords"></ul></div>
+  <p class="cover-say" id="coverSay"></p>
+  <div class="cover-controls"><button type="button" class="btn icon play" id="coverPlay">播放</button><div class="cover-years" id="coverYears" role="group" aria-label="選一個年代"></div></div>
+  <details class="numbers"><summary>看全部數字</summary><div class="table"><table id="coverTable"></table></div><p class="small" id="coverNote"></p></details>
+</section>
+<div id="page">
+<div class="bar" id="bar">
+  <div class="bar-row"><div class="strip" id="strip"><nav id="decadeNav" aria-label="選擇年代"></nav></div><button type="button" class="btn" id="findButton" aria-expanded="false" aria-controls="find">找事件</button></div>
+  <div id="find" role="search" aria-label="找事件" hidden>
+    <div class="find-row"><label class="field" for="query">找事件<input type="search" id="query" autocomplete="off" aria-describedby="queryHint"></label><label class="field short" for="decade">年代<select id="decade"></select></label></div>
+    <p class="small" id="queryHint">打年份、名稱或一個詞，例如：1990、特殊教育法、鑑定</p>
+    <div class="chips" id="kinds" role="group" aria-label="種類，可以選好幾個"></div>
+    <div class="result"><p id="found" role="status"></p><p class="small" id="conditions"></p><button type="button" class="btn clear" id="clear" hidden>清除全部條件</button></div>
+  </div>
 </div>
-<article id="one" hidden aria-labelledby="head">
-  <div class="progress"><div id="bar" aria-hidden="true"><i></i></div><p class="count" id="count"></p></div>
-  <h1 id="head" tabindex="-1"><span id="year"></span> <span id="title"></span></h1>
-  <section class="part"><h2>發生了什麼</h2><div id="text"></div></section>
-  <section class="part" id="why" hidden><h2>為什麼重要</h2><p id="reason"></p></section>
-  <figure id="picture" hidden></figure>
-  <button type="button" class="btn icon say" id="say">唸給我聽</button>
-  <section id="voices" hidden><h2>聽親身經歷的人說</h2><div class="row" id="speakers"></div><div id="clip" hidden></div></section>
-  <section id="others" hidden></section>
-  <p class="source" id="source"></p>
-  <nav class="moves" aria-label="換一件事"><a class="btn icon" id="prev" href="#">上一個</a><a class="btn icon" id="back" href="index.html">回到年表</a><a class="btn primary icon" id="next" href="#">下一個</a></nav>
-</article>
-<dialog id="big" aria-labelledby="bigNote"><form method="dialog"><button class="btn">關閉</button></form><img id="bigImage" alt=""><p id="bigNote" class="note"></p></dialog>
+<div id="list" tabindex="-1" aria-label="年表" role="region">
+  <p class="small draft" id="draft">易讀句是草稿，待審閱。</p>
+  <div id="none" hidden><h2 id="noneTitle"></h2><p>可以換一個詞，或少選一些條件。</p><button type="button" class="btn primary clear">清除全部條件</button></div>
+  <div id="decades"></div>
+</div>
+<dialog id="big" aria-labelledby="bigNote"><form method="dialog"><button class="btn">關閉</button></form><img id="bigImage" alt=""><p id="bigNote"></p></dialog>
+</div>
 </main>
-
-</div>
-<footer class="foot"><a href="more.html#about">資料來源和製作方式</a></footer>
+<footer class="foot"><section><h2>資料從哪裡來</h2><p>報紙剪報、法規、研究、評量工具和人數統計。每件事下面都寫了來源。</p><a href="more.html#about">資料來源和製作方式</a><a href="more.html">更多資料（給老師和研究者）</a></section><section><h2>無障礙說明</h2><p>可以只用鍵盤操作，可以把字放大，也可以聽。還沒有請智能障礙者和使用螢幕報讀軟體的人試用過。</p></section></footer>
 
 <script>
 /* Google Sheet content: CSV parsing, row validation, link handling and loading with fallbacks.
@@ -58,12 +68,6 @@ const SheetData = (() => {
   function imageFile(value) {
     const name = text(value).replace(/^images\//, '');
     return /^[^\\\/:*?"<>|#%]+\.(jpe?g|png|webp|gif)$/i.test(name) ? {src: 'images/' + encodeURIComponent(name)} : null;
-  }
-  // The optional tab 年代: one line under each decade.
-  function toDecades(rows) {
-    const out = {};
-    for (const r of rows) { const m = text(r['年代']).match(/^(\d{3})0/); if (m && text(r['導讀'])) out[m[1] + '0'] = text(r['導讀']); }
-    return out;
   }
   const yes = v => /^(是|yes|y|true|1|v|✓|✔)$/i.test(text(v));
 
@@ -211,17 +215,21 @@ const SheetData = (() => {
       seen.add(id);
       const title = text(r['標題']) || text(r['種類']);
       out.push({id, kind, events, title, speaker, caption: text(r['圖說']), alt: text(r['替代文字']) || title, text: body,
-        credit: text(r['來源與授權']), segments: kind === 'audio' || kind === 'video' ? parseTranscript(r['逐字稿']) : [], link});
+        credit: text(r['來源與授權']), length: /^\d{1,2}(:\d{2}){1,2}$/.test(text(r['長度'])) ? text(r['長度']) : '',
+        thumb: fileLink(r['縮圖'], 'photo'), sign: kind === 'video' ? fileLink(r['手語影片'], 'video') : '', segments: kind === 'audio' || kind === 'video' ? parseTranscript(r['逐字稿']) : [], link});
     }
     return out;
   }
+
+  // A file in this site or on another server, never a page to embed.
+  const fileLink = (value, kind) => { const link = resolveLink(value, kind); return link && link.src && !link.embed ? link.src : ''; };
 
   // rows: {events:[row objects], media:[row objects]}
   function build(rows, newsCount, origin = 'snapshot') {
     const problems = [];
     const events = toEvents(rows.events || [], newsCount, problems);
     const media = toMedia(rows.media || [], events.map(e => e.id), problems);
-    return {events, media, decades: toDecades(rows.decades || []), problems, origin};
+    return {events, media, problems, origin};
   }
 
   const CACHE_KEY = 'history-timeline.sheet.v1', SKIP_KEY = 'history-timeline.sheet.skip';
@@ -237,10 +245,8 @@ const SheetData = (() => {
         if (!rows.length || !required.every(h => rows[0].map(text).includes(h))) throw new Error('unexpected columns in ' + sheet);
         return toObjects(rows);
       };
-      // Without the tab there are no lines; if only this request fails, load() keeps the last ones.
-      const intros = get(config.decadesSheet || '年代', ['年代', '導讀']).catch(e => /^unexpected/.test(e.message) ? [] : null);
-      const [events, media, decades] = await Promise.all([get(config.eventsSheet || '事件', ['編號', '日期', '標題']), get(config.mediaSheet || '附件', ['事件編號', '種類']), intros]);
-      return {events, media, decades};
+      const [events, media] = await Promise.all([get(config.eventsSheet || '事件', ['編號', '日期', '標題']), get(config.mediaSheet || '附件', ['事件編號', '種類'])]);
+      return {events, media};
     } finally { clearTimeout(timer); }
   }
   function cachedRows(config) {
@@ -260,7 +266,6 @@ const SheetData = (() => {
     const cached = cachedRows(config);
     try {
       const rows = await fetchRows(config, cached ? 3000 : 5000);
-      rows.decades = rows.decades || cached?.rows.decades || snapshot.decades;
       const data = build(rows, newsCount, 'sheet');
       if (!data.events.length) throw new Error('no usable events');
       try { localStorage.setItem(CACHE_KEY, JSON.stringify({sheetId: config.sheetId, saved: Date.now(), rows})); } catch {}
@@ -277,19 +282,28 @@ const SheetData = (() => {
   return {TRACK_NAMES, PRECISIONS, KINDS, SPEAKERS, parseCSV, toObjects, parseDateText, toEvents, toMedia, parseTranscript, resolveLink, build, csvUrl, last, load, distrust};
 })();
 
-const SITE_CONFIG = {"sheetId": "1epfZo0bWhy4XogVuadZny3zy7Yt11Wrish0nwKrA_L4", "eventsSheet": "事件", "mediaSheet": "附件", "decadesSheet": "年代", "sample": true, "contact": ""};
+const SITE_CONFIG = {"sheetId": "1epfZo0bWhy4XogVuadZny3zy7Yt11Wrish0nwKrA_L4", "eventsSheet": "事件", "mediaSheet": "附件", "sample": true, "contact": ""};
 const SHEET_SNAPSHOT = {"events": [{"編號": "n0", "顯示": "是", "類型": "剪報", "日期": "1962-01-15", "日期精確度": "日", "標題": "幼獅社", "完整說明": "中央日報 1962.01.15 的報導。用詞：白痴／低能；主要觀點：期待正常化/健全主義。", "備註": "", "易讀介紹": "", "資料來源": "中央日報，1962-01-15", "精選理由": "資料裡最早的一篇剪報", "剪報序號": "0"}, {"編號": "n2", "顯示": "是", "類型": "剪報", "日期": "1964-07-15", "日期精確度": "日", "標題": "設班 教育局告家長書", "完整說明": "中央日報 1964.07.15 的報導。用詞：智能不足；主要觀點：無。", "備註": "", "易讀介紹": "", "資料來源": "中央日報，1964-07-15", "精選理由": "「智能不足」這個詞第一次出現在剪報裡", "剪報序號": "2"}, {"編號": "n18", "顯示": "是", "類型": "剪報", "日期": "1967-09-25", "日期精確度": "日", "標題": "特教法草案", "完整說明": "中央日報 1967.09.25 的報導。用詞：白痴／低能、智能不足；主要觀點：倡議。", "備註": "", "易讀介紹": "", "資料來源": "中央日報，1967-09-25", "精選理由": "分類為「政策公告及回應—立法」", "剪報序號": "18"}, {"編號": "b1", "顯示": "是", "類型": "適應行為量表", "日期": "1970", "日期精確度": "年代", "標題": "引進文蘭社會成熟量表", "完整說明": "引進文蘭社會成熟量表。", "備註": "未建立國內常模。", "易讀介紹": "1970 年代，臺灣開始用一份美國的評量。\n它看孩子在生活中會做哪些事。\n可是那時候，還沒有用臺灣孩子的資料來比較。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "r0", "顯示": "是", "類型": "研究", "日期": "1971", "日期精確度": "年", "標題": "第一篇研究", "完整說明": "426 篇研究文獻裡，最早的一篇發表於 1971 年，研究設計是量化研究。", "備註": "", "易讀介紹": "1971 年，臺灣有了第一篇關於智能障礙的研究。\n1970 年代的研究很少，只有 7 篇。", "資料來源": "研究文獻編碼表", "精選理由": "資料裡最早的研究", "剪報序號": ""}, {"編號": "n23", "顯示": "是", "類型": "剪報", "日期": "1971-09-21", "日期精確度": "日", "標題": "教局呼籲就學 增班", "完整說明": "聯合報 1971.09.21 的報導。用詞：智能不足；主要觀點：家長拒絕標籤。", "備註": "", "易讀介紹": "", "資料來源": "聯合報，1971-09-21", "精選理由": "主要觀點「家長拒絕標籤」第一次出現", "剪報序號": "23"}, {"編號": "n26", "顯示": "是", "類型": "剪報", "日期": "1973-06-09", "日期精確度": "日", "標題": "展現學生作品", "完整說明": "聯合報 1973.06.09 的報導。用詞：智能不足；主要觀點：肯定障礙者(學習能力、成就)。", "備註": "", "易讀介紹": "", "資料來源": "聯合報，1973-06-09", "精選理由": "主要觀點「肯定障礙者」第一次出現", "剪報序號": "26"}, {"編號": "n37", "顯示": "是", "類型": "剪報", "日期": "1978-10-02", "日期精確度": "日", "標題": "佳音韻療育中心", "完整說明": "中央日報 1978.10.02 的報導。用詞：智能障礙；主要觀點：家人/專業人員犧牲奉獻。", "備註": "", "易讀介紹": "", "資料來源": "中央日報，1978-10-02", "精選理由": "「智能障礙」這個詞第一次出現在剪報裡", "剪報序號": "37"}, {"編號": "q1", "顯示": "是", "類型": "智力測驗", "日期": "1979", "日期精確度": "年", "標題": "WISC-R 修訂完成", "完整說明": "台灣完成魏克斯勒兒童智力量表（WISC-R）的修訂。", "備註": "適逢特教興盛，個別智力測驗列為甄選學生的項目之一（陳美芳，1985）。", "易讀介紹": "1979 年，臺灣完成兒童智力測驗的修訂版。\n學校用它來了解學生。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "l1", "顯示": "是", "類型": "法規與鑑定", "日期": "1981", "日期精確度": "年", "標題": "福利法明定鑑定工具", "完整說明": "殘障福利法施行細則明定智力量表或適應行為量表為鑑定智能不足兒童的工具（張德榮、徐享良，1986）。", "備註": "", "易讀介紹": "1981 年，法律寫清楚：\n要用智力測驗或生活能力的評量，判斷是不是智能障礙。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "rd4", "顯示": "是", "類型": "研究", "日期": "1982", "日期精確度": "年", "標題": "第一篇混合研究", "完整說明": "1982 年出現第一篇混合研究。整份資料共有 17 篇混合研究。", "備註": "", "易讀介紹": "1982 年，第一次有研究同時用數字和訪問來找答案。\n這種研究叫做「混合研究」，一共有 17 篇。", "資料來源": "研究文獻編碼表", "精選理由": "研究設計「混合研究」第一次出現", "剪報序號": ""}, {"編號": "b2", "顯示": "是", "類型": "適應行為量表", "日期": "1984", "日期精確度": "年", "標題": "文蘭適應行為量表", "完整說明": "文蘭社會成熟量表擴展為文蘭適應行為量表（VABS）第一版。", "備註": "", "易讀介紹": "1984 年，這份評量擴充成新的版本。\n它看一個人在生活上會不會做事，叫做「適應行為」。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "rd2", "顯示": "是", "類型": "研究", "日期": "1985", "日期精確度": "年", "標題": "第一篇質性研究", "完整說明": "1985 年出現第一篇質性研究。整份資料共有 63 篇質性研究。", "備註": "", "易讀介紹": "1985 年，第一次有研究去訪問人，聽他們說自己的故事。\n2000 年以後，這種研究才變多。", "資料來源": "研究文獻編碼表", "精選理由": "研究設計「質性研究」第一次出現", "剪報序號": ""}, {"編號": "n60", "顯示": "是", "類型": "剪報", "日期": "1985-02-13", "日期精確度": "日", "標題": "家長陳情", "完整說明": "聯合報 1985.02.13 的報導。用詞：智能不足；主要觀點：倡議。", "備註": "", "易讀介紹": "", "資料來源": "聯合報，1985-02-13", "精選理由": "家長陳情第一次出現在剪報裡", "剪報序號": "60"}, {"編號": "rt5", "顯示": "是", "類型": "研究", "日期": "1986", "日期精確度": "年", "標題": "第一篇權利意識研究", "完整說明": "1986 年出現第一篇以權利意識（包含性與自我倡議）為主題的研究。", "備註": "", "易讀介紹": "1986 年，第一次有研究談智能障礙者的權利。\n也是第一次有研究談「性」。", "資料來源": "研究文獻編碼表", "精選理由": "研究主題「權利意識」第一次出現", "剪報序號": ""}, {"編號": "b3", "顯示": "是", "類型": "適應行為量表", "日期": "1986-02", "日期精確度": "月", "標題": "引進修訂適應行為量表", "完整說明": "引進使用修訂適應行為量表（徐享良，1986）。", "備註": "以美國智能不足協會適應行為量表為藍本。", "易讀介紹": "1986 年，臺灣開始用一份新的評量。\n它看學生在生活中會做哪些事。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "l2", "顯示": "是", "類型": "法規與鑑定", "日期": "1987-03-25", "日期精確度": "日", "標題": "特教法細則分三類", "完整說明": "特殊教育法施行細則訂立。", "備註": "前項智能不足，依個別智力測驗之結果，分為左列三類：\n一、輕度智能不足：個別智力測驗之結果在平均數負三個標準差以上未達平均數負二個標準差。\n二、中度智能不足：個別智力測驗之結果在平均數負四個標準差以上未達平均數負三個標準差。\n三、重度智能不足：個別智力測驗之結果未達平均數負四個標準差。", "易讀介紹": "1987 年，法律依照智力測驗的分數，\n把智能障礙分成輕度、中度、重度三種。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "n87", "顯示": "是", "類型": "剪報", "日期": "1988-04-02", "日期精確度": "日", "標題": "歧視", "完整說明": "中國時報 1988.04.02 的報導。用詞：智能不足、智障、其他用詞；主要觀點：家長拒絕標籤。", "備註": "", "易讀介紹": "", "資料來源": "中國時報，1988-04-02", "精選理由": "「智障」這個詞第一次出現在剪報裡", "剪報序號": "87"}, {"編號": "l3", "顯示": "是", "類型": "法規與鑑定", "日期": "1990-01-12", "日期精確度": "日", "標題": "福利法改稱智能障礙者", "完整說明": "殘障福利法第三條將智能不足改稱為智能障礙者。", "備註": "", "易讀介紹": "1990 年，法律把舊的稱呼「智能不足」，\n改成「智能障礙者」。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "l4", "顯示": "是", "類型": "法規與鑑定", "日期": "1990-06", "日期精確度": "年", "標題": "第二次特殊學生普查", "完整說明": "第二次特殊學生普查。", "備註": "文蘭適應量表發展（簡式，配合普查之需）。", "易讀介紹": "1990 年，教育部第二次調查：\n有多少需要特殊教育的學生。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "q2", "顯示": "是", "類型": "智力測驗", "日期": "1991", "日期精確度": "年", "標題": "WISC-III 出版", "完整說明": "魏氏兒童智力測驗（WISC-III）第三版出版。", "備註": "", "易讀介紹": "1991 年，兒童智力測驗出了第三版。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "n118", "顯示": "是", "類型": "剪報", "日期": "1991-10-13", "日期精確度": "日", "標題": "優生保健法", "完整說明": "中國時報 1991.10.13 的報導。用詞：智障；主要觀點：優生保健。", "備註": "", "易讀介紹": "", "資料來源": "中國時報，1991-10-13", "精選理由": "分類為「政策公告及回應—立法」", "剪報序號": "118"}, {"編號": "l5", "顯示": "是", "類型": "法規與鑑定", "日期": "1997-04-22", "日期精確度": "日", "標題": "特教法改稱智能障礙", "完整說明": "特殊教育法第三條名詞修訂為智能障礙。", "備註": "", "易讀介紹": "1997 年，特殊教育法也改用「智能障礙」這個名稱。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "pm0", "顯示": "是", "類型": "學生人數", "日期": "1999", "日期精確度": "年", "標題": "衛福部統計起點", "完整說明": "1999 年底，全台領有身心障礙證明的智能障礙者 68,044 人。", "備註": "", "易讀介紹": "1999 年，臺灣有 68,044 位智能障礙者。\n之後人數慢慢變多。", "資料來源": "衛福部全台數據", "精選理由": "衛福部數據的第一年", "剪報序號": ""}, {"編號": "n319", "顯示": "是", "類型": "剪報", "日期": "1999-07-07", "日期精確度": "日", "標題": "裝傻免役爭議 倡議修兵役法", "完整說明": "中國時報 1999.07.07 的報導。用詞：智能不足；主要觀點：家長拒絕標籤。", "備註": "", "易讀介紹": "", "資料來源": "中國時報，1999-07-07", "精選理由": "分類為「政策公告及回應—修法」", "剪報序號": "319"}, {"編號": "n348", "顯示": "是", "類型": "剪報", "日期": "2001-04-05", "日期精確度": "日", "標題": "法扶 公設辯護人（智能障礙者也會受惠）", "完整說明": "聯合報 2001.04.05 的報導。用詞：智能障礙；主要觀點：無。", "備註": "", "易讀介紹": "", "資料來源": "聯合報，2001-04-05", "精選理由": "分類為「政策公告及回應—立法」", "剪報序號": "348"}, {"編號": "rd3", "顯示": "是", "類型": "研究", "日期": "2002", "日期精確度": "年", "標題": "第一篇行動研究", "完整說明": "2002 年出現第一篇行動研究。整份資料共有 18 篇行動研究。", "備註": "", "易讀介紹": "2002 年，第一次有老師在自己的教室裡做研究，\n一邊教、一邊改進。\n這種研究叫做「行動研究」。", "資料來源": "研究文獻編碼表", "精選理由": "研究設計「行動研究」第一次出現", "剪報序號": ""}, {"編號": "l6", "顯示": "是", "類型": "法規與鑑定", "日期": "2002-05-09", "日期精確度": "日", "標題": "鑑定標準訂立", "完整說明": "身心障礙及資賦優異學生鑑定標準訂立。", "備註": "本法第三條第二項第一款所稱智能障礙，指個人之智能發展較同年齡者明顯遲緩，且在學習及生活適應能力表現上有嚴重困難者；其鑑定標準如下：\n一、心智功能明顯低下或個別智力測驗結果未達平均數負二個標準差。\n二、學生在自我照顧、動作、溝通、社會情緒或學科學習等表現上較同年齡者有顯著困難情形。", "易讀介紹": "2002 年，政府寫下新的標準，用來判斷學生是不是智能障礙。\n要同時看智力，和學習、生活上的困難。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "q3", "顯示": "是", "類型": "智力測驗", "日期": "2003", "日期精確度": "年", "標題": "WISC-IV 英文版出版", "完整說明": "魏氏兒童智力量表英文第四版（WISC-IV）出版。", "備註": "", "易讀介紹": "2003 年，兒童智力測驗的英文第四版出版。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "b4", "顯示": "是", "類型": "適應行為量表", "日期": "2003", "日期精確度": "年", "標題": "社會適應表現檢核表", "完整說明": "社會適應表現檢核表出版（盧台華等，2003）。", "備註": "國內第一本以 AAMR 五大領域做分量表依據設計的適應行為量表（社會適應表現檢核表之信效度及其相關因素之研究）。", "易讀介紹": "2003 年，臺灣有了自己做的生活能力評量。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "rr3", "顯示": "是", "類型": "研究", "日期": "2003", "日期精確度": "年", "標題": "第一篇性教育介入研究", "完整說明": "2003 年出現第一篇性教育介入的研究。", "備註": "", "易讀介紹": "2003 年，第一次有研究去教智能障礙者認識「性」，\n再看看教得好不好。", "資料來源": "研究文獻編碼表", "精選理由": "權利議題「性教育介入」第一次出現", "剪報序號": ""}, {"編號": "b5", "顯示": "是", "類型": "適應行為量表", "日期": "2004", "日期精確度": "年", "標題": "文蘭中文編譯版出版", "完整說明": "文蘭第一版中文編譯版出版。", "備註": "", "易讀介紹": "2004 年，1984 年那份生活能力評量，出了中文翻譯版。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "rd5", "顯示": "是", "類型": "研究", "日期": "2005", "日期精確度": "年", "標題": "第一篇文獻回顧", "完整說明": "2005 年出現第一篇文獻回顧。整份資料共有 10 篇文獻回顧。", "備註": "", "易讀介紹": "2005 年，第一次有研究整理很多別人的研究。\n這種研究叫做「文獻回顧」。", "資料來源": "研究文獻編碼表", "精選理由": "研究設計「文獻回顧」第一次出現", "剪報序號": ""}, {"編號": "rr2", "顯示": "是", "類型": "研究", "日期": "2005", "日期精確度": "年", "標題": "第一篇自我倡議研究", "完整說明": "2005 年出現第一篇談自我倡議或自我決策的研究。", "備註": "", "易讀介紹": "2005 年，第一次有研究談「自我倡議」。\n意思是：智能障礙者自己說出想要什麼，自己做決定。", "資料來源": "研究文獻編碼表", "精選理由": "權利議題「自我倡議/自我決策」第一次出現", "剪報序號": ""}, {"編號": "rpk", "顯示": "是", "類型": "研究", "日期": "2006", "日期精確度": "年", "標題": "研究篇數最多的一年", "完整說明": "2006 年有 28 篇研究，是整份資料裡最多的一年。", "備註": "", "易讀介紹": "2006 年，是研究最多的一年，有 28 篇。", "資料來源": "研究文獻編碼表", "精選理由": "每年篇數的高峰", "剪報序號": ""}, {"編號": "pn0", "顯示": "是", "類型": "學生人數", "日期": "2008", "日期精確度": "年", "標題": "通報網學生人數起點", "完整說明": "2008 年，全台特教通報網的智能障礙學生 24,945 人。", "備註": "", "易讀介紹": "2008 年，全國學校裡有 24,945 位智能障礙學生。\n這是本站學生人數資料的第一年。", "資料來源": "通報網全台數據", "精選理由": "通報網數據的第一年", "剪報序號": ""}, {"編號": "n524", "顯示": "是", "類型": "剪報", "日期": "2009-05-03", "日期精確度": "日", "標題": "禁治產修法", "完整說明": "聯合晚報 2009.05.03 的報導。用詞：智能不足；主要觀點：倡議。", "備註": "", "易讀介紹": "", "資料來源": "聯合晚報，2009-05-03", "精選理由": "分類為「政策公告及回應—修法」", "剪報序號": "524"}, {"編號": "n537", "顯示": "是", "類型": "剪報", "日期": "2009-12-11", "日期精確度": "日", "標題": "健保給付牙科治療", "完整說明": "聯合報 2009.12.11 的報導。用詞：智能障礙；主要觀點：無。", "備註": "", "易讀介紹": "", "資料來源": "聯合報，2009-12-11", "精選理由": "分類為「政策公告及回應—修法」", "剪報序號": "537"}, {"編號": "pnk", "顯示": "是", "類型": "學生人數", "日期": "2010", "日期精確度": "年", "標題": "智能障礙學生人數最多", "完整說明": "2010 年 26,059 人，之後逐年減少。", "備註": "", "易讀介紹": "2010 年，全國學校裡的智能障礙學生最多，有 26,059 人。\n之後每年慢慢變少。", "資料來源": "通報網全台數據", "精選理由": "智能障礙學生人數的高峰", "剪報序號": ""}, {"編號": "n573", "顯示": "是", "類型": "剪報", "日期": "2011-08-29", "日期精確度": "日", "標題": "資源班飽和拒收輕度智障", "完整說明": "中國時報 2011.08.29 的報導。用詞：智障、智能障礙；主要觀點：無。", "備註": "", "易讀介紹": "", "資料來源": "中國時報，2011-08-29", "精選理由": "2010 年代第一篇招生、安置的報導", "剪報序號": "573"}, {"編號": "l7", "顯示": "是", "類型": "法規與鑑定", "日期": "2012-09-28", "日期精確度": "日", "標題": "鑑定標準修訂", "完整說明": "身心障礙及資賦優異學生鑑定標準修訂（第一次針對智能障礙修訂）。", "備註": "本法第三條第一款所稱智能障礙，指個人之智能發展較同年齡者明顯遲緩，且在學習及生活適應能力表現上有顯著困難者。\n前項所定智能障礙，其鑑定基準依下列各款規定：\n一、心智功能明顯低下或個別智力測驗結果未達平均數負二個標準差。\n二、學生在生活自理、動作與行動能力、語言與溝通、社會人際與情緒行為等任一向度及學科（領域）學習之表現較同年齡者有顯著困難情形。", "易讀介紹": "2012 年，判斷學生是不是智能障礙的標準修改了。\n要看的生活能力項目，寫得更清楚。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "pxl", "顯示": "是", "類型": "學生人數", "日期": "2013", "日期精確度": "年", "標題": "學習障礙學生人數超過智能障礙", "完整說明": "2013 年起，學習障礙學生（26,797 人）多於智能障礙學生（25,088 人）。", "備註": "", "易讀介紹": "2013 年，在全國的學校裡，\n學習障礙的學生，第一次比智能障礙的學生多。", "資料來源": "通報網全台數據", "精選理由": "學習障礙與智能障礙的人數交叉", "剪報序號": ""}, {"編號": "q4", "顯示": "是", "類型": "智力測驗", "日期": "2014", "日期精確度": "年", "標題": "WISC-V 英文版出版", "完整說明": "魏氏兒童智力量表英文第五版（WISC-V）出版。", "備註": "", "易讀介紹": "2014 年，兒童智力測驗的英文第五版出版。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "pm1", "顯示": "是", "類型": "學生人數", "日期": "2014", "日期精確度": "年", "標題": "智能障礙總人數破十萬", "完整說明": "2014 年底 100,588 人，第一次超過十萬人。到 2024 年底是 102,556 人。", "備註": "", "易讀介紹": "2014 年，臺灣的智能障礙者超過十萬人。", "資料來源": "衛福部全台數據", "精選理由": "衛福部數據第一次超過十萬人", "剪報序號": ""}, {"編號": "q5", "顯示": "是", "類型": "智力測驗", "日期": "2018-09", "日期精確度": "月", "標題": "WISC-V 中文版出版", "完整說明": "魏氏兒童智力量表中文第五版（WISC-V）出版。", "備註": "", "易讀介紹": "2018 年，新的兒童智力測驗中文版出版。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}, {"編號": "pxa", "顯示": "是", "類型": "學生人數", "日期": "2022", "日期精確度": "年", "標題": "自閉症學生人數超過智能障礙", "完整說明": "2022 年起，自閉症學生（18,853 人）多於智能障礙學生（17,608 人）。", "備註": "", "易讀介紹": "2022 年，在全國的學校裡，\n自閉症的學生，第一次比智能障礙的學生多。", "資料來源": "通報網全台數據", "精選理由": "自閉症與智能障礙的人數交叉", "剪報序號": ""}, {"編號": "n737", "顯示": "是", "類型": "剪報", "日期": "2022-08-12", "日期精確度": "日", "標題": "智障母誤棄嬰", "完整說明": "聯合報 2022.08.12 的報導。用詞：智能障礙；主要觀點：沈重負擔/同情憐憫。", "備註": "", "易讀介紹": "", "資料來源": "聯合報，2022-08-12", "精選理由": "資料裡最晚的一篇剪報", "剪報序號": "737"}, {"編號": "pt", "顯示": "是", "類型": "學生人數", "日期": "2023", "日期精確度": "年", "標題": "台北市特教學校智障學生減少", "完整說明": "台北市四所特教學校的智能障礙學生，從 2003 年 259 人減為 2023 年 83 人。", "備註": "", "易讀介紹": "臺北市有四所特殊教育學校。\n裡面的智能障礙學生，2003 年有 259 人，2023 年只剩 83 人。", "資料來源": "台北市年報", "精選理由": "台北市特教學校數據的頭尾", "剪報序號": ""}, {"編號": "pn1", "顯示": "是", "類型": "學生人數", "日期": "2024", "日期精確度": "年", "標題": "智能障礙學生人數", "完整說明": "2024 年 16,800 人，比高峰的 2010 年減少 36%。", "備註": "", "易讀介紹": "2024 年，全國學校裡的智能障礙學生有 16,800 人，\n比 2010 年少了很多。\n可是全臺灣的智能障礙者，還是有十萬人左右。", "資料來源": "通報網全台數據", "精選理由": "通報網數據的最後一年", "剪報序號": ""}, {"編號": "l8", "顯示": "是", "類型": "法規與鑑定", "日期": "2024-04-29", "日期精確度": "日", "標題": "鑑定辦法再修訂", "完整說明": "特殊教育學生及幼兒鑑定辦法（第二次針對智能障礙修訂）。", "備註": "原因說明：智能發展改成心智功能；修正第一項「學習及生活適應能力」為「適應行為及學業學習」（參考國際上評估工具為適應行為量表（adapted behavior），不僅限於生活適應）。\n本法第三條第一款所稱智能障礙，指個人在發展階段，其心智功能、適應行為及學業學習表現，較同年齡者有顯著困難。\n前項所定智能障礙，其鑑定基準依下列各款規定：\n一、心智功能明顯低下或個別智力測驗結果未達平均數負二個標準差。\n二、學生在生活自理、動作與行動能力、語言與溝通、社會人際與情緒行為等任一向度及學科（領域）學習之表現較同年齡者有顯著困難情形。", "易讀介紹": "2024 年，判斷學生是不是智能障礙的辦法又修改了。\n要看想事情的能力、生活能力和學習表現。", "資料來源": "智能障礙重大事件表", "精選理由": "", "剪報序號": ""}], "media": []};
-const PRESS = {"1960": {"words": ["白痴／低能"], "few": true}, "1970": {"words": ["智能不足"], "few": true}, "1980": {"words": ["智能不足"], "few": false}, "1990": {"words": ["智能不足"], "few": false}, "2000": {"words": ["智能障礙"], "few": false}, "2010": {"words": ["智能障礙"], "few": false}, "2020": {"words": ["智能障礙"], "few": true}};
-/* Shared by both pages: the sample notice, the skip link and the strip of decades. */
+const COVER = {"1960": {"total": 21, "counts": [13, 10, 0, 0]}, "1970": {"total": 18, "counts": [2, 16, 0, 1]}, "1980": {"total": 58, "counts": [2, 56, 1, 3]}, "1990": {"total": 247, "counts": [7, 182, 99, 67]}, "2000": {"total": 194, "counts": [2, 65, 56, 114]}, "2010": {"total": 181, "counts": [0, 21, 40, 158]}, "2020": {"total": 19, "counts": [0, 2, 2, 17]}};
+/* Shared by both pages: the sample notice, the skip link, the size of the text and the strip of decades. */
 const SiteMenu = (() => {
-  const strip = document.getElementById('strip'), nav = document.getElementById('decadeNav');
-  let shown = null;
+  let strip, nav, shown = null, watched = null;
   document.getElementById('sample').hidden = !SITE_CONFIG.sample;
   // Plain clicks may be handled in the page; Ctrl, Shift and middle clicks keep opening new tabs.
   const plain = e => !(e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey);
   const onLink = (link, act) => link.addEventListener('click', e => { if (plain(e)) { e.preventDefault(); act(e); } });
   // Keep the address: it says which event or which list is open.
-  onLink(document.querySelector('.skip'), () => { const content = document.getElementById('content'); content.focus({preventScroll: true}); content.scrollIntoView(); });
+  const skip = document.querySelector('.skip');
+  onLink(skip, () => { const to = document.querySelector(skip.hash); to.focus({preventScroll: true}); to.scrollIntoView(); });
+  // Two or three buttons of which one is pressed; the choice is kept in this browser.
+  function choice(box, key, fallback, use) {
+    const buttons = [...box.querySelectorAll('button')], value = b => Object.values(b.dataset)[0], name = 'history-timeline.' + key;
+    const set = v => { buttons.forEach(b => b.setAttribute('aria-pressed', String(value(b) === v))); use(v); };
+    box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set(value(b)); try { localStorage.setItem(name, value(b)); } catch {} });
+    let saved = null; try { saved = localStorage.getItem(name); } catch {}
+    set(buttons.some(b => value(b) === saved) ? saved : fallback);
+  }
+  choice(document.getElementById('sizes'), 'size', '1', v => document.documentElement.style.setProperty('--size', v));
   // Fade the edge that hides more decades.
   function edges() {
     strip.classList.toggle('more-left', nav.scrollLeft > 2);
@@ -300,25 +314,31 @@ const SiteMenu = (() => {
     if (a) nav.scrollLeft = a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2;
     edges();
   }
-  nav.addEventListener('scroll', edges, {passive: true});
-  new ResizeObserver(reveal).observe(nav);
+  const resized = new ResizeObserver(() => reveal());
   // The year digits get wider when their font arrives.
-  document.fonts.addEventListener('loadingdone', reveal);
-  function fill(decades, href) {
+  document.fonts.addEventListener('loadingdone', () => { if (nav) reveal(); });
+  // note(decade): a few words after the year, such as the number of events.
+  function fill(decades, href, note) {
+    // The page may have been replaced since the last time (see waiting.js).
+    strip = document.getElementById('strip'); nav = document.getElementById('decadeNav');
+    if (watched !== nav) { resized.disconnect(); resized.observe(nav); nav.addEventListener('scroll', edges, {passive: true}); watched = nav; }
     nav.replaceChildren(...decades.map(d => {
-      const a = document.createElement('a');
-      a.href = href(d); a.dataset.decade = d; a.append(document.createElement('span')); a.firstChild.textContent = d; a.setAttribute('aria-label', d + ' 年代');
+      const a = document.createElement('a'), box = document.createElement('span'), words = note ? note(d) : '';
+      a.href = href(d); a.dataset.decade = d; box.append(d);
+      if (words) { const small = document.createElement('small'); small.textContent = words; box.append(small); }
+      a.append(box); a.setAttribute('aria-label', d + ' 年代' + (words ? '，' + words : ''));
       return a;
     }));
-    shown = null; edges();
+    const now = shown; shown = null; edges();
+    if (now !== null) mark(now);
   }
   function mark(decade) {
     if (decade === shown) return;
     shown = decade;
-    for (const a of nav.children) if (+a.dataset.decade === decade) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    for (const a of nav.children) if (+a.dataset.decade === decade) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
     reveal();
   }
-  return {fill, mark, plain, onLink};
+  return {fill, mark, plain, onLink, choice};
 })();
 /* Words quoted from the newspapers and laws of the time: always in 「」, and in the serif face (.old). */
 const OldWords = (() => {
@@ -333,7 +353,7 @@ const OldWords = (() => {
   const nodes = text => text.split(/(「[^「」]*」)/).filter(Boolean).map(t => t[0] === '「' ? Object.assign(document.createElement('span'), {className: 'old', textContent: t}) : t);
   return {quote, list, from, html, nodes};
 })();
-/* Pure helpers for the easy timeline; shared with the tests. */
+/* Pure helpers for the timeline on the front page; shared with the tests. */
 const EasyModel = (() => {
   const year = e => +e.date.slice(0, 4);
   const decade = e => Math.floor(year(e) / 10) * 10;
@@ -342,13 +362,42 @@ const EasyModel = (() => {
   const order = events => events.map((e, i) => [e, i]).sort((a, b) => key(a[0]) < key(b[0]) ? -1 : key(a[0]) > key(b[0]) ? 1 : a[1] - b[1]).map(x => x[0]);
   const when = e => e.when || year(e) + ' 年';
   const title = e => e.plain || e.title;
-  // What happened, line by line: the new column first, then the easy text; without it, the first part of the summary, one sentence per line.
+  // [id, stamp, name, tracks of the sheet]
+  const KINDS = [['law', '法', '法律', ['law']], ['news', '報', '報紙', ['news']], ['lit', '研', '研究', ['lit']], ['test', '評', '評量', ['iq', 'ab']], ['people', '數', '人數', ['people']], ['voice', '話', '當事人故事', ['voice']]];
+  const kind = e => { const k = KINDS.find(k => k[3].includes(e.track)); return {id: k[0], stamp: k[1], name: k[2]}; };
+
+  /* ---- what is shown ---- */
+  const split = s => s.split('\n').map(x => x.trim()).filter(Boolean);
+  // Simple: the new column first, then the easy text; without it, the first part of the summary, one sentence per line.
   function lines(e) {
-    if (e.happened) return e.happened.split('\n').map(s => s.trim()).filter(Boolean);
-    if (e.easy) return e.easy.split('\n').map(s => s.trim()).filter(Boolean);
+    if (e.happened) return split(e.happened);
+    if (e.easy) return split(e.easy);
     const plain = e.summary.replace(/用詞：[\s\S]*$/, '').trim() || e.summary;
     return (plain.match(/[^。！？\n]+[。！？]?/g) || [plain]).map(s => s.trim()).filter(Boolean);
   }
+  // Complete: the whole summary. Words of the time get their quotation marks here; the sheet stays as it is.
+  function full(e) {
+    const text = e.track === 'news' ? e.summary.replace(/用詞：([^；。]+)/, (_, w) => '用詞：' + OldWords.list(w.split('、'))) : e.summary;
+    return [...split(text), ...(e.matters ? ['為什麼重要：' + e.matters] : [])];
+  }
+
+  /* ---- finding ---- */
+  // Same length in, same length out, so that a place found here is the place in the text shown.
+  const fold = s => String(s).toLowerCase().replace(/台/g, '臺').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248));
+  const words = query => fold(query.normalize('NFKC')).split(/[\s、，,]+/).filter(Boolean);
+  const hay = e => fold([year(e), e.title, e.plain, e.easy, e.happened, e.matters, e.summary, e.source].filter(Boolean).join('\n'));
+  // wanted: {words, kinds, decade}; an empty part asks for nothing.
+  const matches = (e, wanted) => (!wanted.kinds.length || wanted.kinds.includes(kind(e).id)) && (!wanted.decade || decade(e) === wanted.decade) && wanted.words.every(w => hay(e).includes(w));
+  // "1990 年" with ["90"] → [["19", false], ["90", true], [" 年", false]]
+  function marks(text, found) {
+    const low = fold(text), on = Array(text.length).fill(false);
+    for (const w of found) for (let i = low.indexOf(w); i >= 0; i = low.indexOf(w, i + 1)) on.fill(true, i, i + w.length);
+    const out = [];
+    for (let i = 0; i < text.length; i++) if (out.length && out[out.length - 1][1] === on[i]) out[out.length - 1][0] += text[i]; else out.push([text[i], on[i]]);
+    return out;
+  }
+
+  /* ---- pictures, sound and words ---- */
   // Under a picture: the newspaper and the date in words; for anything else, what the sheet gives as its source.
   function caption(e) {
     const m = e.track === 'news' && /^(.+?)[，,]\s*(\d{4})-(\d\d)-(\d\d)$/.exec(e.source);
@@ -357,12 +406,289 @@ const EasyModel = (() => {
   const SPEAKERS = [['self', '智能障礙者'], ['teacher', '教育工作者']];
   function attachments(event, media) {
     const mine = media.filter(m => m.events.includes(event.id));
+    // The picture named in the row of the event itself.
+    if (event.image) mine.unshift({kind: event.track === 'news' ? 'clip' : 'photo', title: title(event), alt: event.imageAlt, caption: caption(event), credit: '', text: '', speaker: '', length: '', thumb: '', sign: '', segments: [], link: event.image});
     return {
       voices: SPEAKERS.map(([id, name]) => ({id, name, items: mine.filter(m => m.speaker === id)})).filter(g => g.items.length),
-      others: mine.filter(m => !m.speaker && ['audio', 'video', 'text'].includes(m.kind))
+      others: mine.filter(m => !m.speaker)
     };
   }
-  return {year, decade, order, when, title, lines, caption, attachments, SPEAKERS};
+  const MEDIA_NAMES = [['photo', '照片'], ['clip', '剪報'], ['video', '影片'], ['audio', '錄音'], ['text', '文字']];
+  // The one item that stands for all of them beside the event, and the words that go with it.
+  function tile(has) {
+    const all = [...has.voices.flatMap(g => g.items), ...has.others], kinds = MEDIA_NAMES.filter(([id]) => all.some(m => m.kind === id));
+    if (!all.length) return null;
+    const [id, name] = kinds[0], item = all.find(m => m.kind === id), names = kinds.map(k => k[1]);
+    return {item, note: [name, item.length].filter(Boolean).join(' ') + (all.length > 1 ? `，共 ${all.length} 件` : ''),
+      name: '打開' + (names.length > 1 ? names.slice(0, -1).join('、') + '和' + names[names.length - 1] : names[0])};
+  }
+  // Lines of at most 16 characters, broken after punctuation where possible and never before it.
+  function wrap(text, size = 16) {
+    const out = [];
+    for (let rest = [...text.trim()]; rest.length;) {
+      let n = Math.min(size, rest.length);
+      if (rest.length > size) {
+        const stop = rest.slice(0, size).findLastIndex(c => /[，。！？、；：,.!?]/.test(c));
+        if (stop >= 5) n = stop + 1; else while (n > 1 && /[，。！？、；：」』）,.!?]/.test(rest[n])) n--;
+      }
+      out.push(rest.slice(0, n).join('').trim()); rest = rest.slice(n);
+    }
+    return out.filter(Boolean);
+  }
+  // Subtitles come from the transcript: two lines at a time, each for its share of the sentence.
+  function subtitles(segments, duration) {
+    const timed = segments.filter(s => s.time != null && s.text), out = [];
+    timed.forEach((s, i) => {
+      const long = [...s.text].length, end = timed[i + 1] ? timed[i + 1].time : Math.max(s.time + 1, Math.min(duration || Infinity, s.time + long * .4 + 1)), rows = wrap(s.text);
+      let from = s.time;
+      for (let k = 0; k < rows.length; k += 2) {
+        const pair = rows.slice(k, k + 2), last = k + 2 >= rows.length, to = last ? end : from + (end - s.time) * pair.join('').length / rows.join('').length;
+        out.push({from, to, lines: pair}); from = to;
+      }
+    });
+    return out;
+  }
+  const clock = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  const size = bytes => bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+  return {year, decade, order, when, title, KINDS, kind, lines, full, words, matches, marks, caption, attachments, tile, wrap, subtitles, clock, size, SPEAKERS};
+})();
+/* Reading aloud with the voice of the device. Only one thing makes sound at a time: whoever starts
+   sends 'quiet' and everything else stops. */
+const M = EasyModel, $ = id => document.getElementById(id);
+const make = (tag, props = {}, ...children) => { const n = Object.assign(document.createElement(tag), props); n.append(...children); return n; };
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const quiet = who => document.dispatchEvent(new CustomEvent('quiet', {detail: who}));
+
+const Voice = (() => {
+  const speech = window.speechSynthesis;
+  let run = 0;
+  function stop() {
+    run++; if (speech) speech.cancel();
+    document.querySelectorAll('.say.on').forEach(b => { b.textContent = '唸給我聽'; b.classList.remove('on'); });
+    document.querySelectorAll('.reading').forEach(x => x.classList.remove('reading'));
+  }
+  // parts: [words, element to mark while they are read]
+  function speak(parts, done) {
+    const id = run;
+    (function next(k) {
+      if (id !== run) return;
+      document.querySelectorAll('.reading').forEach(x => x.classList.remove('reading'));
+      if (k >= parts.length) return done();
+      const [words, mark] = parts[k];
+      if (mark) { mark.classList.add('reading'); mark.scrollIntoView({block: 'nearest'}); }
+      const u = new SpeechSynthesisUtterance(words);
+      u.lang = 'zh-TW'; u.rate = .8; u.onend = () => next(k + 1); u.onerror = () => { if (id === run) done(); };
+      speech.speak(u);
+    })(0);
+  }
+  // A button that reads and, pressed again, stops.
+  function read(button, parts) {
+    const again = button.classList.contains('on');
+    stop(); if (again) return;
+    quiet('voice');
+    button.textContent = '停止朗讀'; button.classList.add('on');
+    speak(parts, stop);
+  }
+  function button(parts, label) {
+    const b = make('button', {type: 'button', className: 'btn icon say', textContent: '唸給我聽', hidden: !speech});
+    if (label) b.setAttribute('aria-describedby', label);
+    b.onclick = () => read(b, parts());
+    return b;
+  }
+  document.addEventListener('quiet', e => { if (e.detail !== 'voice' && e.detail !== 'cover') stop(); });
+  // Some browsers keep talking after the page is left.
+  addEventListener('pagehide', stop);
+  $('sayOpen').hidden = !speech;
+  $('sayOpen').onclick = () => read($('sayOpen'), [[document.querySelector('h1').textContent], ...[...$('lead').children].map(p => [p.textContent, p])]);
+  return {speech, stop, speak, button};
+})();
+// 說明：簡單｜完整. The timeline draws itself again when it hears 'detail'.
+SiteMenu.choice($('details'), 'detail', 'simple', v => { document.documentElement.dataset.detail = v; document.dispatchEvent(new Event('detail')); });
+/* The cover: what the clippings of each decade called people with intellectual disability.
+   COVER comes from the 738 clippings when the site is built: {decade: {total, counts: [n, n, n, n]}}. */
+const Cover = (() => {
+  const WORDS = ['白痴／低能', '智能不足', '智障', '智能障礙'];
+  const SAY = {
+    1960: '1960 年代，「白痴」「低能」最多，「智能不足」也很多。',
+    1970: '1970 年代，大多寫「智能不足」。',
+    1980: '1980 年代，幾乎都寫「智能不足」。',
+    1990: '1990 年代，「智能不足」還是最多，「智障」也變多了。',
+    2000: '2000 年代，「智能障礙」變成最多。',
+    2010: '2010 年代，大多寫「智能障礙」，「智障」變少了。',
+    2020: '2020 年代，還是大多寫「智能障礙」。'
+  };
+  const HOLD = 3500, decades = Object.keys(COVER).map(Number), last = decades.length - 1;
+  const share = (d, k) => COVER[d].counts[k] / COVER[d].total, percent = x => Math.round(x * 100) + '%';
+  let now = 0, timer = 0, playing = false, turn = 0;
+
+  const rows = WORDS.map(w => {
+    const word = make('span', {className: 'word', textContent: w.split('／').map(x => `「${x}」`).join('')}), number = make('b');
+    $('coverWords').append(make('li', {}, word, number));
+    return {word, number};
+  });
+  const buttons = decades.map((d, i) => {
+    const b = make('button', {type: 'button', textContent: String(d).slice(2)});
+    b.setAttribute('aria-label', d + ' 年代');
+    b.onclick = () => { stop(); $('coverSay').setAttribute('aria-live', 'polite'); show(i); };
+    return b;
+  });
+  $('coverYears').append(...buttons);
+  const cell = (tag, text, scope) => { const c = make(tag, {textContent: text}); if (scope) c.scope = scope; return c; };
+  $('coverTable').append(make('caption', {className: 'sr-only', textContent: '每個年代用到這個稱呼的剪報，占那個年代全部剪報的比例'}),
+    make('thead', {}, make('tr', {}, cell('th', '年代（剪報篇數）', 'col'), ...WORDS.map(w => make('th', {scope: 'col'}, ...OldWords.nodes(OldWords.quote(w)))))),
+    make('tbody', {}, ...decades.map(d => make('tr', {}, cell('th', `${d}（${COVER[d].total} 篇）`, 'row'), ...WORDS.map((w, k) => cell('td', percent(share(d, k))))))));
+  const few = decades.filter(d => COVER[d].total < 30);
+  $('coverNote').textContent = `數字來自 ${decades.reduce((n, d) => n + COVER[d].total, 0)} 篇剪報，不是當時全部的報紙。一篇剪報可能用到不只一個詞，所以加起來會超過 100%。`
+    + (few.length ? `${few.join('、')} 年代只有 ${Math.min(...few.map(d => COVER[d].total))} 到 ${Math.max(...few.map(d => COVER[d].total))} 篇，只能參考。` : '');
+
+  function show(i) {
+    now = i; const d = decades[i], top = Math.max(...COVER[d].counts);
+    $('coverYear').textContent = d;
+    rows.forEach((r, k) => {
+      r.word.style.transform = `scale(${(1 + .6 * share(d, k)).toFixed(3)})`; r.number.textContent = percent(share(d, k));
+      r.word.parentNode.className = COVER[d].counts[k] === top ? (k === 3 ? 'top ours' : 'top') : '';
+    });
+    $('coverSay').replaceChildren(...OldWords.nodes(SAY[d]));
+    buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+  }
+  function face() { $('coverPlay').textContent = playing ? '暫停' : '播放'; $('coverPlay').classList.toggle('on', playing); }
+  function stop() { turn++; clearTimeout(timer); if (playing && Voice.speech) Voice.speech.cancel(); playing = false; face(); }
+  // aloud: only after someone pressed 播放. The next decade waits until the sentence is finished.
+  function play(aloud) {
+    const mine = ++turn; playing = true; face();
+    $('coverSay').setAttribute('aria-live', aloud && Voice.speech ? 'off' : aloud ? 'polite' : 'off');
+    (function step() {
+      let waiting = aloud && Voice.speech ? 2 : 1;
+      const next = () => { if (mine !== turn || --waiting) return; if (now === last) return stop(); show(now + 1); step(); };
+      timer = setTimeout(next, HOLD);
+      if (waiting === 2) Voice.speak([[SAY[decades[now]]]], next);
+    })();
+  }
+  $('coverPlay').onclick = () => {
+    if (playing) return stop();
+    Voice.stop(); quiet('cover'); if (now === last) show(0); play(true);
+  };
+  document.addEventListener('quiet', e => { if (e.detail !== 'cover' && playing) stop(); });
+  addEventListener('pagehide', stop);
+  // Once, without sound, unless the device asks for less movement.
+  if (calm()) show(last);
+  else { show(0); timer = setTimeout(() => play(false), 1000); }
+  face();
+  return {SAY, stop};
+})();
+/* The pictures, recordings and films of one event. Nothing here is made before someone opens it. */
+const MediaBox = (() => {
+  const pressed = (b, on) => b.setAttribute('aria-pressed', String(on));
+  const push = (text, act, extra = '') => { const b = make('button', {type: 'button', className: 'btn ' + extra, textContent: text}); b.onclick = act; return b; };
+  // Files in this site can tell their size without being loaded.
+  async function weigh(src, show) {
+    if (/^https?:/.test(src)) return;
+    try { const r = await fetch(src, {method: 'HEAD'}), n = +r.headers.get('content-length'); if (r.ok && n) show(M.size(n)); } catch {}
+  }
+  function picture(src, alt, backup) {
+    const img = make('img', {alt, loading: 'lazy', referrerPolicy: 'no-referrer'});
+    img.onerror = () => { if (backup) { img.src = backup; backup = ''; } else img.hidden = true; };
+    img.src = src; return img;
+  }
+  const notes = m => [m.caption, m.credit].filter(Boolean).map(s => make('p', {className: 'small', textContent: s}));
+
+  function photo(m) {
+    const open = make('button', {type: 'button', className: 'scan'}, picture(m.link.src, m.alt, m.link.backup));
+    open.setAttribute('aria-label', '看大圖：' + m.alt);
+    open.onclick = () => {
+      $('bigImage').src = m.link.src; $('bigImage').alt = m.alt; $('bigNote').textContent = m.caption || m.title;
+      $('big').onclose = () => open.focus();
+      $('big').onclick = e => { if (e.target === $('big')) $('big').close(); };
+      $('big').showModal();
+    };
+    return make('figure', {}, open, make('figcaption', {}, ...notes(m)));
+  }
+  function embed(m) {
+    const f = make('iframe', {title: m.title, allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin', className: m.kind === 'audio' ? 'sound' : ''});
+    f.src = m.link.embed; return f;
+  }
+  const paragraphs = m => m.segments.filter(s => s.time == null).map(s => make('p', {textContent: [s.text, s.translation].filter(Boolean).join('　')}));
+
+  function player(m) {
+    const film = m.kind === 'video', p = make(film ? 'video' : 'audio', {preload: 'metadata', playsInline: true});
+    p.setAttribute('aria-label', m.title);
+    const box = make('div', {className: 'player'}), stage = make('div', {className: 'stage'}, p), line = make('p', {className: 'subtitle', hidden: true});
+    line.setAttribute('aria-hidden', 'true'); // the transcript below holds the same words
+    const time = make('span', {className: 'time'}), info = make('p', {className: 'small', textContent: m.length ? '長度 ' + m.length : ''});
+    const timed = m.segments.filter(s => s.time != null);
+    let cues = [], sign = null, subtitles = film;
+    const together = act => { act(p); if (sign) act(sign); };
+    const start = () => { quiet(p); p.play().catch(() => {}); if (sign && !sign.hidden) sign.play().catch(() => {}); };
+    const go = push('播放', () => p.paused ? start() : p.pause(), 'icon play');
+    const slow = push('慢慢說', () => { const on = p.playbackRate === 1; together(x => { x.playbackRate = on ? .75 : 1; }); pressed(slow, on); }); pressed(slow, false);
+    const controls = make('div', {className: 'controls'}, go, push('從頭', () => { together(x => { x.currentTime = 0; }); start(); }), slow);
+    if (timed.length && film) { const b = push('字幕', () => { subtitles = !subtitles; pressed(b, subtitles); tick(); }); pressed(b, true); controls.append(b); }
+    if (m.sign) {
+      sign = make('video', {preload: 'metadata', playsInline: true, muted: true, className: 'sign', src: m.sign}); sign.setAttribute('aria-label', '手語');
+      const b = push('手語', () => { sign.hidden = !sign.hidden; pressed(b, !sign.hidden); if (sign.hidden) sign.pause(); else { sign.currentTime = p.currentTime; if (!p.paused) sign.play().catch(() => {}); } });
+      pressed(b, true); stage.append(sign); controls.append(b);
+      sign.onerror = () => { sign.remove(); b.remove(); sign = null; };
+    }
+    controls.append(time);
+    // Each sentence of the transcript starts the recording there.
+    const sentences = timed.map(s => push(s.text, () => { together(x => { x.currentTime = s.time; }); start(); }, 'sentence'));
+    const script = timed.length ? [make('h5', {textContent: '說的話（按一句，就從那一句開始）'}), make('ol', {className: 'script'}, ...sentences.map((b, i) => make('li', {}, b, timed[i].translation ? make('p', {className: 'small', textContent: timed[i].translation}) : '')))] : [];
+    function tick() {
+      const t = p.currentTime, cue = subtitles && cues.find(c => t >= c.from && t < c.to), on = p.paused && !t ? -1 : timed.findLastIndex(s => t >= s.time - .05);
+      line.hidden = !cue; if (cue) line.replaceChildren(...cue.lines.map(x => make('span', {textContent: x})));
+      time.textContent = M.clock(t) + (isFinite(p.duration) ? '／' + M.clock(p.duration) : '');
+      sentences.forEach((b, i) => { b.classList.toggle('reading', i === on); if (i === on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      if (sign && !p.paused && !sign.hidden && Math.abs(sign.currentTime - t) > .3) sign.currentTime = t;
+    }
+    p.onplay = p.onpause = () => { go.textContent = p.paused ? '播放' : '暫停'; go.classList.toggle('on', !p.paused); if (sign && p.paused) sign.pause(); tick(); };
+    p.ontimeupdate = p.onseeked = p.onended = tick;
+    p.onloadedmetadata = () => { cues = M.subtitles(m.segments, p.duration); if (!m.length) info.prepend('長度 ' + M.clock(p.duration)); tick(); };
+    p.onerror = () => box.replaceWith(m.link.embed ? embed(m) : make('p', {textContent: '現在打不開這一段。請晚一點再試。'}));
+    p.src = m.link.src; weigh(m.link.src, s => info.append('，檔案 ' + s));
+    stage.append(line);
+    box.append(film ? stage : p, controls, info, ...script, ...paragraphs(m));
+    return box;
+  }
+  function item(m) {
+    const box = make('div', {className: 'item'}, make('h4', {textContent: m.title}));
+    if (m.kind === 'photo' || m.kind === 'clip') box.append(photo(m));
+    else if (m.kind === 'text') box.append(...m.text.split('\n').filter(s => s.trim()).map(s => make('p', {textContent: s})), ...notes(m));
+    else if (m.link.src) box.append(player(m), ...notes(m));
+    else box.append(embed(m), ...m.segments.map(s => make('p', {textContent: [s.text, s.translation].filter(Boolean).join('　')})), ...notes(m));
+    return box;
+  }
+  function fill(box, has) {
+    const order = ['photo', 'clip', 'video', 'audio', 'text'];
+    box.replaceChildren(
+      ...(has.voices.length ? [make('h4', {className: 'voices', textContent: '聽親身經歷的人說'})] : []),
+      ...has.voices.flatMap(g => [make('p', {className: 'speaker', textContent: g.name}), ...g.items.map(item)]),
+      ...[...has.others].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)).map(item));
+  }
+  const pause = (root, but) => root.querySelectorAll('audio,video').forEach(x => { if (x !== but) x.pause(); });
+  function empty(box) { pause(box); box.replaceChildren(); }
+  document.addEventListener('quiet', e => {
+    pause(document, e.detail);
+    // Players of other sites cannot be asked to pause, only started again.
+    document.querySelectorAll('.media iframe').forEach(f => { f.src = f.src; });
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(document); Voice.stop(); Cover.stop(); } });
+  addEventListener('pagehide', () => pause(document));
+
+  // The small picture beside the event.
+  const near = window.IntersectionObserver && new IntersectionObserver(list => list.forEach(x => { if (x.isIntersecting) { near.unobserve(x.target); x.target.src = x.target.dataset.src; } }), {rootMargin: '300px'});
+  const youtube = m => { const id = m.link && /youtube-nocookie\.com\/embed\/([\w-]+)/.exec(m.link.embed || ''); return id ? `https://i.ytimg.com/vi/${id[1]}/hqdefault.jpg` : ''; };
+  function tile({item: m, note, name}, title) {
+    const b = make('button', {type: 'button', className: 'tile ' + m.kind}), src = m.thumb || (m.kind === 'photo' || m.kind === 'clip' ? m.link.src : youtube(m));
+    b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', name + '：' + title);
+    if (src) b.append(picture(src, '', m.link && m.link.backup));
+    else if (m.kind === 'video' && m.link.src && near) { const v = make('video', {muted: true, playsInline: true, preload: 'metadata', tabIndex: -1}); v.dataset.src = m.link.src + '#t=0.1'; v.setAttribute('aria-hidden', 'true'); near.observe(v); b.append(v); }
+    else if (m.kind === 'audio') b.append(make('span', {className: 'wave'}));
+    else if (m.kind === 'text') b.append(make('span', {className: 'words', textContent: [...m.text].slice(0, 24).join('') + '…'}));
+    if (m.kind === 'video') b.append(make('span', {className: 'triangle'}));
+    b.append(make('span', {className: 'pill', textContent: note}));
+    return b;
+  }
+  return {fill, empty, tile};
 })();
 /* While the sheet loads: pale boxes of the same size as the page, laid out from the last known data.
    They appear only when loading takes a moment, and then stay long enough to be seen. Nothing moves. */
@@ -393,211 +719,145 @@ const Waiting = (() => {
   return {begin, end};
 })();
 function boot(SHEET, preview){
-/* Easy timeline: the whole line of years first, then one event per page. */
-const M = EasyModel, $ = id => document.getElementById(id);
-const E = M.order(SHEET.events), MEDIA = SHEET.media, DECADES = [...new Set(E.map(M.decade))];
-const speech = window.speechSynthesis, HOME_TITLE = document.title;
+/* The timeline itself: every decade and event on one page, with finding and filtering. */
 // The preview (see waiting.js) only draws.
 const listen = (target, ...rest) => { if (!preview) target.addEventListener(...rest); };
-let current = -1, last = -1, run = 0, pushed = false, chosen = false;
-const address = k => '#event-' + E[k].id;
-const make = (tag, props = {}, ...children) => { const n = Object.assign(document.createElement(tag), props); n.append(...children); return n; };
+const E = M.order(SHEET.events), MEDIA = SHEET.media, DECADES = [...new Set(E.map(M.decade))];
+const wanted = {words: [], kinds: [], decade: 0};
+const asked = () => wanted.words.length || wanted.kinds.length || wanted.decade;
+let detail = document.documentElement.dataset.detail;
+const count = (list, test) => list.filter(test).length;
 
-// "1970年代" → big "1970", small "年代".
-function years(text) {
-  const m = /^(\d{4})\s*([\s\S]*)$/.exec(text);
-  return m ? [make('b', {textContent: m[1]}), ...(m[2] ? [make('small', {textContent: m[2]})] : [])] : [text];
-}
+$('kicker').textContent = `臺灣・${M.year(E[0])}–${M.year(E[E.length - 1])}・${E.length} 件事`;
+$('leadCount').textContent = `這裡有 ${E.length} 件事，從 ${M.year(E[0])} 年到 ${M.year(E[E.length - 1])} 年。`;
+$('start').href = '#d' + DECADES[0];
 
-/* ---- the timeline ---- */
-const rows = [];
-SiteMenu.fill(DECADES, d => '#d' + d);
-$('list').append(...DECADES.map(d => {
-  const list = make('ol');
-  E.forEach((e, k) => {
-    if (M.decade(e) !== d) return;
-    const has = M.attachments(e, MEDIA), b = make('a', {href: address(k)});
-    b.dataset.event = k;
-    b.append(make('span', {className: 'when'}, ...years(e.when || String(M.year(e)))), make('span', {className: 'what', textContent: M.title(e)}));
-    if (e.key) {
-      b.lastChild.prepend(make('span', {className: 'sr-only', textContent: '轉折點：'}));
-      if (e.matters) b.lastChild.append(make('span', {className: 'matters'}, make('b', {textContent: '為什麼重要：'}), e.matters));
-    }
-    if (e.image) b.prepend(picture(e, '', true));
-    if (has.voices.length) b.append(make('em', {className: 'voice', textContent: '聽親身經歷的人說'}));
-    rows[k] = make('li', {className: e.key ? 'key' : ''}, b); list.append(rows[k]);
-  });
-  const say = make('button', {type: 'button', className: 'btn icon say', textContent: '唸給我聽', hidden: !speech});
-  say.setAttribute('aria-describedby', 'name' + d);
-  const intro = SHEET.decades[d], often = PRESS[d];
-  const press = often ? make('p', {className: 'press'}, '這十年的剪報最常這樣寫：', make('span', {}, ...OldWords.nodes(OldWords.list(often.words)), often.few ? make('small', {textContent: '（篇數少）'}) : '')) : '';
-  say.onclick = () => readAloud(say, [...(often ? [[press.textContent]] : []), ...(intro ? [[intro]] : []), ...E.flatMap((e, k) => M.decade(e) === d ? [[[M.when(e), M.title(e), e.key && e.matters].filter(Boolean).join('，'), rows[k]]] : [])]);
-  return make('section', {id: 'd' + d}, make('div', {className: 'side'}, make('h2', {id: 'name' + d, tabIndex: -1}, make('b', {textContent: d}), '年代'), press, intro ? make('p', {className: 'intro', textContent: intro}) : '', say), list);
-}));
+/* ---- the rows ---- */
+const rows = E.map(e => {
+  const kind = M.kind(e), has = M.attachments(e, MEDIA), tile = M.tile(has), name = 'title-' + e.id;
+  const year = make('p', {className: 'year'}), title = make('h3', {id: name}), text = make('div', {className: 'text'}), source = make('p', {className: 'small source'}), hint = make('p', {className: 'small', hidden: true, textContent: '找到的字在「完整」說明裡。'});
+  year.setAttribute('aria-hidden', 'true');
+  const say = Voice.button(() => [[title.textContent, title], ...[...text.children].map(p => [p.textContent, p])], name);
+  const li = make('li', {className: 'event', id: 'event-' + e.id, tabIndex: -1}, year,
+    make('div', {className: 'body'}, make('p', {className: 'kind'}, Object.assign(make('span', {className: 'stamp', textContent: kind.stamp}), {ariaHidden: 'true'}), kind.name), title, text, hint, say));
+  if (tile) {
+    const box = make('div', {className: 'media', id: 'media-' + e.id, hidden: true}), open = MediaBox.tile(tile, M.title(e));
+    box.setAttribute('role', 'region'); box.setAttribute('aria-label', tile.name.slice(2) + '：' + M.title(e)); open.setAttribute('aria-controls', box.id);
+    open.onclick = () => { const on = box.hidden; box.hidden = !on; open.setAttribute('aria-expanded', String(on)); if (on) MediaBox.fill(box, has); else MediaBox.empty(box); };
+    li.append(open, source, box);
+  } else li.append(source);
+  // Texts are drawn again when the kind of explanation or the words looked for change.
+  function draw() {
+    const [, digits, rest] = /^(\d{4})\s*([\s\S]*)$/.exec(e.when || String(M.year(e)));
+    const show = s => (OldWords.from(e) ? s.split(/(「[^「」]*」)/) : [s]).filter(Boolean).map(t => {
+      const parts = M.marks(t, wanted.words).map(([x, on]) => on ? make('mark', {textContent: x}) : x);
+      return OldWords.from(e) && t[0] === '「' ? make('span', {className: 'old'}, ...parts) : make('span', {}, ...parts);
+    });
+    const plain = s => M.marks(s, wanted.words).map(([x, on]) => on ? make('mark', {textContent: x}) : x);
+    year.replaceChildren(...plain(digits), ...(rest ? [make('small', {textContent: rest})] : []));
+    title.replaceChildren(make('span', {className: 'sr-only', textContent: M.when(e) + '，'}), ...plain(M.title(e)));
+    text.replaceChildren(...(detail === 'full' ? M.full(e) : M.lines(e)).map(s => make('p', {}, ...show(s))));
+    source.replaceChildren(...(e.source && e.source !== '未註明' ? ['資料來源：', ...plain(e.source)] : []));
+    hint.hidden = !(wanted.words.length && detail !== 'full' && !li.querySelector('mark'));
+  }
+  return {e, li, title, text, draw};
+});
 
-function decadeOnScreen() {
-  if (current >= 0) return;
-  const line = $('strip').getBoundingClientRect().bottom + 40;
-  let d = DECADES[0];
-  for (const x of DECADES) if ($('d' + x).getBoundingClientRect().top <= line) d = x;
-  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) d = DECADES[DECADES.length - 1];
-  SiteMenu.mark(d);
-}
-listen(window, 'scroll', decadeOnScreen, {passive: true});
+/* ---- the decades ---- */
+const decades = DECADES.map(d => {
+  const mine = rows.filter(r => M.decade(r.e) === d), number = make('p', {className: 'number'}), id = 'name' + d;
+  const say = Voice.button(() => mine.filter(r => !r.li.hidden).flatMap(r => [[r.title.textContent, r.title], ...[...r.text.children].map(p => [p.textContent, p])]), id);
+  const section = make('section', {id: 'd' + d, className: 'decade'},
+    make('div', {className: 'decade-head'}, make('h2', {id, tabIndex: -1}, make('b', {textContent: d}), '年代'), say, number), make('ol', {}, ...mine.map(r => r.li)));
+  section.setAttribute('aria-labelledby', id);
+  return {d, mine, number, section};
+});
+$('decades').append(...decades.map(x => x.section));
 
-/* ---- pictures, sound and words ---- */
-function picture({image}, alt, lazy) {
-  const img = make('img', {alt, loading: lazy ? 'lazy' : 'eager', referrerPolicy: 'no-referrer'});
-  img.onerror = () => { (img.closest('figure') || img).hidden = true; };
-  img.src = image.src;
-  return img;
-}
-// The scan as it is, with its source below; it opens larger in a dialog.
-function scan(e) {
-  const open = make('button', {type: 'button', className: 'scan'}, picture(e, e.imageAlt, false)), note = M.caption(e);
-  open.setAttribute('aria-label', '看大圖：' + e.imageAlt);
-  open.onclick = () => {
-    $('bigImage').src = e.image.src; $('bigImage').alt = e.imageAlt; $('bigNote').textContent = note || M.title(e);
-    $('big').onclose = () => open.focus();
-    $('big').showModal();
-  };
-  return [open, note ? make('figcaption', {className: 'note', textContent: note}) : ''];
-}
-function closeBig() { $('big').onclose = null; $('big').close(); }
-$('big').onclick = e => { if (e.target === $('big')) $('big').close(); };
-function frame(m, sound) {
-  const f = make('iframe', {title: m.title, allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin', className: sound ? 'sound' : ''});
-  f.src = m.link.embed; return f;
-}
-function player(m) {
-  if (m.kind === 'text') return null;
-  if (!m.link.src) return frame(m, false);
-  const p = make(m.kind === 'audio' ? 'audio' : 'video', {controls: true, preload: 'metadata'});
-  p.setAttribute('aria-label', m.title);
-  p.onplay = () => { stopReading(); document.querySelectorAll('audio,video').forEach(x => { if (x !== p) x.pause(); }); };
-  p.onerror = () => p.replaceWith(m.link.embed ? frame(m, true) : make('p', {textContent: '現在聽不到這一段。請晚一點再試。'}));
-  p.src = m.link.src;
-  return p;
-}
-function card(m) {
-  const box = make('div', {className: 'clip'}, make('h3', {textContent: m.title})), p = player(m);
-  if (p) box.append(p);
-  const said = m.kind === 'text' ? m.text.split('\n').filter(s => s.trim()) : m.segments.flatMap(s => [s.text, s.translation].filter(Boolean));
-  box.append(...said.map(s => make('p', {textContent: s})));
-  for (const s of [m.caption, m.credit]) if (s) box.append(make('p', {className: 'small', textContent: s}));
-  return box;
-}
-function showVoices(groups) {
-  $('voices').hidden = !groups.length; $('clip').hidden = true; $('clip').replaceChildren();
-  const buttons = groups.map(g => {
-    const b = make('button', {type: 'button', className: 'btn icon', textContent: g.name});
-    b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'clip');
-    b.onclick = () => {
-      stopReading();
-      const open = b.getAttribute('aria-expanded') !== 'true';
-      buttons.forEach(x => x.setAttribute('aria-expanded', String(open && x === b)));
-      $('clip').hidden = !open; $('clip').replaceChildren();
-      if (open) draw(0);
-    };
-    const draw = n => {
-      const box = card(g.items[n]);
-      if (g.items.length > 1) {
-        const more = make('button', {type: 'button', className: 'btn', textContent: `聽下一段（${n + 1}／${g.items.length}）`});
-        more.onclick = () => { draw((n + 1) % g.items.length); $('clip').querySelector('button').focus(); };
-        box.append(more);
-      }
-      $('clip').replaceChildren(box);
-    };
-    return b;
-  });
-  $('speakers').replaceChildren(...buttons);
-}
+/* ---- finding ---- */
+const kinds = M.KINDS.filter(([id]) => E.some(e => M.kind(e).id === id));
+const chips = kinds.map(([id, , name]) => {
+  const b = make('button', {type: 'button', textContent: `${name} ${count(E, e => M.kind(e).id === id)}`});
+  b.onclick = () => { wanted.kinds = wanted.kinds.includes(id) ? wanted.kinds.filter(x => x !== id) : [...wanted.kinds, id]; apply(); };
+  return b;
+});
+$('kinds').append(...chips);
+$('decade').append(make('option', {value: '', textContent: '全部年代'}), ...DECADES.map(d => make('option', {value: d, textContent: d + ' 年代'})));
 
-/* ---- read aloud ---- */
-function stopReading() {
-  run++; if (speech) speech.cancel();
-  document.querySelectorAll('.say.on').forEach(b => { b.textContent = '唸給我聽'; b.classList.remove('on'); });
-  document.querySelectorAll('.reading').forEach(x => x.classList.remove('reading'));
+function apply(first) {
+  Voice.stop();
+  let found = 0;
+  for (const r of rows) {
+    r.li.hidden = !M.matches(r.e, wanted);
+    if (r.li.hidden) { const open = r.li.querySelector('.tile[aria-expanded=true]'); if (open) open.click(); } else { found++; r.draw(); }
+  }
+  for (const x of decades) {
+    const n = count(x.mine, r => !r.li.hidden);
+    x.section.hidden = !n; x.number.textContent = asked() ? `符合 ${n} 件，共 ${x.mine.length} 件` : `${n} 件事`;
+  }
+  const left = decades.filter(x => !x.section.hidden);
+  SiteMenu.fill(left.map(x => x.d), d => '#d' + d, d => count(rows, r => !r.li.hidden && M.decade(r.e) === d) + ' 件');
+  chips.forEach((b, i) => b.setAttribute('aria-pressed', String(wanted.kinds.includes(kinds[i][0]))));
+  $('found').textContent = asked() ? `找到 ${found} 件，共 ${E.length} 件` : `共 ${E.length} 件`;
+  const said = [wanted.words.length && '詞：' + wanted.words.join('、'), wanted.kinds.length && '種類：' + kinds.filter(k => wanted.kinds.includes(k[0])).map(k => k[2]).join('、'), wanted.decade && `年代：${wanted.decade} 年代`].filter(Boolean);
+  $('conditions').textContent = said.length ? '現在的條件　' + said.join('；') : '';
+  $('clear').hidden = !asked(); $('findButton').textContent = asked() ? `找事件：${found} 件` : '找事件';
+  $('none').hidden = found > 0; $('draft').hidden = !found || detail === 'full';
+  const query = $('query').value.trim();
+  $('noneTitle').textContent = query ? `找不到「${query}」` : '找不到符合的事件';
+  if (!first) {
+    // The list got shorter: bring its beginning back below the bar.
+    const top = $('list').getBoundingClientRect().top, bar = $('bar').getBoundingClientRect().bottom;
+    if (top < bar - 1) scrollBy({top: top - bar, behavior: 'instant'});
+    decadeOnScreen();
+  }
 }
-// parts: [words, element to mark while they are read]
-function readAloud(button, parts) {
-  const again = button.classList.contains('on');
-  stopReading(); if (again) return;
-  document.querySelectorAll('audio,video').forEach(x => x.pause());
-  const id = run;
-  button.textContent = '停止朗讀'; button.classList.add('on');
-  (function read(k) {
-    if (id !== run) return;
-    document.querySelectorAll('.reading').forEach(x => x.classList.remove('reading'));
-    if (k >= parts.length) return stopReading();
-    const [words, mark] = parts[k];
-    if (mark) { mark.classList.add('reading'); mark.scrollIntoView({block: 'nearest'}); }
-    const u = new SpeechSynthesisUtterance(words);
-    u.lang = 'zh-TW'; u.rate = .8; u.onend = () => read(k + 1); u.onerror = () => { if (id === run) stopReading(); };
-    speech.speak(u);
-  })(0);
+function clear() { Object.assign(wanted, {words: [], kinds: [], decade: 0}); $('query').value = ''; $('decade').value = ''; apply(); }
+let typing = 0;
+$('query').oninput = () => { clearTimeout(typing); typing = setTimeout(() => { wanted.words = M.words($('query').value); apply(); }, 250); };
+$('decade').onchange = () => { wanted.decade = +$('decade').value; apply(); };
+document.querySelectorAll('.clear').forEach(b => { b.onclick = () => { clear(); if ($('find').hidden) $('findButton').focus(); else $('query').focus(); }; });
+
+function openFind(on) {
+  $('find').hidden = !on; $('findButton').setAttribute('aria-expanded', String(on));
+  // Bring the bar to the top, so that what is found shows below it.
+  if (on) { scrollBy({top: Math.max(0, $('bar').getBoundingClientRect().top), behavior: 'instant'}); $('query').focus({preventScroll: true}); } else $('findButton').focus({preventScroll: true});
 }
-$('say').hidden = !speech;
-$('say').onclick = () => readAloud($('say'), [[$('year').textContent], [$('title').textContent],
-  ...[...document.querySelectorAll('.part:not([hidden])')].flatMap(s => [...s.querySelectorAll('h2,p')].map(x => [x.textContent, x.tagName === 'P' ? x : null]))]);
+$('findButton').onclick = () => openFind($('find').hidden);
+$('find').onkeydown = $('findButton').onkeydown = e => { if (e.key === 'Escape' && !$('find').hidden) { e.preventDefault(); openFind(false); } };
+listen($('openFind'), 'click', () => openFind(true));
+listen(document, 'detail', () => { detail = document.documentElement.dataset.detail; apply(); });
 
 /* ---- moving around ---- */
-function showEvent(k) {
-  stopReading(); closeBig(); current = last = k;
-  const e = E[k], has = M.attachments(e, MEDIA);
-  $('home').hidden = true; $('one').hidden = false; document.body.classList.remove('at-home');
-  $('count').textContent = `第 ${k + 1} 件，共 ${E.length} 件`;
-  $('year').replaceChildren(...years(M.when(e))); $('title').textContent = M.title(e);
-  $('text').replaceChildren(...M.lines(e).map(s => make('p', {className: 't'}, ...(OldWords.from(e) ? OldWords.nodes(s) : [s]))));
-  $('source').textContent = e.source && e.source !== '未註明' ? '資料來源：' + e.source : '';
-  $('why').hidden = !e.matters; $('reason').textContent = e.matters;
-  $('picture').hidden = !e.image; $('picture').replaceChildren(...(e.image ? scan(e) : []));
-  showVoices(has.voices);
-  $('others').hidden = !has.others.length; $('others').replaceChildren(...has.others.map(card));
-  $('bar').firstChild.style.width = (k + 1) / E.length * 100 + '%';
-  for (const [id, to] of [['prev', k - 1], ['next', k + 1]]) { $(id).classList.toggle('off', !E[to]); if (E[to]) $(id).href = address(to); }
-  SiteMenu.mark(M.decade(e)); document.title = `${M.when(e)} ${M.title(e)}｜${HOME_TITLE}`;
-  scrollTo(0, 0); $('head').focus({preventScroll: true});
+function decadeOnScreen() {
+  const line = $('bar').getBoundingClientRect().bottom + 48;
+  let at = null;
+  for (const x of decades) if (!x.section.hidden && x.section.getBoundingClientRect().top <= line) at = x.d;
+  SiteMenu.mark(at);
 }
-function showHome() {
-  const from = current; stopReading(); closeBig(); current = -1;
-  $('one').hidden = true; $('home').hidden = false; document.body.classList.add('at-home'); document.title = HOME_TITLE;
-  for (const id of ['picture', 'clip', 'others']) $(id).replaceChildren();
-  rows.forEach((r, n) => r.classList.toggle('last', n === last));
-  if (from >= 0) { rows[from].scrollIntoView({block: 'center'}); rows[from].firstChild.focus({preventScroll: true}); }
-  decadeOnScreen();
-}
+listen(window, 'scroll', decadeOnScreen, {passive: true});
+function go(target, focus) { target.scrollIntoView(); focus.focus({preventScroll: true}); decadeOnScreen(); }
 function follow() {
-  // Links shared from the earlier version now live on the detailed page.
+  // Links shared from the earliest version now live on the detailed page.
   if (/^#(read|clippings|filters)\b/.test(location.hash)) return location.replace('more.html' + location.hash);
-  const k = E.findIndex((e, n) => address(n) === location.hash), decade = (/^#d(\d{4})$/.exec(location.hash) || [])[1];
-  if (k >= 0) return showEvent(k);
-  // Going back from an event returns to its row; choosing a decade in the menu goes to that decade.
-  const toDecade = chosen || current < 0; chosen = pushed = false;
-  showHome();
-  if (decade && toDecade && $('d' + decade)) { $('d' + decade).scrollIntoView(); $('name' + decade).focus({preventScroll: true}); decadeOnScreen(); }
+  rows.forEach(r => r.li.classList.remove('here'));
+  const row = rows.find(r => '#' + r.li.id === location.hash), decade = decades.find(x => '#' + x.section.id === location.hash);
+  if ((row && row.li.hidden) || (decade && decade.section.hidden)) clear();
+  if (row) { row.li.classList.add('here'); go(row.li, row.li); } else if (decade) go(decade.section, $('name' + decade.d));
 }
-// The phone's own back button returns to the timeline, not to every page read before.
-function open(k) {
-  if (current < 0) { history.pushState(null, '', address(k)); pushed = true; } else history.replaceState(null, '', address(k));
-  showEvent(k);
-}
-function home() {
-  if (current < 0) scrollTo(0, 0);
-  else if (pushed) history.back();
-  else { history.replaceState(null, '', location.pathname + location.search); showHome(); }
-}
-$('list').onclick = e => { const a = e.target.closest('li a'); if (a && SiteMenu.plain(e)) { e.preventDefault(); open(+a.dataset.event); } };
-SiteMenu.onLink($('prev'), () => open(current - 1));
-SiteMenu.onLink($('next'), () => open(current + 1));
-if (!preview) document.querySelectorAll('#back,.site-header a[href="index.html"]').forEach(a => SiteMenu.onLink(a, home));
-listen($('decadeNav'), 'click', e => { if (e.target.closest('a') && SiteMenu.plain(e)) { stopReading(); chosen = true; } });
-// Not popstate: the browser clears the focus between popstate and hashchange.
+// Pressing the same year twice does not change the address, so the click is handled too.
+listen($('decadeNav'), 'click', e => { const a = e.target.closest('a'); if (a && a.hash === location.hash && SiteMenu.plain(e)) { e.preventDefault(); follow(); } });
+listen($('start'), 'click', e => { if ($('start').hash === location.hash && SiteMenu.plain(e)) { e.preventDefault(); follow(); } });
 listen(window, 'hashchange', follow);
-history.scrollRestoration = 'manual';
-// Some browsers keep talking after the page is left.
-listen(window, 'pagehide', stopReading);
+if (!preview) {
+  // Anything scrolled to stops just below the bar, however tall it is.
+  const measure = () => document.documentElement.style.setProperty('--bar', (getComputedStyle($('bar')).position === 'sticky' ? $('bar').offsetHeight : 0) + 'px');
+  new ResizeObserver(measure).observe($('bar')); measure();
+  history.scrollRestoration = location.hash ? 'manual' : 'auto';
+}
+apply(true);
 follow();
+decadeOnScreen();
 
 }
 Waiting.begin(() => boot(SheetData.last(SITE_CONFIG, SHEET_SNAPSHOT, 738), true));

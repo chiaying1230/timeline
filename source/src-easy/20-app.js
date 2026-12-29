@@ -1,205 +1,139 @@
-/* Easy timeline: the whole line of years first, then one event per page. */
-const M = EasyModel, $ = id => document.getElementById(id);
-const E = M.order(SHEET.events), MEDIA = SHEET.media, DECADES = [...new Set(E.map(M.decade))];
-const speech = window.speechSynthesis, HOME_TITLE = document.title;
+/* The timeline itself: every decade and event on one page, with finding and filtering. */
 // The preview (see waiting.js) only draws.
 const listen = (target, ...rest) => { if (!preview) target.addEventListener(...rest); };
-let current = -1, last = -1, run = 0, pushed = false, chosen = false;
-const address = k => '#event-' + E[k].id;
-const make = (tag, props = {}, ...children) => { const n = Object.assign(document.createElement(tag), props); n.append(...children); return n; };
+const E = M.order(SHEET.events), MEDIA = SHEET.media, DECADES = [...new Set(E.map(M.decade))];
+const wanted = {words: [], kinds: [], decade: 0};
+const asked = () => wanted.words.length || wanted.kinds.length || wanted.decade;
+let detail = document.documentElement.dataset.detail;
+const count = (list, test) => list.filter(test).length;
 
-// "1970年代" → big "1970", small "年代".
-function years(text) {
-  const m = /^(\d{4})\s*([\s\S]*)$/.exec(text);
-  return m ? [make('b', {textContent: m[1]}), ...(m[2] ? [make('small', {textContent: m[2]})] : [])] : [text];
-}
+$('kicker').textContent = `臺灣・${M.year(E[0])}–${M.year(E[E.length - 1])}・${E.length} 件事`;
+$('leadCount').textContent = `這裡有 ${E.length} 件事，從 ${M.year(E[0])} 年到 ${M.year(E[E.length - 1])} 年。`;
+$('start').href = '#d' + DECADES[0];
 
-/* ---- the timeline ---- */
-const rows = [];
-SiteMenu.fill(DECADES, d => '#d' + d);
-$('list').append(...DECADES.map(d => {
-  const list = make('ol');
-  E.forEach((e, k) => {
-    if (M.decade(e) !== d) return;
-    const has = M.attachments(e, MEDIA), b = make('a', {href: address(k)});
-    b.dataset.event = k;
-    b.append(make('span', {className: 'when'}, ...years(e.when || String(M.year(e)))), make('span', {className: 'what', textContent: M.title(e)}));
-    if (e.key) {
-      b.lastChild.prepend(make('span', {className: 'sr-only', textContent: '轉折點：'}));
-      if (e.matters) b.lastChild.append(make('span', {className: 'matters'}, make('b', {textContent: '為什麼重要：'}), e.matters));
-    }
-    if (e.image) b.prepend(picture(e, '', true));
-    if (has.voices.length) b.append(make('em', {className: 'voice', textContent: '聽親身經歷的人說'}));
-    rows[k] = make('li', {className: e.key ? 'key' : ''}, b); list.append(rows[k]);
-  });
-  const say = make('button', {type: 'button', className: 'btn icon say', textContent: '唸給我聽', hidden: !speech});
-  say.setAttribute('aria-describedby', 'name' + d);
-  const intro = SHEET.decades[d], often = PRESS[d];
-  const press = often ? make('p', {className: 'press'}, '這十年的剪報最常這樣寫：', make('span', {}, ...OldWords.nodes(OldWords.list(often.words)), often.few ? make('small', {textContent: '（篇數少）'}) : '')) : '';
-  say.onclick = () => readAloud(say, [...(often ? [[press.textContent]] : []), ...(intro ? [[intro]] : []), ...E.flatMap((e, k) => M.decade(e) === d ? [[[M.when(e), M.title(e), e.key && e.matters].filter(Boolean).join('，'), rows[k]]] : [])]);
-  return make('section', {id: 'd' + d}, make('div', {className: 'side'}, make('h2', {id: 'name' + d, tabIndex: -1}, make('b', {textContent: d}), '年代'), press, intro ? make('p', {className: 'intro', textContent: intro}) : '', say), list);
-}));
+/* ---- the rows ---- */
+const rows = E.map(e => {
+  const kind = M.kind(e), has = M.attachments(e, MEDIA), tile = M.tile(has), name = 'title-' + e.id;
+  const year = make('p', {className: 'year'}), title = make('h3', {id: name}), text = make('div', {className: 'text'}), source = make('p', {className: 'small source'}), hint = make('p', {className: 'small', hidden: true, textContent: '找到的字在「完整」說明裡。'});
+  year.setAttribute('aria-hidden', 'true');
+  const say = Voice.button(() => [[title.textContent, title], ...[...text.children].map(p => [p.textContent, p])], name);
+  const li = make('li', {className: 'event', id: 'event-' + e.id, tabIndex: -1}, year,
+    make('div', {className: 'body'}, make('p', {className: 'kind'}, Object.assign(make('span', {className: 'stamp', textContent: kind.stamp}), {ariaHidden: 'true'}), kind.name), title, text, hint, say));
+  if (tile) {
+    const box = make('div', {className: 'media', id: 'media-' + e.id, hidden: true}), open = MediaBox.tile(tile, M.title(e));
+    box.setAttribute('role', 'region'); box.setAttribute('aria-label', tile.name.slice(2) + '：' + M.title(e)); open.setAttribute('aria-controls', box.id);
+    open.onclick = () => { const on = box.hidden; box.hidden = !on; open.setAttribute('aria-expanded', String(on)); if (on) MediaBox.fill(box, has); else MediaBox.empty(box); };
+    li.append(open, source, box);
+  } else li.append(source);
+  // Texts are drawn again when the kind of explanation or the words looked for change.
+  function draw() {
+    const [, digits, rest] = /^(\d{4})\s*([\s\S]*)$/.exec(e.when || String(M.year(e)));
+    const show = s => (OldWords.from(e) ? s.split(/(「[^「」]*」)/) : [s]).filter(Boolean).map(t => {
+      const parts = M.marks(t, wanted.words).map(([x, on]) => on ? make('mark', {textContent: x}) : x);
+      return OldWords.from(e) && t[0] === '「' ? make('span', {className: 'old'}, ...parts) : make('span', {}, ...parts);
+    });
+    const plain = s => M.marks(s, wanted.words).map(([x, on]) => on ? make('mark', {textContent: x}) : x);
+    year.replaceChildren(...plain(digits), ...(rest ? [make('small', {textContent: rest})] : []));
+    title.replaceChildren(make('span', {className: 'sr-only', textContent: M.when(e) + '，'}), ...plain(M.title(e)));
+    text.replaceChildren(...(detail === 'full' ? M.full(e) : M.lines(e)).map(s => make('p', {}, ...show(s))));
+    source.replaceChildren(...(e.source && e.source !== '未註明' ? ['資料來源：', ...plain(e.source)] : []));
+    hint.hidden = !(wanted.words.length && detail !== 'full' && !li.querySelector('mark'));
+  }
+  return {e, li, title, text, draw};
+});
 
-function decadeOnScreen() {
-  if (current >= 0) return;
-  const line = $('strip').getBoundingClientRect().bottom + 40;
-  let d = DECADES[0];
-  for (const x of DECADES) if ($('d' + x).getBoundingClientRect().top <= line) d = x;
-  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) d = DECADES[DECADES.length - 1];
-  SiteMenu.mark(d);
-}
-listen(window, 'scroll', decadeOnScreen, {passive: true});
+/* ---- the decades ---- */
+const decades = DECADES.map(d => {
+  const mine = rows.filter(r => M.decade(r.e) === d), number = make('p', {className: 'number'}), id = 'name' + d;
+  const say = Voice.button(() => mine.filter(r => !r.li.hidden).flatMap(r => [[r.title.textContent, r.title], ...[...r.text.children].map(p => [p.textContent, p])]), id);
+  const section = make('section', {id: 'd' + d, className: 'decade'},
+    make('div', {className: 'decade-head'}, make('h2', {id, tabIndex: -1}, make('b', {textContent: d}), '年代'), say, number), make('ol', {}, ...mine.map(r => r.li)));
+  section.setAttribute('aria-labelledby', id);
+  return {d, mine, number, section};
+});
+$('decades').append(...decades.map(x => x.section));
 
-/* ---- pictures, sound and words ---- */
-function picture({image}, alt, lazy) {
-  const img = make('img', {alt, loading: lazy ? 'lazy' : 'eager', referrerPolicy: 'no-referrer'});
-  img.onerror = () => { (img.closest('figure') || img).hidden = true; };
-  img.src = image.src;
-  return img;
-}
-// The scan as it is, with its source below; it opens larger in a dialog.
-function scan(e) {
-  const open = make('button', {type: 'button', className: 'scan'}, picture(e, e.imageAlt, false)), note = M.caption(e);
-  open.setAttribute('aria-label', '看大圖：' + e.imageAlt);
-  open.onclick = () => {
-    $('bigImage').src = e.image.src; $('bigImage').alt = e.imageAlt; $('bigNote').textContent = note || M.title(e);
-    $('big').onclose = () => open.focus();
-    $('big').showModal();
-  };
-  return [open, note ? make('figcaption', {className: 'note', textContent: note}) : ''];
-}
-function closeBig() { $('big').onclose = null; $('big').close(); }
-$('big').onclick = e => { if (e.target === $('big')) $('big').close(); };
-function frame(m, sound) {
-  const f = make('iframe', {title: m.title, allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin', className: sound ? 'sound' : ''});
-  f.src = m.link.embed; return f;
-}
-function player(m) {
-  if (m.kind === 'text') return null;
-  if (!m.link.src) return frame(m, false);
-  const p = make(m.kind === 'audio' ? 'audio' : 'video', {controls: true, preload: 'metadata'});
-  p.setAttribute('aria-label', m.title);
-  p.onplay = () => { stopReading(); document.querySelectorAll('audio,video').forEach(x => { if (x !== p) x.pause(); }); };
-  p.onerror = () => p.replaceWith(m.link.embed ? frame(m, true) : make('p', {textContent: '現在聽不到這一段。請晚一點再試。'}));
-  p.src = m.link.src;
-  return p;
-}
-function card(m) {
-  const box = make('div', {className: 'clip'}, make('h3', {textContent: m.title})), p = player(m);
-  if (p) box.append(p);
-  const said = m.kind === 'text' ? m.text.split('\n').filter(s => s.trim()) : m.segments.flatMap(s => [s.text, s.translation].filter(Boolean));
-  box.append(...said.map(s => make('p', {textContent: s})));
-  for (const s of [m.caption, m.credit]) if (s) box.append(make('p', {className: 'small', textContent: s}));
-  return box;
-}
-function showVoices(groups) {
-  $('voices').hidden = !groups.length; $('clip').hidden = true; $('clip').replaceChildren();
-  const buttons = groups.map(g => {
-    const b = make('button', {type: 'button', className: 'btn icon', textContent: g.name});
-    b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'clip');
-    b.onclick = () => {
-      stopReading();
-      const open = b.getAttribute('aria-expanded') !== 'true';
-      buttons.forEach(x => x.setAttribute('aria-expanded', String(open && x === b)));
-      $('clip').hidden = !open; $('clip').replaceChildren();
-      if (open) draw(0);
-    };
-    const draw = n => {
-      const box = card(g.items[n]);
-      if (g.items.length > 1) {
-        const more = make('button', {type: 'button', className: 'btn', textContent: `聽下一段（${n + 1}／${g.items.length}）`});
-        more.onclick = () => { draw((n + 1) % g.items.length); $('clip').querySelector('button').focus(); };
-        box.append(more);
-      }
-      $('clip').replaceChildren(box);
-    };
-    return b;
-  });
-  $('speakers').replaceChildren(...buttons);
-}
+/* ---- finding ---- */
+const kinds = M.KINDS.filter(([id]) => E.some(e => M.kind(e).id === id));
+const chips = kinds.map(([id, , name]) => {
+  const b = make('button', {type: 'button', textContent: `${name} ${count(E, e => M.kind(e).id === id)}`});
+  b.onclick = () => { wanted.kinds = wanted.kinds.includes(id) ? wanted.kinds.filter(x => x !== id) : [...wanted.kinds, id]; apply(); };
+  return b;
+});
+$('kinds').append(...chips);
+$('decade').append(make('option', {value: '', textContent: '全部年代'}), ...DECADES.map(d => make('option', {value: d, textContent: d + ' 年代'})));
 
-/* ---- read aloud ---- */
-function stopReading() {
-  run++; if (speech) speech.cancel();
-  document.querySelectorAll('.say.on').forEach(b => { b.textContent = '唸給我聽'; b.classList.remove('on'); });
-  document.querySelectorAll('.reading').forEach(x => x.classList.remove('reading'));
+function apply(first) {
+  Voice.stop();
+  let found = 0;
+  for (const r of rows) {
+    r.li.hidden = !M.matches(r.e, wanted);
+    if (r.li.hidden) { const open = r.li.querySelector('.tile[aria-expanded=true]'); if (open) open.click(); } else { found++; r.draw(); }
+  }
+  for (const x of decades) {
+    const n = count(x.mine, r => !r.li.hidden);
+    x.section.hidden = !n; x.number.textContent = asked() ? `符合 ${n} 件，共 ${x.mine.length} 件` : `${n} 件事`;
+  }
+  const left = decades.filter(x => !x.section.hidden);
+  SiteMenu.fill(left.map(x => x.d), d => '#d' + d, d => count(rows, r => !r.li.hidden && M.decade(r.e) === d) + ' 件');
+  chips.forEach((b, i) => b.setAttribute('aria-pressed', String(wanted.kinds.includes(kinds[i][0]))));
+  $('found').textContent = asked() ? `找到 ${found} 件，共 ${E.length} 件` : `共 ${E.length} 件`;
+  const said = [wanted.words.length && '詞：' + wanted.words.join('、'), wanted.kinds.length && '種類：' + kinds.filter(k => wanted.kinds.includes(k[0])).map(k => k[2]).join('、'), wanted.decade && `年代：${wanted.decade} 年代`].filter(Boolean);
+  $('conditions').textContent = said.length ? '現在的條件　' + said.join('；') : '';
+  $('clear').hidden = !asked(); $('findButton').textContent = asked() ? `找事件：${found} 件` : '找事件';
+  $('none').hidden = found > 0; $('draft').hidden = !found || detail === 'full';
+  const query = $('query').value.trim();
+  $('noneTitle').textContent = query ? `找不到「${query}」` : '找不到符合的事件';
+  if (!first) {
+    // The list got shorter: bring its beginning back below the bar.
+    const top = $('list').getBoundingClientRect().top, bar = $('bar').getBoundingClientRect().bottom;
+    if (top < bar - 1) scrollBy({top: top - bar, behavior: 'instant'});
+    decadeOnScreen();
+  }
 }
-// parts: [words, element to mark while they are read]
-function readAloud(button, parts) {
-  const again = button.classList.contains('on');
-  stopReading(); if (again) return;
-  document.querySelectorAll('audio,video').forEach(x => x.pause());
-  const id = run;
-  button.textContent = '停止朗讀'; button.classList.add('on');
-  (function read(k) {
-    if (id !== run) return;
-    document.querySelectorAll('.reading').forEach(x => x.classList.remove('reading'));
-    if (k >= parts.length) return stopReading();
-    const [words, mark] = parts[k];
-    if (mark) { mark.classList.add('reading'); mark.scrollIntoView({block: 'nearest'}); }
-    const u = new SpeechSynthesisUtterance(words);
-    u.lang = 'zh-TW'; u.rate = .8; u.onend = () => read(k + 1); u.onerror = () => { if (id === run) stopReading(); };
-    speech.speak(u);
-  })(0);
+function clear() { Object.assign(wanted, {words: [], kinds: [], decade: 0}); $('query').value = ''; $('decade').value = ''; apply(); }
+let typing = 0;
+$('query').oninput = () => { clearTimeout(typing); typing = setTimeout(() => { wanted.words = M.words($('query').value); apply(); }, 250); };
+$('decade').onchange = () => { wanted.decade = +$('decade').value; apply(); };
+document.querySelectorAll('.clear').forEach(b => { b.onclick = () => { clear(); if ($('find').hidden) $('findButton').focus(); else $('query').focus(); }; });
+
+function openFind(on) {
+  $('find').hidden = !on; $('findButton').setAttribute('aria-expanded', String(on));
+  // Bring the bar to the top, so that what is found shows below it.
+  if (on) { scrollBy({top: Math.max(0, $('bar').getBoundingClientRect().top), behavior: 'instant'}); $('query').focus({preventScroll: true}); } else $('findButton').focus({preventScroll: true});
 }
-$('say').hidden = !speech;
-$('say').onclick = () => readAloud($('say'), [[$('year').textContent], [$('title').textContent],
-  ...[...document.querySelectorAll('.part:not([hidden])')].flatMap(s => [...s.querySelectorAll('h2,p')].map(x => [x.textContent, x.tagName === 'P' ? x : null]))]);
+$('findButton').onclick = () => openFind($('find').hidden);
+$('find').onkeydown = $('findButton').onkeydown = e => { if (e.key === 'Escape' && !$('find').hidden) { e.preventDefault(); openFind(false); } };
+listen($('openFind'), 'click', () => openFind(true));
+listen(document, 'detail', () => { detail = document.documentElement.dataset.detail; apply(); });
 
 /* ---- moving around ---- */
-function showEvent(k) {
-  stopReading(); closeBig(); current = last = k;
-  const e = E[k], has = M.attachments(e, MEDIA);
-  $('home').hidden = true; $('one').hidden = false; document.body.classList.remove('at-home');
-  $('count').textContent = `第 ${k + 1} 件，共 ${E.length} 件`;
-  $('year').replaceChildren(...years(M.when(e))); $('title').textContent = M.title(e);
-  $('text').replaceChildren(...M.lines(e).map(s => make('p', {className: 't'}, ...(OldWords.from(e) ? OldWords.nodes(s) : [s]))));
-  $('source').textContent = e.source && e.source !== '未註明' ? '資料來源：' + e.source : '';
-  $('why').hidden = !e.matters; $('reason').textContent = e.matters;
-  $('picture').hidden = !e.image; $('picture').replaceChildren(...(e.image ? scan(e) : []));
-  showVoices(has.voices);
-  $('others').hidden = !has.others.length; $('others').replaceChildren(...has.others.map(card));
-  $('bar').firstChild.style.width = (k + 1) / E.length * 100 + '%';
-  for (const [id, to] of [['prev', k - 1], ['next', k + 1]]) { $(id).classList.toggle('off', !E[to]); if (E[to]) $(id).href = address(to); }
-  SiteMenu.mark(M.decade(e)); document.title = `${M.when(e)} ${M.title(e)}｜${HOME_TITLE}`;
-  scrollTo(0, 0); $('head').focus({preventScroll: true});
+function decadeOnScreen() {
+  const line = $('bar').getBoundingClientRect().bottom + 48;
+  let at = null;
+  for (const x of decades) if (!x.section.hidden && x.section.getBoundingClientRect().top <= line) at = x.d;
+  SiteMenu.mark(at);
 }
-function showHome() {
-  const from = current; stopReading(); closeBig(); current = -1;
-  $('one').hidden = true; $('home').hidden = false; document.body.classList.add('at-home'); document.title = HOME_TITLE;
-  for (const id of ['picture', 'clip', 'others']) $(id).replaceChildren();
-  rows.forEach((r, n) => r.classList.toggle('last', n === last));
-  if (from >= 0) { rows[from].scrollIntoView({block: 'center'}); rows[from].firstChild.focus({preventScroll: true}); }
-  decadeOnScreen();
-}
+listen(window, 'scroll', decadeOnScreen, {passive: true});
+function go(target, focus) { target.scrollIntoView(); focus.focus({preventScroll: true}); decadeOnScreen(); }
 function follow() {
-  // Links shared from the earlier version now live on the detailed page.
+  // Links shared from the earliest version now live on the detailed page.
   if (/^#(read|clippings|filters)\b/.test(location.hash)) return location.replace('more.html' + location.hash);
-  const k = E.findIndex((e, n) => address(n) === location.hash), decade = (/^#d(\d{4})$/.exec(location.hash) || [])[1];
-  if (k >= 0) return showEvent(k);
-  // Going back from an event returns to its row; choosing a decade in the menu goes to that decade.
-  const toDecade = chosen || current < 0; chosen = pushed = false;
-  showHome();
-  if (decade && toDecade && $('d' + decade)) { $('d' + decade).scrollIntoView(); $('name' + decade).focus({preventScroll: true}); decadeOnScreen(); }
+  rows.forEach(r => r.li.classList.remove('here'));
+  const row = rows.find(r => '#' + r.li.id === location.hash), decade = decades.find(x => '#' + x.section.id === location.hash);
+  if ((row && row.li.hidden) || (decade && decade.section.hidden)) clear();
+  if (row) { row.li.classList.add('here'); go(row.li, row.li); } else if (decade) go(decade.section, $('name' + decade.d));
 }
-// The phone's own back button returns to the timeline, not to every page read before.
-function open(k) {
-  if (current < 0) { history.pushState(null, '', address(k)); pushed = true; } else history.replaceState(null, '', address(k));
-  showEvent(k);
-}
-function home() {
-  if (current < 0) scrollTo(0, 0);
-  else if (pushed) history.back();
-  else { history.replaceState(null, '', location.pathname + location.search); showHome(); }
-}
-$('list').onclick = e => { const a = e.target.closest('li a'); if (a && SiteMenu.plain(e)) { e.preventDefault(); open(+a.dataset.event); } };
-SiteMenu.onLink($('prev'), () => open(current - 1));
-SiteMenu.onLink($('next'), () => open(current + 1));
-if (!preview) document.querySelectorAll('#back,.site-header a[href="index.html"]').forEach(a => SiteMenu.onLink(a, home));
-listen($('decadeNav'), 'click', e => { if (e.target.closest('a') && SiteMenu.plain(e)) { stopReading(); chosen = true; } });
-// Not popstate: the browser clears the focus between popstate and hashchange.
+// Pressing the same year twice does not change the address, so the click is handled too.
+listen($('decadeNav'), 'click', e => { const a = e.target.closest('a'); if (a && a.hash === location.hash && SiteMenu.plain(e)) { e.preventDefault(); follow(); } });
+listen($('start'), 'click', e => { if ($('start').hash === location.hash && SiteMenu.plain(e)) { e.preventDefault(); follow(); } });
 listen(window, 'hashchange', follow);
-history.scrollRestoration = 'manual';
-// Some browsers keep talking after the page is left.
-listen(window, 'pagehide', stopReading);
+if (!preview) {
+  // Anything scrolled to stops just below the bar, however tall it is.
+  const measure = () => document.documentElement.style.setProperty('--bar', (getComputedStyle($('bar')).position === 'sticky' ? $('bar').offsetHeight : 0) + 'px');
+  new ResizeObserver(measure).observe($('bar')); measure();
+  history.scrollRestoration = location.hash ? 'manual' : 'auto';
+}
+apply(true);
 follow();
+decadeOnScreen();
