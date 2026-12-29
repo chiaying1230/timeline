@@ -63,7 +63,7 @@ def site_header(read, page):
     }[page]
     skip = {"home": '#list">跳到年表', "more": '#content">跳到主要內容'}[page]
     strip = '<div class="strip" id="strip"><nav id="decadeNav" aria-label="選擇年代"></nav></div>\n' if page == "more" else ""
-    return read("shared/header.html").replace("{skip}", skip).replace("{middle}", middle) + strip
+    return read("shared/header.html").replace("{skip}", skip).replace("{middle}", middle).replace("{note}", "，圖片和聲音也是示意" if page == "home" else "") + strip
 
 
 WAITING = '<p class="sr-only" id="waiting" role="status"></p>\n'
@@ -110,7 +110,7 @@ def build_easy(out, read, encode, config, snapshot, news, css):
     """The front page: the opening and the cover, then every event on one long timeline."""
     scripts = (
         read("src-reader/02-sheet.js")
-        + "\nconst SITE_CONFIG = " + encode(config) + ";\nconst SHEET_SNAPSHOT = " + encode(snapshot) + ";\nconst COVER = " + encode(cover(news)) + ";\n"
+        + "\nconst SITE_CONFIG = " + encode(config) + ";\nconst SHEET_SNAPSHOT = " + encode(snapshot) + ";\nconst SAMPLE_MEDIA = " + encode(json.loads(read("demo-media.json")) if config.get("sample") else []) + ";\nconst COVER = " + encode(cover(news)) + ";\n"
         + read("shared/menu.js")
         + read("shared/old-words.js")
         + read("src-easy/05-model.js")

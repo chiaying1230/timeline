@@ -69,3 +69,12 @@ test('length, thumbnail and sign film are read from the sheet; pages to embed ar
   const [m]=S.toMedia([{_row:2,編號:'a1',事件編號:'l3',種類:'影片',標題:'t',連結:'media/a.mp4',長度:'1:05',縮圖:'images/a.jpg',手語影片:'https://www.youtube.com/watch?v=abcdefghijk'}],['l3'],[]);
   assert.equal(m.length,'1:05');assert.equal(m.thumb,'images/a.jpg');assert.equal(m.sign,'');assert.equal(m.link.src,'media/a.mp4');
 });
+
+test('samples are labelled, their files exist, and they give way to real attachments',()=>{
+  const rows=JSON.parse(read('source/demo-media.json')),events=built(),problems=[],samples=S.toMedia(rows.map((r,i)=>({_row:i+2,...r})),events.map(e=>e.id),problems);
+  assert.deepEqual(plain(problems),[]);assert.equal(samples.length,rows.length);
+  for(const r of rows){assert.match(r['標題'],/示意|示範/);assert.match(r['圖說'],/不是/);assert.equal(r['說的人'],undefined);assert.ok(fs.existsSync(path.join(root,r['連結'])));}
+  const has=media=>M.tile(M.attachments(events.find(e=>e.id==='n0'),M.withSamples(events,media,samples)));
+  assert.equal(has([]).note,'示意圖');assert.equal(has([]).name,'打開示意圖');
+  assert.equal(has([{kind:'photo',events:['n0'],speaker:'',length:''}]).note,'照片');
+});
