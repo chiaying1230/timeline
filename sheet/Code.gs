@@ -1,7 +1,7 @@
 /**
  * 智能障礙歷史年表 — 試算表工具
  * 安裝方式見 sheet/安裝說明.md。貼進「擴充功能 → Apps Script」的 Code.gs。
- * 提供選單「年表」、一份 Google 問卷（其他人填寫後自動寫入「附件」分頁），
+ * 提供選單「年表」、一份 Google 問卷（其他人填寫後寫入「附件」分頁，「顯示」是「否」；你看過改成「是」才會公開），
  * 以及一個可分享的表單網址（進階，需部署為網頁應用程式）。
  * 表單以部署者（試算表擁有者）的身分執行：上傳的檔案存進擁有者的雲端硬碟，以通關密語保護。
  */
@@ -27,6 +27,7 @@ var SEED_EVENTS = /*SEED_START*/[{"編號": "n0", "顯示": "是", "類型": "�
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('年表')
     .addItem('建立 Google 問卷（給其他人填寫上傳）', 'createQuestionnaire')
+    .addItem('把問卷更新成新版', 'upgradeQuestionnaire')
     .addItem('更新問卷的事件清單', 'refreshQuestionnaireEvents')
     .addItem('問卷網址', 'showQuestionnaireUrl')
     .addSeparator()
@@ -339,7 +340,9 @@ function addAttachment(form) {
 /* ---------- Google 問卷 ---------- */
 
 var Q = {event: '事件', kind: '種類', title: '標題', file: '檔案', link: '連結', text: '文字內容', caption: '圖說',
-  alt: '替代文字', transcript: '逐字稿', credit: '來源與授權', author: '填寫人', speaker: '說的人'};
+  alt: '替代文字', transcript: '逐字稿', credit: '來源與授權', author: '填寫人', speaker: '說的人',
+  length: '長度', consent: '同意公開'};
+var CONSENT = '我確認：照片、錄音、影片裡的人，或他們的家人、監護人，已經同意公開。沒有拍到或錄到人的，我確認可以公開使用。';
 
 // 問卷的事件選項，結尾帶編號，例如「1990｜福利法改稱智能障礙者（法規與鑑定）〔l3〕」。
 function questionnaireChoice(row) { return eventLabel(row) + '〔' + row['編號'] + '〕'; }
@@ -366,8 +369,10 @@ function recordsFromResponse(namedValues) {
     return String(Array.isArray(value) ? value.join(', ') : value == null ? '' : value).trim();
   }
   var kind = get(Q.kind), title = get(Q.title), link = get(Q.link), files = driveIdsFromAnswer(get(Q.file));
+  // 先不公開。你看過以後，在「附件」分頁把「顯示」改成「是」，網站才會出現。
+  var length = (kind === '錄音' || kind === '影片') && files.length < 2 ? get(Q.length) : '';
   var base = {
-    '顯示': '是', '事件編號': eventIdFromChoice(get(Q.event)), '種類': kind, '圖說': get(Q.caption), '替代文字': get(Q.alt),
+    '顯示': '否', '長度': length, '事件編號': eventIdFromChoice(get(Q.event)), '種類': kind, '圖說': get(Q.caption), '替代文字': get(Q.alt),
     '內文': get(Q.text), '逐字稿': get(Q.transcript), '來源與授權': get(Q.credit), '填寫人': get(Q.author),
     '說的人': SPEAKERS.indexOf(get(Q.speaker)) < 0 ? '' : get(Q.speaker)
   };
@@ -408,8 +413,6 @@ function createQuestionnaire() {
     if (again !== ui.Button.YES) return;
   }
   var form = FormApp.create('年表：提供展出內容');
-  form.setDescription('請選擇事件與種類，再上傳檔案或填寫內容。送出後會出現在年表網站上。\n' +
-    '照片、剪報、錄音：請用「檔案」上傳。影片：請先上傳到 YouTube，再把連結貼在「連結」。文字：請填在「文字內容」。');
   form.addListItem().setTitle(Q.event).setHelpText('這份內容屬於哪一件事件？').setChoiceValues(eventChoices_().length ? eventChoices_() : ['（尚無事件）']).setRequired(true);
   form.addMultipleChoiceItem().setTitle(Q.kind).setChoiceValues(KINDS).setRequired(true);
   form.addMultipleChoiceItem().setTitle(Q.speaker).setHelpText('訪談的錄音、影片或文字才要選。其他內容請留空。').setChoiceValues(SPEAKERS);
@@ -420,17 +423,65 @@ function createQuestionnaire() {
   form.addTextItem().setTitle(Q.alt).setHelpText('照片、剪報：描述畫面，給使用螢幕報讀軟體的讀者。可不填。');
   form.addParagraphTextItem().setTitle(Q.transcript).setHelpText('錄音、影片可填。一行一段，開頭寫時間，例如「1:20 這一段的內容」。');
   form.addTextItem().setTitle(Q.credit).setHelpText('例：王小明提供，已取得公開展示同意。可不填。');
-  form.addTextItem().setTitle(Q.author).setHelpText('你的名字，可不填。');
+  form.addTextItem().setTitle(Q.author);
+  bringUpToDate_(form);
   form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
   PropertiesService.getDocumentProperties().setProperty('questionnaireId', form.getId());
 
-  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'onQuestionnaireSubmit') ScriptApp.deleteTrigger(t); });
-  ScriptApp.newTrigger('onQuestionnaireSubmit').forSpreadsheet(ss).onFormSubmit().create();
+  installTriggers_(ss);
 
   ui.alert('問卷已建立，還差一步',
     'Google 不允許程式自動加入「檔案上傳」題，請手動加一次：\n\n' +
     '1. 開啟下面的編輯網址\n2. 在「標題」這一題後面按「＋」新增題目\n3. 題目名稱輸入：檔案\n4. 題型選「檔案上傳」，按「繼續」\n5. 檔案大小上限建議選 100 MB 或 1 GB\n\n' +
     '編輯網址：\n' + form.getEditUrl() + '\n\n完成後用「年表 → 問卷網址」取得要分享給填寫者的網址。', ui.ButtonSet.OK);
+}
+
+function findItem_(form, name) {
+  return form.getItems().filter(function (item) { return item.getTitle().trim().indexOf(name) === 0; })[0] || null;
+}
+
+// 補上新版的題目和說明。已經有的題目、「檔案」上傳題和問卷網址都不變；重複執行也不會多出題目。
+function bringUpToDate_(form) {
+  var added = [];
+  form.setDescription('請選擇事件與種類，再上傳檔案或填寫內容。送出後會先由管理年表的人看過，才會公開在網站上。\n' +
+    '照片、剪報、錄音：請用「檔案」上傳。影片：請先上傳到 YouTube，再把連結貼在「連結」。文字：請填在「文字內容」。');
+  form.setConfirmationMessage('謝謝你。我們看過以後，才會放到網站上。');
+  if (!findItem_(form, Q.length)) {
+    var length = form.addTextItem().setTitle(Q.length).setHelpText('錄音、影片才要填。例：1:05（1 分 5 秒）。')
+      .setValidation(FormApp.createTextValidation().setHelpText('請寫成 1:05 這樣。').requireTextMatchesPattern('^\\d{1,2}(:\\d{2}){1,2}$').build());
+    var transcript = findItem_(form, Q.transcript);
+    if (transcript) form.moveItem(length.getIndex(), transcript.getIndex());
+    added.push(Q.length);
+  }
+  var author = findItem_(form, Q.author);
+  if (author) author.setHelpText('可不填。這個名字會存在公開的試算表裡，不想公開請留空。');
+  if (!findItem_(form, Q.consent)) {
+    form.addCheckboxItem().setTitle(Q.consent).setChoiceValues([CONSENT]).setRequired(true);
+    added.push(Q.consent);
+  }
+  return added;
+}
+
+function installTriggers_(ss) {
+  var names = ['onQuestionnaireSubmit', 'onReviewEdit'];
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (names.indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('onQuestionnaireSubmit').forSpreadsheet(ss).onFormSubmit().create();
+  ScriptApp.newTrigger('onReviewEdit').forSpreadsheet(ss).onEdit().create();
+}
+
+function upgradeQuestionnaire() {
+  var ui = SpreadsheetApp.getUi(), ss = SpreadsheetApp.getActiveSpreadsheet(), form = questionnaire_();
+  if (!form) { ui.alert('找不到問卷。請先用「年表 → 建立 Google 問卷」。'); return; }
+  ensureHeaders_(getSheet_(EVENT_SHEET), EVENT_HEADERS);
+  var media = getSheet_(MEDIA_SHEET);
+  ensureHeaders_(media, MEDIA_HEADERS);
+  dropdown_(media, '顯示', ['是', '否']); dropdown_(media, '說的人', SPEAKERS);
+  var added = bringUpToDate_(form), count = syncQuestionnaireEvents_(form);
+  installTriggers_(ss);
+  ui.alert('問卷已更新',
+    (added.length ? '加了這些題目：' + added.join('、') + '。' : '題目已經是新版。') + '\n事件清單有 ' + count + ' 件。試算表缺的欄位也補好了。\n\n' +
+    '從現在開始，別人送出的內容會先是「否」，不會公開。你看過以後，在「附件」分頁把「顯示」改成「是」，網站才會出現。' +
+    (form.getItems(FormApp.ItemType.FILE_UPLOAD).length ? '' : '\n\n注意：問卷裡還沒有「檔案」上傳題，請手動加上。'), ui.ButtonSet.OK);
 }
 
 function refreshQuestionnaireEvents() {
@@ -448,7 +499,7 @@ function showQuestionnaireUrl() {
     (hasFile ? '' : '\n\n注意：問卷裡還沒有「檔案」上傳題，填寫者無法上傳照片與錄音。'), ui.ButtonSet.OK);
 }
 
-// 有人送出問卷時自動執行：把回應寫進「附件」分頁，並把上傳的檔案設成公開檢視。
+// 有人送出問卷時自動執行：把回應寫進「附件」分頁。「顯示」是「否」，上傳的檔案也還是私人的。
 function onQuestionnaireSubmit(e) {
   if (!e || !e.namedValues) return;
   var records = recordsFromResponse(e.namedValues);
@@ -460,7 +511,7 @@ function onQuestionnaireSubmit(e) {
     var stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
     records.forEach(function (record) {
       if (record._fileId) {
-        try { DriveApp.getFileById(record._fileId).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (err) {}
+        PropertiesService.getDocumentProperties().setProperty('waiting:' + record._fileId, '1');
       }
       record['編號'] = nextAttachmentId(ids); ids.push(record['編號']);
       record['新增時間'] = stamp;
@@ -473,10 +524,32 @@ function onQuestionnaireSubmit(e) {
   try { var form = questionnaire_(); if (form) syncQuestionnaireEvents_(form); } catch (err) {}
 }
 
+// 「附件」分頁的「顯示」改成「是」時自動執行：把那一列從問卷上傳的檔案設成公開檢視。
+// 只處理問卷收到的檔案，不會動到雲端硬碟裡的其他檔案。
+function onReviewEdit(e) {
+  if (!e || !e.range) return;
+  var sheet = e.range.getSheet();
+  if (sheet.getName() !== MEDIA_SHEET) return;
+  var props = PropertiesService.getDocumentProperties(), first = e.range.getRow(), last = first + e.range.getNumRows() - 1, failed = [];
+  readObjects_(MEDIA_SHEET).forEach(function (m) {
+    if (m._row < first || m._row > last || m['顯示'] !== '是') return;
+    driveIdsFromAnswer(m['連結']).forEach(function (id) {
+      if (!props.getProperty('waiting:' + id)) return;
+      try {
+        DriveApp.getFileById(id).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+        props.deleteProperty('waiting:' + id);
+      } catch (err) { failed.push(m['編號']); }
+    });
+  });
+  if (failed.length) SpreadsheetApp.getActiveSpreadsheet().toast('這幾件的檔案沒辦法自動公開，請到雲端硬碟手動分享：' + failed.join('、'), '年表', 20);
+}
+
 /* ---------- 檢查資料 ---------- */
 
 function checkData() {
-  var problems = findProblems(readObjects_(EVENT_SHEET), readObjects_(MEDIA_SHEET));
+  var media = readObjects_(MEDIA_SHEET), problems = findProblems(readObjects_(EVENT_SHEET), media);
+  var waiting = media.filter(function (m) { return m['顯示'] === '否'; }).length;
+  if (waiting) problems.unshift('「附件」有 ' + waiting + ' 件的「顯示」是「否」，還沒有公開。');
   var ui = SpreadsheetApp.getUi();
   if (!problems.length) { ui.alert('檢查資料', '沒有發現問題。', ui.ButtonSet.OK); return; }
   var shown = problems.slice(0, 30).join('\n');

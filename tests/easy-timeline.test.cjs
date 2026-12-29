@@ -78,3 +78,41 @@ test('samples are labelled, their files exist, and they give way to real attachm
   assert.equal(has([]).note,'示意圖');assert.equal(has([]).name,'打開示意圖');
   assert.equal(has([{kind:'photo',events:['n0'],speaker:'',length:''}]).note,'照片');
 });
+
+// A small stand-in for Google's services: enough to run the update of the questionnaire and a submission.
+function google(){
+  const props={questionnaireId:'q'},shared=[],alerts=[],toasts=[];let triggers=['onQuestionnaireSubmit'];
+  const sheet=(name,rows)=>{const cell=(r,c,h=1,w=1)=>({getRow:()=>r,getNumRows:()=>h,getSheet:()=>me,getDisplayValues:()=>Array.from({length:h},(_,i)=>Array.from({length:w},(_,j)=>String((rows[r-1+i]||[])[c-1+j]??''))),
+    setValue(v){(rows[r-1]=rows[r-1]||[])[c-1]=v;return this},setValues(v){v.forEach((x,i)=>x.forEach((y,j)=>{(rows[r-1+i]=rows[r-1+i]||[])[c-1+j]=y}));return this},setNumberFormat(){return this},setFontWeight(){return this},setBackground(){return this},setDataValidation(){return this}});
+    const me={rows,getName:()=>name,getRange:cell,getDataRange:()=>cell(1,1,rows.length,rows[0].length),getLastColumn:()=>rows[0].length,getMaxColumns:()=>26,getMaxRows:()=>1000,getLastRow:()=>rows.length};return me;};
+  const S0=JSON.parse(read('source/sheet-snapshot.json')).events,EH=['編號','顯示','類型','日期','標題'];
+  const sheets={事件:sheet('事件',[EH,...S0.map(e=>EH.map(h=>e[h]||''))]),附件:sheet('附件',[['編號','顯示','事件編號','種類','標題','連結','圖說','替代文字','內文','逐字稿','來源與授權','新增時間']])};
+  const items=[],item=(type,title)=>{const o={title,type,getTitle:()=>o.title,getIndex:()=>items.indexOf(o),asListItem:()=>o};for(const k of ['Title','HelpText','ChoiceValues','Required','Validation'])o['set'+k]=v=>{o[k==='Title'?'title':k]=v;return o};items.push(o);return o;};
+  for(const [t,n] of [['LIST','事件'],['M','種類'],['M','說的人'],['T','標題'],['FILE_UPLOAD','檔案'],['T','連結'],['T','逐字稿'],['T','來源與授權'],['T','填寫人']])item(t,n);
+  const form={getItems:t=>items.filter(i=>!t||i.type===t),addTextItem:()=>item('T',''),addCheckboxItem:()=>item('C',''),setDescription(d){form.d=d},setConfirmationMessage(){},moveItem(a,b){items.splice(b,0,...items.splice(a,1))}};
+  const validation={setHelpText(){return this},requireTextMatchesPattern(p){this.p=p;return this},build(){return this},requireValueInList(){return this},setAllowInvalid(){return this}};
+  const box=vm.createContext({console,PropertiesService:{getDocumentProperties:()=>({getProperty:k=>props[k]??null,setProperty(k,v){props[k]=v},deleteProperty(k){delete props[k]}})},
+    SpreadsheetApp:{getActiveSpreadsheet:()=>({getSheetByName:n=>sheets[n],toast:t=>toasts.push(t)}),getUi:()=>({alert:(...a)=>alerts.push(a.join('\n')),ButtonSet:{}}),newDataValidation:()=>validation},
+    FormApp:{openById:()=>form,ItemType:{LIST:'LIST',FILE_UPLOAD:'FILE_UPLOAD'},createTextValidation:()=>validation},DriveApp:{Access:{},Permission:{},getFileById:id=>({setSharing(){shared.push(id)}})},
+    LockService:{getDocumentLock:()=>({waitLock(){},releaseLock(){}})},Utilities:{formatDate:()=>'2026-12-29 10:00'},Session:{getScriptTimeZone:()=>''},
+    ScriptApp:{getProjectTriggers:()=>triggers.map(n=>({n,getHandlerFunction:()=>n})),deleteTrigger(t){triggers=triggers.filter(x=>x!==t.n)},newTrigger:n=>({forSpreadsheet(){return this},onFormSubmit(){return this},onEdit(){return this},create(){triggers.push(n)}})}});
+  vm.runInContext(read('sheet/Code.gs'),box);
+  return {box,items,form,sheets,shared,alerts,toasts,validation,triggers:()=>triggers};
+}
+test('the existing questionnaire is updated in place, once, and missing columns are added',()=>{
+  const g=google();g.box.upgradeQuestionnaire();g.box.upgradeQuestionnaire();
+  assert.deepEqual(g.items.map(i=>i.title),['事件','種類','說的人','標題','檔案','連結','長度','逐字稿','來源與授權','填寫人','同意公開']);
+  assert.equal(g.items.at(-1).Required,true);assert.match(g.form.d,/先由管理年表的人看過/);assert.equal(g.items[0].ChoiceValues.length,50);
+  assert.deepEqual(g.triggers(),['onQuestionnaireSubmit','onReviewEdit']);assert.ok(plain(G.MEDIA_HEADERS).every(h=>g.sheets['附件'].rows[0].includes(h)));
+  assert.ok(new RegExp(g.validation.p).test('1:05')&&!new RegExp(g.validation.p).test('65'));assert.match(g.alerts[0],/長度、同意公開/);assert.match(g.alerts[1],/已經是新版/);
+});
+test('a submission stays hidden and private until its 顯示 is changed to 是',()=>{
+  const g=google(),id='abcdefghij1234567890',media=g.sheets['附件'];g.box.upgradeQuestionnaire();
+  g.box.onQuestionnaireSubmit({namedValues:{事件:['1990｜x〔l3〕'],種類:['錄音'],標題:['訪談'],檔案:['https://drive.google.com/open?id='+id],長度:['1:05'],同意公開:['我確認']}});
+  const col=h=>media.rows[0].indexOf(h),shown=()=>S.toMedia([Object.fromEntries(media.rows[0].map((h,i)=>[h,media.rows[1][i]]))],['l3'],[]);
+  assert.equal(media.rows[1][col('顯示')],'否');assert.equal(media.rows[1][col('長度')],'1:05');assert.equal(shown().length,0);assert.deepEqual(g.shared,[]);
+  const edit=()=>g.box.onReviewEdit({range:media.getRange(2,col('顯示')+1)});
+  edit();assert.deepEqual(g.shared,[]);media.rows[1][col('顯示')]='是';edit();edit();assert.deepEqual(g.shared,[id]);assert.equal(shown()[0].length,'1:05');
+  // Somebody else's link pasted into the sheet is never shared.
+  media.rows[1][col('連結')]='https://drive.google.com/file/d/zzzzzzzzzzzzzzz/view';edit();assert.deepEqual(g.shared,[id]);
+});

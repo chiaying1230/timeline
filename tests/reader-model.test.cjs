@@ -150,8 +150,9 @@ test('questionnaire responses become attachment rows the site accepts',()=>{
  const video=plain(G.recordsFromResponse({'事件':[choice],'種類':['影片'],'標題':['紀錄片'],'連結':['https://youtu.be/dQw4w9WgXcQ']}));
  const text=plain(G.recordsFromResponse({'事件':[choice],'種類':['文字'],'標題':[''],'文字內容':['一段話'],'連結':['https://ignored.example']}));
  assert.equal(text[0]['連結'],'');assert.equal(text[0]['標題'],'文字');
- // Rows written by the questionnaire must be readable by the site.
- const rows=[...audio,...video,...text].map((r,i)=>({...r,_row:i+2,'編號':'a00'+(i+1)}));
+ // Rows written by the questionnaire wait for review, and are readable by the site once they are shown.
+ assert.deepEqual(plain(S.toMedia([...audio,...video,...text].map((r,i)=>({...r,_row:i+2})),['l3'],[])),[]);
+ const rows=[...audio,...video,...text].map((r,i)=>({...r,'顯示':'是',_row:i+2,'編號':'a00'+(i+1)}));
  const problems=[];const media=plain(S.toMedia(rows,['l3'],problems));
  assert.deepEqual(problems,[]);assert.deepEqual(media.map(m=>m.kind),['audio','audio','video','text']);assert.equal(media[0].link.embed,'https://drive.google.com/file/d/'+a+'/preview');assert.equal(media[2].link.provider,'youtube');
  const lost=plain(G.recordsFromResponse({'事件':['亂填'],'種類':['照片'],'標題':['x']}));assert.equal(lost.length,1);assert.equal(lost[0]['事件編號'],'');
