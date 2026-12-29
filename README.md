@@ -88,7 +88,8 @@ node --test tests/*.cjs
 - 明體字型檔只含用到的字。改大標或出現新的字時，用 `source/make_serif.py` 重做；缺字時產生網站會提醒。年份數字是 Archivo。都是 SIL OFL 授權，不連到其他網站。
 - 封面的比例由 738 篇剪報算出來；七句說明寫在 `source/src-easy/12-cover.js`，測試會檢查和數字是不是一致。
 - 「說明：簡單」顯示易讀句子，「完整」顯示「完整說明」欄；有填「為什麼重要」時也放在「完整」。
-- 事件的圖片放在 `images/`，錄音和影片放在 `media/`，做法寫在那兩個資料夾的 README。沒有附件的事件不會出現示意圖。
+- 事件的圖片放在 `images/`，錄音和影片放在 `media/`，做法寫在那兩個資料夾的 README。沒有附件的事件右邊留空。
+- `source/site-config.json` 的 `"sample"` 是 `true` 時，部分事件會放示意圖、示範錄音和示範影片（`source/demo-media.json`，檔案在 `images/demo/`、`media/demo/`），都標明不是史料。某件事有真的附件時，示意會自動消失；改成 `false` 後全部消失。
 - 執行 `python3 source/build.py` 時會檢查試算表，列出找不到的檔案、沒有填的替代文字、逐字稿和長度。
 - 更多資料頁的研究分類，每一類可以放一句白話解釋，寫在 `source/src-reader/05-model.js` 的 `glosses`。現在是空的，空白就不顯示。
 

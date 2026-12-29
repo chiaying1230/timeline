@@ -58,10 +58,16 @@ const EasyModel = (() => {
       others: mine.filter(m => !m.speaker)
     };
   }
+  // Samples stand in only for events that have nothing of their own yet.
+  const withSamples = (events, media, samples) => [...media, ...samples.filter(s => {
+    const e = events.find(e => s.events.includes(e.id));
+    return e && !e.image && !media.some(m => m.events.includes(e.id));
+  }).map(s => ({...s, sample: true}))];
+  const SAMPLE_NAMES = {photo: '示意圖', video: '示範影片', audio: '示範錄音'};
   const MEDIA_NAMES = [['photo', '照片'], ['clip', '剪報'], ['video', '影片'], ['audio', '錄音'], ['text', '文字']];
   // The one item that stands for all of them beside the event, and the words that go with it.
   function tile(has) {
-    const all = [...has.voices.flatMap(g => g.items), ...has.others], kinds = MEDIA_NAMES.filter(([id]) => all.some(m => m.kind === id));
+    const all = [...has.voices.flatMap(g => g.items), ...has.others], kinds = MEDIA_NAMES.filter(([id]) => all.some(m => m.kind === id)).map(([id, name]) => [id, all.find(m => m.kind === id).sample ? SAMPLE_NAMES[id] : name]);
     if (!all.length) return null;
     const [id, name] = kinds[0], item = all.find(m => m.kind === id), names = kinds.map(k => k[1]);
     return {item, note: [name, item.length].filter(Boolean).join(' ') + (all.length > 1 ? `，共 ${all.length} 件` : ''),
@@ -95,5 +101,5 @@ const EasyModel = (() => {
   }
   const clock = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
   const size = bytes => bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
-  return {year, decade, order, when, title, KINDS, kind, lines, full, words, matches, marks, caption, attachments, tile, wrap, subtitles, clock, size, SPEAKERS};
+  return {year, decade, order, when, title, KINDS, kind, lines, full, words, matches, marks, caption, attachments, withSamples, tile, wrap, subtitles, clock, size, SPEAKERS};
 })();

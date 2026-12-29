@@ -1,7 +1,9 @@
 /* The timeline itself: every decade and event on one page, with finding and filtering. */
 // The preview (see waiting.js) only draws.
 const listen = (target, ...rest) => { if (!preview) target.addEventListener(...rest); };
-const E = M.order(SHEET.events), MEDIA = SHEET.media, DECADES = [...new Set(E.map(M.decade))];
+const E = M.order(SHEET.events), DECADES = [...new Set(E.map(M.decade))];
+// While the site is marked as a sample, drawings and a computer voice show what will be here.
+const MEDIA = SITE_CONFIG.sample ? M.withSamples(E, SHEET.media, SheetData.toMedia(SAMPLE_MEDIA, E.map(e => e.id))) : SHEET.media;
 const wanted = {words: [], kinds: [], decade: 0};
 const asked = () => wanted.words.length || wanted.kinds.length || wanted.decade;
 let detail = document.documentElement.dataset.detail;
