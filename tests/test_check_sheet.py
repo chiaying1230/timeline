@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "source"))
-from check_sheet import warnings
+from check_sheet import media_warnings, warnings
 
 
 def event(i, date, **more):
@@ -23,6 +23,13 @@ class CheckSheet(unittest.TestCase):
         self.assertIn("images", warnings([event("a", "1990", 圖片="A.jpg", 圖片替代文字="x")], {"a.jpg"})[0])
         self.assertIn("檔名", warnings([event("a", "1990", 圖片="https://x/a.jpg", 圖片替代文字="x")], set())[0])
         self.assertIn("替代文字", warnings([event("a", "1990", 圖片="a.jpg")], {"a.jpg"})[0])
+
+    def test_attachments(self):
+        good = {"編號": "a1", "標題": "t", "種類": "錄音", "連結": "media/a.mp3", "逐字稿": "0:01 話", "長度": "0:05"}
+        self.assertEqual(media_warnings([good], {"media/a.mp3"}), [])
+        self.assertEqual(len(media_warnings([{**good, "逐字稿": "話", "長度": "", "連結": "media/A.mp3"}], {"media/a.mp3"})), 3)
+        self.assertIn("替代文字", media_warnings([{"標題": "t", "種類": "照片", "連結": "images/a.jpg"}], {"images/a.jpg"})[0])
+        self.assertEqual(media_warnings([{"標題": "t", "種類": "照片", "顯示": "否"}], set()), [])
 
 
 if __name__ == "__main__":

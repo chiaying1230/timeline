@@ -14,12 +14,6 @@ const SheetData = (() => {
     const name = text(value).replace(/^images\//, '');
     return /^[^\\\/:*?"<>|#%]+\.(jpe?g|png|webp|gif)$/i.test(name) ? {src: 'images/' + encodeURIComponent(name)} : null;
   }
-  // The optional tab 年代: one line under each decade.
-  function toDecades(rows) {
-    const out = {};
-    for (const r of rows) { const m = text(r['年代']).match(/^(\d{3})0/); if (m && text(r['導讀'])) out[m[1] + '0'] = text(r['導讀']); }
-    return out;
-  }
   const yes = v => /^(是|yes|y|true|1|v|✓|✔)$/i.test(text(v));
 
   function parseCSV(source) {
@@ -166,17 +160,21 @@ const SheetData = (() => {
       seen.add(id);
       const title = text(r['標題']) || text(r['種類']);
       out.push({id, kind, events, title, speaker, caption: text(r['圖說']), alt: text(r['替代文字']) || title, text: body,
-        credit: text(r['來源與授權']), segments: kind === 'audio' || kind === 'video' ? parseTranscript(r['逐字稿']) : [], link});
+        credit: text(r['來源與授權']), length: /^\d{1,2}(:\d{2}){1,2}$/.test(text(r['長度'])) ? text(r['長度']) : '',
+        thumb: fileLink(r['縮圖'], 'photo'), sign: kind === 'video' ? fileLink(r['手語影片'], 'video') : '', segments: kind === 'audio' || kind === 'video' ? parseTranscript(r['逐字稿']) : [], link});
     }
     return out;
   }
+
+  // A file in this site or on another server, never a page to embed.
+  const fileLink = (value, kind) => { const link = resolveLink(value, kind); return link && link.src && !link.embed ? link.src : ''; };
 
   // rows: {events:[row objects], media:[row objects]}
   function build(rows, newsCount, origin = 'snapshot') {
     const problems = [];
     const events = toEvents(rows.events || [], newsCount, problems);
     const media = toMedia(rows.media || [], events.map(e => e.id), problems);
-    return {events, media, decades: toDecades(rows.decades || []), problems, origin};
+    return {events, media, problems, origin};
   }
 
   const CACHE_KEY = 'history-timeline.sheet.v1', SKIP_KEY = 'history-timeline.sheet.skip';
@@ -192,10 +190,8 @@ const SheetData = (() => {
         if (!rows.length || !required.every(h => rows[0].map(text).includes(h))) throw new Error('unexpected columns in ' + sheet);
         return toObjects(rows);
       };
-      // Without the tab there are no lines; if only this request fails, load() keeps the last ones.
-      const intros = get(config.decadesSheet || '年代', ['年代', '導讀']).catch(e => /^unexpected/.test(e.message) ? [] : null);
-      const [events, media, decades] = await Promise.all([get(config.eventsSheet || '事件', ['編號', '日期', '標題']), get(config.mediaSheet || '附件', ['事件編號', '種類']), intros]);
-      return {events, media, decades};
+      const [events, media] = await Promise.all([get(config.eventsSheet || '事件', ['編號', '日期', '標題']), get(config.mediaSheet || '附件', ['事件編號', '種類'])]);
+      return {events, media};
     } finally { clearTimeout(timer); }
   }
   function cachedRows(config) {
@@ -215,7 +211,6 @@ const SheetData = (() => {
     const cached = cachedRows(config);
     try {
       const rows = await fetchRows(config, cached ? 3000 : 5000);
-      rows.decades = rows.decades || cached?.rows.decades || snapshot.decades;
       const data = build(rows, newsCount, 'sheet');
       if (!data.events.length) throw new Error('no usable events');
       try { localStorage.setItem(CACHE_KEY, JSON.stringify({sheetId: config.sheetId, saved: Date.now(), rows})); } catch {}

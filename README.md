@@ -66,7 +66,7 @@ python source/build.py
 node --test tests/*.cjs
 ```
 
-建置只輸出獨立年表。發布時需要 `index.html`、`more.html`、`icon.svg` 與 `.nojekyll`。
+建置只輸出獨立年表。發布時需要 `index.html`、`more.html`、`site.css`、`fonts/`、`images/`、`media/`、`icon.svg` 與 `.nojekyll`。
 
 - `source/sheet-snapshot.json`：內建備份（試算表格式的事件與附件）。展前可執行 `python source/sync_sheet.py` 把試算表現況寫入備份，再重新建置。
 - `source/site-config.json`：試算表 ID 與分頁名稱。
@@ -81,16 +81,16 @@ node --test tests/*.cjs
 
 ## 畫面設計
 
-兩頁共用一份樣式 `source/shared/site.css`，選單在同一個資料夾的 `header.html` 和 `menu.js`。CSS 最上面是顏色、字級、間距的變數和對比數字，要換只改那裡。改完要重新執行 `python3 source/build.py`；公開的 `site.css` 是產生出來的，不要直接改。
+兩頁共用一份樣式：`source/shared/site.css`（顏色、字級、頁首、更多資料頁）加上 `source/src-easy/home.css`（首頁）。最上面是顏色變數和對比數字，深色模式接在後面，要換只改那裡。改完要重新執行 `python3 source/build.py`；公開的 `site.css` 是產生出來的，不要直接改。
 
-- 每個年代的一句導讀寫在試算表「年代」分頁，空白就不顯示。
-- 事件的圖片放在 `images/`，試算表「圖片」欄只填檔名。
-- 執行 `python3 source/build.py` 時會檢查試算表，列出重複的轉折點和找不到的圖片。
-- 更多資料頁的研究分類，每一類可以放一句白話解釋，寫在 `source/src-reader/05-model.js` 的 `glosses`。現在是空的，等研究的編碼定義改好再填；空白就不顯示。
-- 藍色是「可以按」，黃色是「你在這裡」（現在的年代、剛才看的事件、正在唸的句子、打開的人）。黃色旁邊都另有粗線、文字或箭頭，不只靠顏色。
-- 每一頁只有一顆實心按鈕：「下一個」。
-- 當年原話（報紙的用詞、法規的引文）用明體，而且一定加引號；其他一律黑體。剪報標題是整理時寫的，不是報紙原標題，所以不用明體。明體字體檔只含用到的字，缺字時產生網站會提醒，用 `source/make_serif.py` 重做。
-- 內文用裝置本身的中文字體。年份數字和網站標題用 `source/fonts/` 的兩個小字型檔（Archivo、Noto Sans TC，SIL OFL 授權），建置時放進網頁裡，不連到其他網站。改網站標題時，要重做 `noto-title.woff2`。
+- 靛藍是唯一的重點色：可以按、按下了、你在這裡。選中時另有實心底、勾號或底線，不只靠顏色。
+- 明體只用在網站名稱、頁面大標、「年代」二字、封面的四種稱呼、種類的印章字，和當年的用詞。當年的用詞一定加引號。其他都是裝置本身的黑體。
+- 明體字型檔只含用到的字。改大標或出現新的字時，用 `source/make_serif.py` 重做；缺字時產生網站會提醒。年份數字是 Archivo。都是 SIL OFL 授權，不連到其他網站。
+- 封面的比例由 738 篇剪報算出來；七句說明寫在 `source/src-easy/12-cover.js`，測試會檢查和數字是不是一致。
+- 「說明：簡單」顯示易讀句子，「完整」顯示「完整說明」欄；有填「為什麼重要」時也放在「完整」。
+- 事件的圖片放在 `images/`，錄音和影片放在 `media/`，做法寫在那兩個資料夾的 README。沒有附件的事件不會出現示意圖。
+- 執行 `python3 source/build.py` 時會檢查試算表，列出找不到的檔案、沒有填的替代文字、逐字稿和長度。
+- 更多資料頁的研究分類，每一類可以放一句白話解釋，寫在 `source/src-reader/05-model.js` 的 `glosses`。現在是空的，空白就不顯示。
 
 ## 常改的設定（`source/site-config.json`）
 

@@ -40,11 +40,14 @@ SheetData.load(SITE_CONFIG, SHEET_SNAPSHOT, %s).then(async data => {
 
 
 def with_fonts(css, here, out):
-    """Put the two small font files inside the stylesheet; the serif stays a file, so it never delays the text."""
-    serif = here / "fonts/noto-serif-words.woff2"
-    (out / "fonts").mkdir(exist_ok=True)
-    shutil.copyfile(serif, out / "fonts" / serif.name)
-    css = css.replace(f"url(fonts/{serif.name})", f"url(fonts/{serif.name}?v={hashlib.sha256(serif.read_bytes()).hexdigest()[:8]})")
+    """Put the small file of digits inside the stylesheet; the serif stays in files, so it never delays the text."""
+    folder = out / "fonts"
+    folder.mkdir(exist_ok=True)
+    for old in folder.glob("noto-serif-*.woff2"):
+        old.unlink()
+    for serif in sorted((here / "fonts").glob("noto-serif-*.woff2")):
+        shutil.copyfile(serif, folder / serif.name)
+        css = css.replace(f"url(fonts/{serif.name})", f"url(fonts/{serif.name}?v={hashlib.sha256(serif.read_bytes()).hexdigest()[:8]})")
     return re.sub(
         r"url\((fonts/[\w-]+\.woff2)\)",
         lambda m: "url(data:font/woff2;base64," + base64.b64encode((here / m[1]).read_bytes()).decode() + ")",
@@ -53,53 +56,65 @@ def with_fonts(css, here, out):
 
 
 def site_header(read, page):
-    """The same menu on both pages; only the current page differs."""
-    here = ' aria-current="page"'
-    return read("shared/header.html").replace("{home}", here if page == "home" else "").replace("{more}", here if page == "more" else "")
+    """The same header on both pages, except for what stands in the middle and where the skip link goes."""
+    middle = {
+        "home": '<div class="toggle" role="group" aria-labelledby="detailName"><span id="detailName">說明：</span><div id="details"><button type="button" data-detail="simple">簡單</button><button type="button" data-detail="full">完整</button></div></div>',
+        "more": '<nav aria-label="網站"><a href="index.html">年表</a><a href="more.html" aria-current="page">更多資料</a></nav>',
+    }[page]
+    skip = {"home": '#list">跳到年表', "more": '#content">跳到主要內容'}[page]
+    strip = '<div class="strip" id="strip"><nav id="decadeNav" aria-label="選擇年代"></nav></div>\n' if page == "more" else ""
+    return read("shared/header.html").replace("{skip}", skip).replace("{middle}", middle) + strip
 
 
-def wrap(header, body, foot=""):
+WAITING = '<p class="sr-only" id="waiting" role="status"></p>\n'
+
+
+def wrap(header, body):
     """Everything that depends on the events sits in #page, so it can be drawn once as boxes and then replaced."""
-    return header + '<p class="sr-only" id="waiting" role="status"></p>\n<div id="page">\n' + body + "\n</div>\n" + foot
+    return header + WAITING + '<div id="page">\n' + body + "\n</div>\n"
 
 
 def footer(config):
-    """One line under the timeline. The second link appears once "contact" in site-config.json is filled in."""
+    """Under the timeline. The last column appears once "contact" in site-config.json is filled in."""
     contact = config.get("contact", "").strip()
     href = "mailto:" + contact if re.fullmatch(r"[^@\s:/?]+@[^@\s:/?]+", contact) else contact if re.match(r"https://\S+$", contact) else ""
     if not href:
         print("  ⚠ 頁尾的「發現錯誤請告訴我們」還沒有顯示：site-config.json 的 contact " + ("要填電子郵件或 https:// 開頭的網址。" if contact else "是空的。"))
-    second = f'<a href="{escape(href)}">發現錯誤請告訴我們</a>' if href else ""
-    return f'<footer class="foot"><a href="more.html#about">資料來源和製作方式</a>{second}</footer>\n'
+    third = f'<section><h2>發現錯誤請告訴我們</h2><a href="{escape(href)}">{"寫電子郵件" if href.startswith("mailto:") else "告訴我們"}</a></section>' if href else ""
+    return ('<footer class="foot"><section><h2>資料從哪裡來</h2><p>報紙剪報、法規、研究、評量工具和人數統計。每件事下面都寫了來源。</p>'
+            '<a href="more.html#about">資料來源和製作方式</a><a href="more.html">更多資料（給老師和研究者）</a></section>'
+            '<section><h2>無障礙說明</h2><p>可以只用鍵盤操作，可以把字放大，也可以聽。還沒有請智能障礙者和使用螢幕報讀軟體的人試用過。</p></section>'
+            + third + "</footer>\n")
 
 
 def write_css(out, read, here):
     """One stylesheet for both pages. The hash in the link makes browsers fetch a new version after an update."""
-    css = with_fonts(read("shared/site.css"), here, out)
+    css = with_fonts(read("shared/site.css") + read("src-easy/home.css"), here, out)
     (out / "site.css").write_text(css, encoding="utf-8", newline="\n")
     return '<link rel="stylesheet" href="site.css?v=' + hashlib.sha256(css.encode()).hexdigest()[:8] + '">'
 
 
-def press_words(news):
-    """For each decade, what newspapers wrote most often; equal counts are all kept. few = under 30 clippings."""
+COVER_WORDS = ["白痴／低能", "智能不足", "智障", "智能障礙"]
+
+
+def cover(news):
+    """For each decade: how many clippings there are, and how many of them use each of the four words."""
     out = {}
     for decade in sorted({n["d"][:3] + "0" for n in news}):
         clips = [n for n in news if n["d"][:3] == decade[:3]]
-        count = Counter(w for n in clips for w in n["wg"] if w != "其他用詞")
-        if count:
-            top = max(count.values())
-            out[decade] = {"words": sorted(w for w in count if count[w] == top), "few": len(clips) < 30}
+        out[decade] = {"total": len(clips), "counts": [sum(w in n["wg"] for n in clips) for w in COVER_WORDS]}
     return out
 
 
 def build_easy(out, read, encode, config, snapshot, news, css):
-    """The front page: a plain list of years, then one event per page."""
+    """The front page: the opening and the cover, then every event on one long timeline."""
     scripts = (
         read("src-reader/02-sheet.js")
-        + "\nconst SITE_CONFIG = " + encode(config) + ";\nconst SHEET_SNAPSHOT = " + encode(snapshot) + ";\nconst PRESS = " + encode(press_words(news)) + ";\n"
+        + "\nconst SITE_CONFIG = " + encode(config) + ";\nconst SHEET_SNAPSHOT = " + encode(snapshot) + ";\nconst COVER = " + encode(cover(news)) + ";\n"
         + read("shared/menu.js")
         + read("shared/old-words.js")
         + read("src-easy/05-model.js")
+        + "".join(read(f"src-easy/{name}.js") for name in ("10-voice", "12-cover", "15-media"))
         + read("shared/waiting.js") + "function boot(SHEET, preview){\n" + read("src-easy/20-app.js") + "\n}\n"
         + starter(str(len(news)))
     )
@@ -107,12 +122,16 @@ def build_easy(out, read, encode, config, snapshot, news, css):
     html = """<!doctype html>
 <html lang="zh-Hant-TW" class="sheet-loading"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="智能障礙者在臺灣的歷史。照年份看，一次看一件事，也可以聽。">
+<meta name="description" content="智能障礙者在臺灣的歷史。從 1962 年到現在，照年份看，也可以聽。">
 <title>智能障礙歷史年表</title>
 <link rel="icon" href="icon.svg">
-""" + css + '\n</head><body class="easy at-home">\n'
+""" + css + '\n</head><body class="easy">\n'
     html += "<noscript><p>請開啟 JavaScript 才能看年表。</p></noscript>\n"
-    html += wrap(site_header(read, "home"), read("src-easy/body.html"), footer(config)) + "\n<script>\n" + scripts + "\n</script></body></html>\n"
+    years = sorted(int(e["日期"][:4]) for e in snapshot["events"])
+    body = read("src-easy/body.html")
+    for name, value in {"kicker": f"臺灣・{years[0]}–{years[-1]}・{len(years)} 件事", "lead": f"這裡有 {len(years)} 件事，從 {years[0]} 年到 {years[-1]} 年。", "first": str(years[0] // 10 * 10)}.items():
+        body = body.replace("{" + name + "}", value)
+    html += site_header(read, "home") + WAITING + body + footer(config) + "\n<script>\n" + scripts + "\n</script></body></html>\n"
     (out / "index.html").write_text(html, encoding="utf-8", newline="\n")
 
 
